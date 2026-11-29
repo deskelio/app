@@ -1,0 +1,43 @@
+export default {
+    admin: {
+        title: 'User administration',
+        adminOnly: 'Administrators only',
+        users: 'Users',
+        statusLabel: 'Account status',
+        status: {
+            all: 'All accounts',
+            active: 'Active',
+            disabled: 'Disabled',
+        },
+        disableAccount: 'Disable account',
+        disableHelp: 'Disabled users cannot log in. All existing sessions are revoked.',
+        selfDisableWarning: 'Disabling your own account will immediately block your access.',
+        searchLabel: 'Find a user',
+        searchPlaceholder: 'Username, display name or exact ID…',
+        search: 'Search',
+        refresh: 'Refresh',
+        noUsers: 'No users found',
+        results_one: '{{count}} user',
+        results_other: '{{count}} users',
+        editUser: 'Edit {{username}}',
+        displayName: 'Display name',
+        flagsTitle: 'Permissions / flags',
+        flags: {
+            ADMIN: 'Administrator',
+        },
+        flagValue: 'Flags: {{value}}',
+        member: 'User',
+        selfDemoteWarning:
+            'Removing your administrator flag will immediately revoke your access to this page.',
+        confirmDelete: 'Delete {{username}}?',
+        deleteWarning:
+            'The account, its tasks and its sessions will be immediately and permanently deleted. This action cannot be undone. Deleting your own account will log you out.',
+        updated: 'User updated.',
+        deleted: 'User permanently deleted.',
+        pagination: 'User pagination',
+        previous: 'Previous',
+        next: 'Next',
+        page: 'Page {{page}} of {{total}}',
+        confirmDeletion: 'Confirm deletion',
+    },
+};

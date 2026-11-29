@@ -1,51 +1,67 @@
-import type { ComponentProps } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { getHomeGridField, getHomeGridSize } from '@/utils/home-grid';
+import { HomeSettingsForm } from '@/components/HomeSettingsForm';
+import WidgetSettingsDialog from '@/components/WidgetSettingsDialog';
+import HomeGrid from './home/HomeGrid';
+import type { MouseEvent, RefObject } from 'react';
 import type { UserPreferences } from '@nodus/shared';
-import HomeApps from '@/components/HomeApps';
-import HomeWidgets from '@/components/HomeWidgets';
-import { cn } from '@/utils/cn';
+import type { MiniApp, MiniAppState } from '@/contexts/MiniAppContext';
 
-type Props = Omit<ComponentProps<typeof HomeApps>, 'hasWallpaper' | 'alignment'> & {
+export type HomeSettingsSection = 'wallpaper' | 'widgets';
+export type HomeContentProps = {
+    apps: MiniApp[];
+    miniAppState: MiniAppState | null;
+    appRefs: RefObject<Record<string, HTMLDivElement | null>>;
+    onOpen: (event: MouseEvent<HTMLAnchorElement>, app: MiniApp) => void;
     settings: UserPreferences;
+    width: number;
+    customizing: boolean;
+    setCustomizing: (value: boolean) => void;
 };
 
-const alignments = ['left', 'center', 'right'] as const;
-const columns = ['lg:col-start-1', 'lg:col-start-2', 'lg:col-start-3'];
-const alignmentClasses = ['items-center lg:items-start', 'items-center', 'items-center lg:items-end'];
+const footerHeight = 80;
 
-export default function HomeContent({ settings, ...appsProps }: Props) {
-    const widgets = [
-        ...(settings.homeShowClock ? [{ id: 'clock' as const, ...settings.homeClockLayout }] : []),
-        ...(settings.homeShowWeather && settings.homeWeatherLocation
-            ? [{ id: 'weather' as const, ...settings.homeWeatherLayout }] : [])
-    ];
-
-    function widgetBand() {
-        const regions = alignments.map((alignment, index) => ({
-            index,
-            items: widgets.filter((widget) => widget.position === `top-${alignment}`)
-        })).filter((region) => region.items.length);
-        if (!regions.length) return null;
-
-        return <div className='grid w-full grid-cols-1 items-start gap-6 lg:grid-cols-3'>
-            {regions.map(({ index, items }) => <div
-                key={index}
-                className={cn('flex min-w-0 flex-col gap-6', columns[index], alignmentClasses[index])}
-            >
-                {items.map((item) => <HomeWidgets
-                    key={item.id}
-                    widget={item.id}
-                    size={item.size}
-                    weatherLocation={settings.homeWeatherLocation}
-                    hasWallpaper={!!settings.homeWallpaper}
-                />)}
-            </div>)}
-        </div>;
-    }
-
-    return <div className='relative z-10 flex w-full flex-col items-start gap-6'>
-        {widgetBand()}
-        <div className='w-full'>
-            <HomeApps {...appsProps} hasWallpaper={!!settings.homeWallpaper} alignment={settings.homeAppsAlignment} />
+export default function HomeContent(props: HomeContentProps) {
+    const frame = useRef<HTMLDivElement>(null);
+    const [size, setSize] = useState({ width: 0, height: 0 });
+    const [settingsSection, setSettingsSection] = useState<HomeSettingsSection | null>(null);
+    useLayoutEffect(() => {
+        const element = frame.current;
+        if (!element) return;
+        const measure = () => {
+            const width = element.clientWidth;
+            const height = element.clientHeight;
+            setSize((prev) => (prev.width === width && prev.height === height ? prev : { width, height }));
+        };
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(element);
+        return () => observer.disconnect();
+    }, []);
+    const field = getHomeGridField(props.width);
+    const height = Math.max(0, size.height - footerHeight);
+    const grid = {
+        ...getHomeGridSize(size.width, height, field),
+        clockSize: props.settings.homeClockSize,
+        weatherSize: props.settings.homeWeatherSize,
+    };
+    return (
+        <div ref={frame} className='relative z-10 h-full min-h-0 min-w-0'>
+            {size.width > 0 && (
+                <HomeGrid
+                    key={`${field}:${grid.columns}:${grid.rows}:${grid.clockSize}:${grid.weatherSize}`}
+                    {...props}
+                    field={field}
+                    grid={grid}
+                    height={height}
+                    dialogOpen={settingsSection !== null}
+                    onOpenSettings={setSettingsSection}
+                />
+            )}
+            {settingsSection === 'wallpaper' && <HomeSettingsForm onClose={() => setSettingsSection(null)} />}
+            {settingsSection === 'widgets' && (
+                <WidgetSettingsDialog onClose={() => setSettingsSection(null)} />
+            )}
         </div>
-    </div>;
+    );
 }

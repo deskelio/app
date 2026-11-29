@@ -1,7 +1,7 @@
-import type { Request, Response, NextFunction } from 'express';
-import { HttpUnauthorizedError } from '../utils/http-errors';
-import { authenticateSession } from '../utils/authenticate-session';
-import { SESSION_COOKIE, clearSessionCookie } from '../utils/session';
+import type { Request, Response, NextFunction } from 'express'
+import { HttpUnauthorizedError } from '../utils/http-errors'
+import { authenticateSession } from '../utils/authenticate-session'
+import { SESSION_COOKIE, clearSessionCookie } from '../utils/session'
 
 export interface AuthRequest extends Request {
     userId?: string;
@@ -27,7 +27,6 @@ export const authMiddleware = async (req: AuthRequest, res: Response, next: Next
         const { user, session } = await authenticateSession(token);
 
         req.userId = user.id;
-
         req.sessionId = session.id;
 
         return next();

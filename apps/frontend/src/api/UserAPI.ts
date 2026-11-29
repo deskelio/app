@@ -1,8 +1,8 @@
-import { api } from '@/utils/axios';
-import { Gateway as gateway } from '@/utils/gateway';
-import type { ApiResponse } from '@/types/api';
-import type { User } from '@/types/user';
-import { homeWallpaperFields, type HomeWallpaperField, type UserPreferences } from '@nodus/shared';
+import { api } from '@/utils/axios'
+import { Gateway as gateway } from '@/utils/gateway'
+import type { ApiResponse } from '@/types/api'
+import type { User } from '@/types/user'
+import { homeWallpaperFields, widgetImageFields, type HomeWallpaperField, type UserPreferences } from '@nodus/shared'
 
 export class UserAPI {
     static get api() {
@@ -21,21 +21,27 @@ export class UserAPI {
         return await api.get<ApiResponse<User>>(`/users/${userId}`);
     }
 
-    static async updatePreferences(payload: Partial<UserPreferences>, wallpapers?: Partial<Record<HomeWallpaperField, File | null>>) {
-        if (wallpapers && homeWallpaperFields.some((field) => wallpapers[field])) {
+    static async updatePreferences(payload: Partial<UserPreferences>, wallpapers?: Partial<Record<HomeWallpaperField, File | null>>, widgetImages: File[] = []) {
+        if (widgetImages.length || homeWallpaperFields.some((field) => wallpapers?.[field])) {
             const formData = new FormData();
 
             formData.set('preferences', JSON.stringify(payload));
 
             for (const field of homeWallpaperFields) {
-                const file = wallpapers[field];
-                if (file) formData.set(field, file);
+                const file = wallpapers?.[field];
+                if (file) {
+                    formData.set(field, file);
+                }
             }
 
+            widgetImageFields.forEach((field, index) => {
+                if (widgetImages[index]) {
+                    formData.set(field, widgetImages[index]);
+                }
+            });
+
             return await api.patch<ApiResponse<UserPreferences>>('/users/@me/preferences', formData, {
-                headers: {
-                    'Content-Type': undefined
-                },
+                headers: { 'Content-Type': undefined },
                 timeout: 60000
             });
         }

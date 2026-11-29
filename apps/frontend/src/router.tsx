@@ -4,16 +4,10 @@ import AuthLayout from './layouts/AuthLayout'
 import GuestLayout from './layouts/GuestLayout'
 
 import AuthPage from './pages/AuthPage'
-import TodoPage from './pages/TodoPage'
-import SettingsPage from './pages/settings/SettingsPage'
-import AppearancePage from './pages/settings/AppearancePage'
-import LanguagePage from './pages/settings/LanguagePage'
-import DevicesPage from './pages/settings/DevicesPage'
 import HomePage from './pages/HomePage'
-import HomeSettingsPage from './pages/settings/HomeSettingsPage'
-import AccountPage from './pages/settings/AccountPage'
 import SessionLayout from './layouts/SessionLayout'
-import AdminPage from './pages/AdminPage'
+
+import AppLoader from './components/AppLoader'
 
 const router = createBrowserRouter([
     {
@@ -46,46 +40,12 @@ const router = createBrowserRouter([
                         element: <HomePage />
                     },
                     {
-                        path: 'todos',
-                        element: <TodoPage />
+                        path: 'apps/:appId/*',
+                        element: <AppLoader />
                     },
                     {
                         path: 'account',
-                        element: <Navigate to='/settings/account' replace />
-                    },
-                    {
-                        path: 'settings',
-                        element: <SettingsPage />,
-                        children: [
-                            {
-                                index: true,
-                                element: <Navigate to='/settings/account' replace />
-                            },
-                            {
-                                path: 'account',
-                                element: <AccountPage />
-                            },
-                            {
-                                path: 'home',
-                                element: <HomeSettingsPage />
-                            },
-                            {
-                                path: 'appearance',
-                                element: <AppearancePage />
-                            },
-                            {
-                                path: 'language',
-                                element: <LanguagePage />
-                            },
-                            {
-                                path: 'devices',
-                                element: <DevicesPage />
-                            }
-                        ]
-                    },
-                    {
-                        path: 'admin',
-                        element: <AdminPage />
+                        element: <Navigate to='/apps/settings/account' replace />
                     }
                 ]
             },

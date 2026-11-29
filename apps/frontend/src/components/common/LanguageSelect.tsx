@@ -1,11 +1,20 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Language } from '@nodus/shared';
+import { supportedLanguages, type Language } from '@nodus/shared';
 import { isLanguage } from '@/i18n';
+
+const languageNames: Record<Language, string> = {
+    fr: 'Français',
+    en: 'English',
+    ko: '한국어',
+    it: 'Italiano',
+    de: 'Deutsch',
+    ja: '日本語',
+};
 
 export default function LanguageSelect({
     value,
-    onChange
+    onChange,
 }: {
     value: Language;
     onChange: (language: Language) => void;
@@ -14,26 +23,23 @@ export default function LanguageSelect({
     const { t } = useTranslation();
 
     return (
-        <div className="flex flex-wrap items-center justify-between gap-3 cursor-pointer">
-            <label htmlFor={id} className="text-xs uppercase tracking-widest text-theme-muted">
+        <div className='flex flex-wrap items-center justify-between gap-3 cursor-pointer'>
+            <label htmlFor={id} className='text-xs uppercase tracking-widest text-theme-muted'>
                 {t('common.language')}
             </label>
             <select
                 id={id}
                 value={value}
                 onChange={(event) => {
-                    if (isLanguage(event.target.value)) {
-                        onChange(event.target.value);
-                    }
+                    if (isLanguage(event.target.value)) onChange(event.target.value);
                 }}
-                className="border border-theme-border/30 bg-theme-surface px-3 py-2 text-xs text-theme-text outline-none focus:border-theme-accent focus:ring-1 focus:ring-theme-accent/30"
+                className='border border-theme-border/30 bg-theme-surface px-3 py-2 text-xs text-theme-text outline-none focus:border-theme-accent focus:ring-1 focus:ring-theme-accent/30'
             >
-                <option value="fr" lang="fr">
-                    Français
-                </option>
-                <option value="en" lang="en">
-                    English
-                </option>
+                {supportedLanguages.map((language) => (
+                    <option key={language} value={language} lang={language}>
+                        {languageNames[language]}
+                    </option>
+                ))}
             </select>
         </div>
     );

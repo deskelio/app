@@ -1,5 +1,5 @@
-import type { ErrorRequestHandler } from 'express';
-import { clearSessionCookie } from '../utils/session';
+import type { ErrorRequestHandler } from 'express'
+import { clearSessionCookie } from '../utils/session'
 
 export const errorMiddleware: ErrorRequestHandler = (err, _req, res, _next) => {
     console.error(err);

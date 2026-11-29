@@ -1,14 +1,14 @@
-import cookieParser from 'cookie-parser';
-import express from 'express';
-import cors from 'cors';
-import { createServer } from 'node:http';
-import { Gateway } from './wss/gateway';
-import { apiRateLimiter } from './middlewares/rate-limit.middleware';
-import { errorMiddleware } from './middlewares/error-handler.middleware';
-import { allowedOrigins, csrfMiddleware } from './middlewares/csrf.middleware';
-import { AppDataSource } from './db';
-import routes from './routes';
-import { imageDirectory } from './utils/image';
+import cookieParser from 'cookie-parser'
+import express from 'express'
+import cors from 'cors'
+import { createServer } from 'node:http'
+import { Gateway } from './wss/gateway'
+import { apiRateLimiter } from './middlewares/rate-limit.middleware'
+import { errorMiddleware } from './middlewares/error-handler.middleware'
+import { allowedOrigins, csrfMiddleware } from './middlewares/csrf.middleware'
+import { AppDataSource } from './db'
+import routes from './routes'
+import { imageDirectory } from './utils/image'
 
 const ASCII_LOGO = [
     '[0;37m     [0;35m▄[0;95m▄[0;95;45m▄[0;37m      [0;35m▄[0;95m▄[0;95;45m▄▄[0;95m▄[0;35m▄[0;37m               [0m',
@@ -44,43 +44,30 @@ try {
         app.set('trust proxy', trustedProxies);
     }
 
-    app.use(
-        cors({
-            origin: allowedOrigins,
-            credentials: true
-        })
-    );
+    app.use(cors({ origin: allowedOrigins, credentials: true }));
 
-    app.use(
-        '/public/images',
-        express.static(imageDirectory, {
-            dotfiles: 'deny',
-            index: false,
-            maxAge: '1y',
-            immutable: true,
-            setHeaders: (res) => {
-                res.setHeader('X-Content-Type-Options', 'nosniff');
-            }
-        })
-    );
+    app.use('/public/images', express.static(imageDirectory, {
+        dotfiles: 'deny',
+        index: false,
+        maxAge: '1y',
+        immutable: true,
+        setHeaders: (res) => {
+            res.setHeader('X-Content-Type-Options', 'nosniff');
+        }
+    }));
 
     app.use(cookieParser());
-
     app.use('/api', apiRateLimiter, csrfMiddleware);
 
     app.use(express.json());
-
     app.use(routes);
-
     app.use(errorMiddleware);
 
     const server = createServer(app);
-
     new Gateway(server);
 
     server.listen(port, () => {
         console.log(`API: http://localhost:${port}`);
-
         console.log('━'.repeat(35));
     });
 } catch (err) {

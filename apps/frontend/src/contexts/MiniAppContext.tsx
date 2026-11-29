@@ -1,9 +1,10 @@
-import { useAuth } from '@/contexts/AuthContext'
-import { createContext, useContext, useMemo, useState } from 'react'
-import type { IconType } from 'react-icons'
-import { useTranslation } from 'react-i18next'
-import { hasFlag, UserFlags, defaultUserPreferences, type HomeAppPath } from '@nodus/shared'
-import { LuCheck, LuShieldCheck, LuSlidersHorizontal } from 'react-icons/lu'
+import { useAuth } from '@/contexts/AuthContext';
+import { createContext, useContext, useMemo, useState } from 'react';
+import type { IconType } from 'react-icons';
+import { useTranslation } from 'react-i18next';
+import { defaultUserPreferences, type HomeAppPath } from '@nodus/shared';
+import { appDefinitions, canAccessApp } from '@/utils/mini-apps';
+import { isLanguage } from '@/i18n';
 
 export interface MiniApp {
     name: string;
@@ -24,7 +25,7 @@ export interface MiniAppState extends MiniApp {
 export interface MiniAppContextType {
     apps: MiniApp[];
     miniAppState: MiniAppState | null;
-    openMiniApp: (app: Omit<MiniAppState, 'isOpen' | 'origin'> & { origin?: MiniAppOrigin; }) => void;
+    openMiniApp: (app: Omit<MiniAppState, 'isOpen' | 'origin'> & { origin?: MiniAppOrigin }) => void;
     updateMiniAppOrigin: (origin: MiniAppOrigin) => void;
     closeMiniApp: () => void;
     clearMiniApp: () => void;
@@ -33,32 +34,16 @@ export interface MiniAppContextType {
 const MiniAppContext = createContext<MiniAppContextType | null>(null);
 
 export const MiniAppProvider = ({ children }: { children: React.ReactNode }) => {
-    const { t } = useTranslation();
+    const { i18n } = useTranslation();
+    const language = isLanguage(i18n.resolvedLanguage) ? i18n.resolvedLanguage : 'en';
     const { user } = useAuth();
 
     const [miniAppState, setMiniAppState] = useState<MiniAppState | null>(null);
 
     const apps = useMemo<MiniApp[]>(() => {
-        const apps: MiniApp[] = [
-            {
-                name: t('apps.todos'),
-                path: '/todos',
-                Icon: LuCheck
-            },
-            {
-                name: t('apps.settings'),
-                path: '/settings',
-                Icon: LuSlidersHorizontal
-            }
-        ];
-
-        if (user && hasFlag(user.flags, UserFlags.ADMIN)) {
-            apps.unshift({
-                name: t('apps.admin'),
-                path: '/admin',
-                Icon: LuShieldCheck
-            });
-        }
+        const apps: MiniApp[] = appDefinitions
+            .filter((app) => canAccessApp(app, user))
+            .map(({ name, path, Icon }) => ({ name: name[language], path, Icon }));
 
         const order = user?.preferences.appOrder ?? defaultUserPreferences.appOrder;
         const rank = (path: HomeAppPath) => {
@@ -67,33 +52,41 @@ export const MiniAppProvider = ({ children }: { children: React.ReactNode }) => 
         };
 
         return apps.sort((a, b) => rank(a.path) - rank(b.path));
-    }, [user?.flags, user?.preferences.appOrder, t]);
+    }, [user, language]);
 
-    const value = useMemo(() => ({
-        apps,
-        miniAppState,
-        openMiniApp: (app: Omit<MiniAppState, 'isOpen' | 'origin'> & { origin?: MiniAppOrigin; }) => {
-            if (miniAppState) return;
+    const value = useMemo(
+        () => ({
+            apps,
+            miniAppState,
+            openMiniApp: (app: Omit<MiniAppState, 'isOpen' | 'origin'> & { origin?: MiniAppOrigin }) => {
+                const definition = appDefinitions.find(({ path }) => path === app.path);
+                if (!definition || !canAccessApp(definition, user)) return;
 
-            app.origin ??= { x: 0, y: 0 };
-
-            setMiniAppState({ ...app, isOpen: true } as MiniAppState);
-        },
-        updateMiniAppOrigin: ({ x, y }: MiniAppOrigin) => {
-            setMiniAppState((app) => app && {
-                ...app,
-                origin: { x, y }
-            });
-        },
-        closeMiniApp: () => setMiniAppState((prev) => prev && ({ ...prev, isOpen: false })),
-        clearMiniApp: () => setMiniAppState(null)
-    }), [apps, miniAppState]);
-
-    return (
-        <MiniAppContext.Provider value={value}>
-            {children}
-        </MiniAppContext.Provider>
+                setMiniAppState(
+                    (previous) =>
+                        previous ?? {
+                            ...app,
+                            origin: app.origin ?? { x: 0, y: 0 },
+                            isOpen: true,
+                        },
+                );
+            },
+            updateMiniAppOrigin: ({ x, y }: MiniAppOrigin) => {
+                setMiniAppState(
+                    (app) =>
+                        app && {
+                            ...app,
+                            origin: { x, y },
+                        },
+                );
+            },
+            closeMiniApp: () => setMiniAppState((prev) => prev && { ...prev, isOpen: false }),
+            clearMiniApp: () => setMiniAppState(null),
+        }),
+        [apps, miniAppState, user],
     );
+
+    return <MiniAppContext.Provider value={value}>{children}</MiniAppContext.Provider>;
 };
 
 export const useMiniApp = () => {

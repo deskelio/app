@@ -1,47 +1,33 @@
-export class HttpNotFoundError extends Error {
+export class HttpError extends Error {
     statusCode: number;
 
+    constructor(statusCode: number, message: string, name = 'HttpError') {
+        super(message);
+        this.name = name;
+        this.statusCode = statusCode;
+    }
+}
+
+export class HttpNotFoundError extends HttpError {
     constructor(message = 'NOT_FOUND') {
-        super(message);
-
-        this.name = 'NOT_FOUND';
-
-        this.statusCode = 404;
+        super(404, message, 'NOT_FOUND');
     }
 }
 
-export class HttpConflictError extends Error {
-    statusCode: number;
-
+export class HttpConflictError extends HttpError {
     constructor(message = 'CONFLICT') {
-        super(message);
-
-        this.name = 'CONFLICT';
-
-        this.statusCode = 409;
+        super(409, message, 'CONFLICT');
     }
 }
 
-export class HttpUnauthorizedError extends Error {
-    statusCode: number;
-
+export class HttpUnauthorizedError extends HttpError {
     constructor(message = 'UNAUTHORIZED') {
-        super(message);
-
-        this.name = 'UNAUTHORIZED';
-
-        this.statusCode = 401;
+        super(401, message, 'UNAUTHORIZED');
     }
 }
 
-export class HttpForbiddenError extends Error {
-    statusCode: number;
-
+export class HttpForbiddenError extends HttpError {
     constructor(message = 'FORBIDDEN') {
-        super(message);
-
-        this.name = 'FORBIDDEN';
-
-        this.statusCode = 403;
+        super(403, message, 'FORBIDDEN');
     }
 }

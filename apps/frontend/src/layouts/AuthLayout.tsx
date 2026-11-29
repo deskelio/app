@@ -1,11 +1,13 @@
 import { Navigate, Outlet, useLocation, useNavigate, useNavigation } from 'react-router'
 import { LuChevronLeft } from 'react-icons/lu'
 import { useCallback, useEffect, useState } from 'react'
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { useMiniApp } from '@/contexts/MiniAppContext'
 import { Modal } from '@/components/Modal'
 import ScrambleText from '@/components/ScrambleText'
 import { useAuth } from '@/contexts/AuthContext'
+
+export type HomeEditingOutlet = { homeEditing: boolean; setHomeEditing: (editing: boolean) => void };
 
 export default function AuthLayout() {
     const location = useLocation();
@@ -16,6 +18,8 @@ export default function AuthLayout() {
     
     const [isExpanded, setIsExpanded] = useState(false);
     const [showContent, setShowContent] = useState(false);
+    const [homeEditing, setHomeEditing] = useState(false);
+    const reduceMotion = useReducedMotion();
 
     const isHome = location.pathname === '/';
 
@@ -63,6 +67,9 @@ export default function AuthLayout() {
                 onAnimationComplete={() => setShowContent(isExpanded)}
                 className='flex items-center justify-center overflow-hidden'
             >
+                <motion.div data-home-viewport className='h-full w-full' initial={false}
+                    animate={{ scale: isHome && homeEditing && !reduceMotion ? 0.93 : 1 }}
+                    transition={{ duration: reduceMotion ? 0 : 0.24, ease: 'easeInOut' }}>
                 <Modal
                     className='flex h-full w-full flex-col overflow-hidden'
                     onAnimationComplete={() => setIsExpanded(true)}
@@ -89,11 +96,12 @@ export default function AuthLayout() {
                             )}
 
                             <Modal.Content className='min-h-0 flex-1 overflow-hidden p-0 sm:p-0'>
-                                <Outlet />
+                                <Outlet context={{ homeEditing, setHomeEditing } satisfies HomeEditingOutlet} />
                             </Modal.Content>
                         </>
                     )}
                 </Modal>
+                </motion.div>
             </motion.div>
         </main>
     );

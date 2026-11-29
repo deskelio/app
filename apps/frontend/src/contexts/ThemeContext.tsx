@@ -4,11 +4,9 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useGateway } from '@/hooks/useGateway'
 import { extractImagePalette, type ImagePalette } from '@/utils/image-palette'
 import { getWallpaperUrl } from '@/utils/wallpaper'
-import { useWallpaperField } from '@/hooks/useWallpaperField'
 
 type ThemePreview = Partial<Pick<UserPreferences,
-    'themeColor' | 'themeFromWallpaper' | 'homeWallpaper' | 'homeWallpaperMode'
-    | 'homeWallpaperDesktop' | 'homeWallpaperTablet' | 'homeWallpaperMobile'
+    'themeColor' | 'themeFromWallpaper' | 'homeWallpaper'
 >> & {
     wallpaperPreviewUrl?: string | null;
 };
@@ -34,9 +32,8 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
         ...preview
     };
 
-    const wallpaperField = useWallpaperField(preferences.homeWallpaperMode);
     const wallpaperSource = preview?.wallpaperPreviewUrl !== undefined
-        ? preview.wallpaperPreviewUrl : getWallpaperUrl(preferences[wallpaperField]);
+        ? preview.wallpaperPreviewUrl : getWallpaperUrl(preferences.homeWallpaper);
     const source = preferences.themeFromWallpaper ? wallpaperSource : null;
     const revealState = useMemo(() => ({ source: wallpaperSource, revealed: false }), [user?.id, wallpaperSource]);
     const claimWallpaperReveal = useCallback((nextSource: string) => {
@@ -54,9 +51,11 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     useEffect(() => {
         if (!source) return;
 
-        extractImagePalette(source).then((palette) => {
-            setResult({ source, palette });
+        let active = true;
+        void extractImagePalette(source).then((palette) => {
+            if (active) setResult({ source, palette });
         });
+        return () => { active = false; };
     }, [source]);
 
     const palette = source && result?.source === source ? result.palette : null;
@@ -114,10 +113,6 @@ export const useThemePreview = (preview: ThemePreview | null) => {
     const color = preview?.themeColor;
     const dynamic = preview?.themeFromWallpaper;
     const wallpaper = preview?.homeWallpaper;
-    const wallpaperMode = preview?.homeWallpaperMode;
-    const wallpaperDesktop = preview?.homeWallpaperDesktop;
-    const wallpaperTablet = preview?.homeWallpaperTablet;
-    const wallpaperMobile = preview?.homeWallpaperMobile;
     const wallpaperPreviewUrl = preview?.wallpaperPreviewUrl;
 
     useLayoutEffect(() => {
@@ -137,11 +132,6 @@ export const useThemePreview = (preview: ThemePreview | null) => {
             override.homeWallpaper = wallpaper;
         }
 
-        if (wallpaperMode !== undefined) override.homeWallpaperMode = wallpaperMode;
-        if (wallpaperDesktop !== undefined) override.homeWallpaperDesktop = wallpaperDesktop;
-        if (wallpaperTablet !== undefined) override.homeWallpaperTablet = wallpaperTablet;
-        if (wallpaperMobile !== undefined) override.homeWallpaperMobile = wallpaperMobile;
-
         if (wallpaperPreviewUrl !== undefined) {
             override.wallpaperPreviewUrl = wallpaperPreviewUrl;
         }
@@ -149,5 +139,5 @@ export const useThemePreview = (preview: ThemePreview | null) => {
         setPreview(override);
 
         return () => setPreview(null);
-    }, [enabled, color, dynamic, wallpaper, wallpaperMode, wallpaperDesktop, wallpaperTablet, wallpaperMobile, wallpaperPreviewUrl, setPreview]);
+    }, [enabled, color, dynamic, wallpaper, wallpaperPreviewUrl, setPreview]);
 };

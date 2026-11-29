@@ -1,0 +1,34 @@
+import { Suspense } from 'react';
+import { Navigate, useParams } from 'react-router';
+import { getAppDefinition, canAccessApp } from '@/utils/mini-apps';
+import { useAuth } from '@/contexts/AuthContext';
+import { useTranslation } from 'react-i18next';
+import ProgressBar from '@/components/common/ProgresBar';
+
+function AppLoading() {
+    const { t } = useTranslation();
+
+    return (
+        <div className='flex h-full items-center justify-center p-6' aria-busy='true'>
+            <div className='w-full max-w-sm' role='status' aria-live='polite'>
+                <ProgressBar infinite label={t('common.loading')} />
+            </div>
+        </div>
+    );
+}
+
+export default function AppLoader() {
+    const { appId } = useParams();
+    const { user } = useAuth();
+    const app = getAppDefinition(appId);
+
+    if (!app || !canAccessApp(app, user)) return <Navigate to='/' replace />;
+
+    const App = app.Component;
+
+    return (
+        <Suspense key={appId} fallback={<AppLoading />}>
+            <App />
+        </Suspense>
+    );
+}

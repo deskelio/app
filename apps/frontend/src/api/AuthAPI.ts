@@ -1,14 +1,16 @@
-import type { ApiResponse } from '@/types/api';
-import type { User } from '@/types/user';
-import { api } from '@/utils/axios';
-import { Gateway as gateway } from '@/utils/gateway';
-import type { GatewaySession } from '@nodus/shared';
+import type { ApiResponse } from '@/types/api'
+import type { User } from '@/types/user'
+import { api } from '@/utils/axios'
+import { Gateway as gateway } from '@/utils/gateway'
+import type { GatewaySession } from '@nodus/shared'
 
 export type UserSession = GatewaySession;
 
 export interface RegisterPayload {
     username: string;
     password: string;
+    password_confirmation: string;
+    acceptedTerms: boolean;
 }
 
 export interface LoginPayload {
@@ -25,10 +27,10 @@ export class AuthAPI {
         return api;
     }
 
-    private static async authenticate(type: 'login' | 'register', payload: LoginPayload) {
+    private static async authenticate(type: 'login' | 'register', payload: LoginPayload | RegisterPayload) {
         const [result] = await Promise.allSettled([
             api.post<ApiResponse<LoginResponseData>>(`/auth/${type}`, payload),
-            new Promise<void>((resolve) => setTimeout(resolve, 3000))
+            new Promise<void>((resolve) => setTimeout(resolve, 3000)),
         ]);
 
         if (result.status === 'rejected') {
@@ -48,10 +50,16 @@ export class AuthAPI {
         return this.authenticate('login', payload);
     }
 
+    static async changePassword(payload: {
+        currentPassword: string;
+        password: string;
+        password_confirmation: string;
+    }) {
+        return api.patch('/auth/password', payload);
+    }
+
     static async getSessions(signal?: AbortSignal) {
-        return await api.get<ApiResponse<UserSession[]>>('/auth/sessions', {
-            signal
-        });
+        return await api.get<ApiResponse<UserSession[]>>('/auth/sessions', { signal });
     }
 
     static async revokeSession(sessionId: string) {

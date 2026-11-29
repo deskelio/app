@@ -1,31 +1,17 @@
+import { homeAppPaths, homeWidgetsLimit, getHomeWidgetKind, normalizeHomeGrid, normalizeHomeTileId, type HomeAppPath, type HomeGridLayout, type HomeWidgetId } from './home-grid.js';
+
 export const themeColors = ['green', 'blue', 'purple', 'amber', 'white', 'black'] as const;
 
 export type ThemeColor = (typeof themeColors)[number];
 
-export const supportedLanguages = ['fr', 'en'] as const;
+export const supportedLanguages = ['fr', 'en', 'ko', 'it', 'de', 'ja'] as const;
 
 export type Language = (typeof supportedLanguages)[number];
 
-export const homeAppPaths = ['/admin', '/todos', '/settings'] as const;
-
-export type HomeAppPath = (typeof homeAppPaths)[number];
-
-export const homeWidgetPositions = ['top-left', 'top-center', 'top-right'] as const;
 export const homeWidgetSizes = ['2x2', '3x2', '4x2'] as const;
-export const homeAppsAlignments = ['left', 'center'] as const;
-
-export type HomeWidgetPosition = (typeof homeWidgetPositions)[number];
 export type HomeWidgetSize = (typeof homeWidgetSizes)[number];
-export type HomeAppsAlignment = (typeof homeAppsAlignments)[number];
 
-export interface HomeWidgetLayout {
-    position: HomeWidgetPosition;
-    size: HomeWidgetSize;
-}
-
-export const homeWallpaperModes = ['everywhere', 'split'] as const;
-export type HomeWallpaperMode = (typeof homeWallpaperModes)[number];
-export const homeWallpaperFields = ['homeWallpaper', 'homeWallpaperDesktop', 'homeWallpaperTablet', 'homeWallpaperMobile'] as const;
+export const homeWallpaperFields = ['homeWallpaper'] as const;
 export type HomeWallpaperField = (typeof homeWallpaperFields)[number];
 
 export const maxWallpaperBlur = 30;
@@ -40,24 +26,27 @@ export interface WeatherLocation {
     longitude: number;
 }
 
+export const widgetImageFits = ['contain', 'cover', 'fill'] as const;
+export type WidgetImageFit = (typeof widgetImageFits)[number];
+export type HomeWidget = { id: HomeWidgetId; location?: WeatherLocation; image?: string | null; imageFit?: WidgetImageFit };
+
 export interface UserPreferences {
     language: Language;
     themeColor: ThemeColor;
     themeFromWallpaper: boolean;
     transitionDuration: number;
     homeWallpaper: string | null;
-    homeWallpaperMode: HomeWallpaperMode;
-    homeWallpaperDesktop: string | null;
-    homeWallpaperTablet: string | null;
-    homeWallpaperMobile: string | null;
     homeWallpaperBlur: number;
     homeShowClock: boolean;
     homeShowWeather: boolean;
     homeWeatherLocation: WeatherLocation | null;
+    homeWidgets: HomeWidget[];
     appOrder: HomeAppPath[];
-    homeClockLayout: HomeWidgetLayout;
-    homeWeatherLayout: HomeWidgetLayout;
-    homeAppsAlignment: HomeAppsAlignment;
+    homeDesktopGrid: HomeGridLayout | null;
+    homeTabletGrid: HomeGridLayout | null;
+    homeMobileGrid: HomeGridLayout | null;
+    homeClockSize: HomeWidgetSize;
+    homeWeatherSize: HomeWidgetSize;
 }
 
 export const defaultUserPreferences: Readonly<UserPreferences> = {
@@ -66,18 +55,17 @@ export const defaultUserPreferences: Readonly<UserPreferences> = {
     themeFromWallpaper: true,
     transitionDuration: 1,
     homeWallpaper: null,
-    homeWallpaperMode: 'everywhere',
-    homeWallpaperDesktop: null,
-    homeWallpaperTablet: null,
-    homeWallpaperMobile: null,
     homeWallpaperBlur: 0,
     homeShowClock: true,
     homeShowWeather: false,
     homeWeatherLocation: null,
+    homeWidgets: [{ id: 'clock' }],
     appOrder: [...homeAppPaths],
-    homeClockLayout: { position: 'top-center', size: '3x2' },
-    homeWeatherLayout: { position: 'top-right', size: '2x2' },
-    homeAppsAlignment: 'center'
+    homeDesktopGrid: null,
+    homeTabletGrid: null,
+    homeMobileGrid: null,
+    homeClockSize: '3x2',
+    homeWeatherSize: '2x2'
 };
 
 export const maxTransitionDuration = 5;
@@ -92,42 +80,64 @@ export function normalizeTransitionDuration(value: unknown): TransitionSpeed {
 }
 
 export function isHomeWallpaperId(value: unknown): value is string {
-    return typeof value === 'string' && /^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/.test(value);
+    return typeof value === 'string' && (value.length === 36 || value.length === 40) &&
+        /^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}(?:\.gif)?$/.test(value);
 }
 
-export function normalizeHomeWidgetLayout(value: Partial<HomeWidgetLayout> | null | undefined, fallback: HomeWidgetLayout): HomeWidgetLayout {
-    const previousPosition = value?.position as string | undefined;
-    const position = previousPosition?.replace(/^(middle|bottom)-/, 'top-') as HomeWidgetPosition | undefined;
-    return {
-        position: position && homeWidgetPositions.includes(position) ? position : fallback.position,
-        size: value?.size && homeWidgetSizes.includes(value.size) ? value.size : fallback.size
-    };
+export function getHomeWallpaperFilename(id: unknown): string | null {
+    if (!isHomeWallpaperId(id)) return null;
+    return id.endsWith('.gif') ? id : `${id}.jpg`;
 }
 
-export function getHomeWallpaperField(mode: HomeWallpaperMode, width: number): HomeWallpaperField {
-    if (mode !== 'split') return 'homeWallpaper';
-    return width >= 1024 ? 'homeWallpaperDesktop' : width >= 640 ? 'homeWallpaperTablet' : 'homeWallpaperMobile';
+function widgetSize(value: unknown, fallback: HomeWidgetSize): HomeWidgetSize {
+    return homeWidgetSizes.find((size) => size === value) ?? fallback;
 }
 
 export function normalizeUserPreferences(preferences?: Partial<UserPreferences> | null): UserPreferences {
-    const order = Array.isArray(preferences?.appOrder) ? preferences.appOrder : defaultUserPreferences.appOrder;
+    const order = (Array.isArray(preferences?.appOrder) ? preferences.appOrder : defaultUserPreferences.appOrder).map(normalizeHomeTileId);
+    const legacyWidgets: HomeWidget[] = [
+        ...(preferences?.homeShowClock !== false ? [{ id: 'clock' as const }] : []),
+        ...(preferences?.homeShowWeather && preferences.homeWeatherLocation ? [{ id: 'weather' as const, location: preferences.homeWeatherLocation }] : [])
+    ];
+    const seen = new Set<HomeWidgetId>();
+    const homeWidgets = Array.isArray(preferences?.homeWidgets) ? preferences.homeWidgets.flatMap<HomeWidget>((widget) => {
+        const kind = getHomeWidgetKind(widget?.id);
+        if (!kind || seen.has(widget.id)) return [];
+        seen.add(widget.id);
+        const { id } = widget;
+        if (kind === 'weather') return widget.location ? [{ id, location: widget.location }] : [];
+        if (kind === 'image') {
+            if (!isHomeWallpaperId(widget.image)) return [];
+            const imageFit = widgetImageFits.find((fit) => fit === widget.imageFit);
+            return [{ id, image: widget.image, ...(imageFit ? { imageFit } : {}) }];
+        }
+        return [{ id }];
+    }).slice(0, homeWidgetsLimit) : legacyWidgets;
     const current = { ...preferences } as Partial<UserPreferences> & Record<string, unknown>;
+    delete current.homeWallpaperMode;
+    delete current.homeWallpaperDesktop;
+    delete current.homeWallpaperTablet;
+    delete current.homeWallpaperMobile;
+    delete current.homeRssUrl;
     delete current.homeLayout;
     delete current.homeLayoutSize;
+    const clockSize = widgetSize(current.homeClockSize ?? (current.homeClockLayout as { size?: unknown } | null)?.size, defaultUserPreferences.homeClockSize);
+    const weatherSize = widgetSize(current.homeWeatherSize ?? (current.homeWeatherLayout as { size?: unknown } | null)?.size, defaultUserPreferences.homeWeatherSize);
+    delete current.homeClockLayout;
+    delete current.homeWeatherLayout;
+    delete current.homeAppsAlignment;
 
     return {
         ...defaultUserPreferences,
         ...current,
         transitionDuration: normalizeTransitionDuration(preferences?.transitionDuration),
-        appOrder: [...new Set(order.filter((path) => homeAppPaths.includes(path)))],
-        homeClockLayout: normalizeHomeWidgetLayout(preferences?.homeClockLayout, defaultUserPreferences.homeClockLayout),
-        homeWeatherLayout: normalizeHomeWidgetLayout(preferences?.homeWeatherLayout, defaultUserPreferences.homeWeatherLayout),
-        homeAppsAlignment: preferences?.homeAppsAlignment && homeAppsAlignments.includes(preferences.homeAppsAlignment)
-            ? preferences.homeAppsAlignment : defaultUserPreferences.homeAppsAlignment,
-        homeWallpaperMode: preferences?.homeWallpaperMode === 'split' ? 'split' : 'everywhere',
-        homeWallpaper: isHomeWallpaperId(preferences?.homeWallpaper) ? preferences.homeWallpaper : null,
-        homeWallpaperDesktop: isHomeWallpaperId(preferences?.homeWallpaperDesktop) ? preferences.homeWallpaperDesktop : null,
-        homeWallpaperTablet: isHomeWallpaperId(preferences?.homeWallpaperTablet) ? preferences.homeWallpaperTablet : null,
-        homeWallpaperMobile: isHomeWallpaperId(preferences?.homeWallpaperMobile) ? preferences.homeWallpaperMobile : null
+        appOrder: [...new Set(order.filter((path): path is HomeAppPath => homeAppPaths.some((known) => known === path)))],
+        homeDesktopGrid: normalizeHomeGrid(preferences?.homeDesktopGrid),
+        homeTabletGrid: normalizeHomeGrid(preferences?.homeTabletGrid),
+        homeWidgets,
+        homeMobileGrid: normalizeHomeGrid(preferences?.homeMobileGrid),
+        homeClockSize: clockSize,
+        homeWeatherSize: weatherSize,
+        homeWallpaper: isHomeWallpaperId(preferences?.homeWallpaper) ? preferences.homeWallpaper : null
     };
 }

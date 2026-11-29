@@ -1,22 +1,24 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { HomeWidgetSize, WeatherLocation } from '@nodus/shared';
+import { getHomeWidgetKind, type HomeWidget } from '@nodus/shared';
+import { getWallpaperUrl } from '@/utils/wallpaper';
 import WeatherWidget from '@/components/WeatherWidget';
 import { cn } from '@/utils/cn';
 
 interface HomeWidgetsProps {
-    widget: 'clock' | 'weather';
-    size: HomeWidgetSize;
-    weatherLocation: WeatherLocation | null;
+    widget: HomeWidget;
+    editing: boolean;
+    compact: boolean;
     hasWallpaper: boolean;
 }
 
-export default function HomeWidgets({ widget, size, weatherLocation, hasWallpaper }: HomeWidgetsProps) {
-    const { i18n } = useTranslation();
+export default function HomeWidgets({ widget, compact, hasWallpaper }: HomeWidgetsProps) {
+    const { t, i18n } = useTranslation();
+    const kind = getHomeWidgetKind(widget.id);
     const [now, setNow] = useState(() => new Date());
 
     useEffect(() => {
-        if (widget !== 'clock') return;
+        if (kind !== 'clock') return;
         const update = () => setNow(new Date());
         update();
         const interval = window.setInterval(update, 1000);
@@ -25,29 +27,32 @@ export default function HomeWidgets({ widget, size, weatherLocation, hasWallpape
             window.clearInterval(interval);
             document.removeEventListener('visibilitychange', update);
         };
-    }, [widget]);
-
-    if (widget === 'weather' && !weatherLocation) return null;
+    }, [kind]);
 
     const card = cn(
-        'flex h-full min-w-0 flex-col gap-2 overflow-y-auto border border-theme-border/30 p-3',
+        'flex h-full min-w-0 flex-col justify-center gap-1 overflow-hidden border border-theme-border/30 p-3',
         hasWallpaper && 'bg-theme-surface/90'
     );
 
-    return <div className='max-w-full shrink-0' style={{ width: Number(size[0]) * 88, height: 176 }}>
-        {widget === 'clock' ? <section className={cn(card, 'items-center justify-center')}>
-            <time dateTime={now.toISOString()} className='flex flex-col items-center gap-3'>
-                <span className={cn('font-light tabular-nums tracking-tight text-theme-highlight', size === '2x2' ? 'text-2xl' : 'text-3xl')}>
+    if (kind === 'weather') return widget.location ? <WeatherWidget location={widget.location} compact={compact} className={card} /> : null;
+    if (kind === 'image') {
+        const source = getWallpaperUrl(widget.image ?? null);
+        return source && <img src={source} alt={t('home.image')} draggable={false} style={{ objectFit: widget.imageFit ?? 'contain' }}
+            className='h-full w-full border border-theme-border/30 bg-theme-surface/90' />;
+    }
+
+    return <section className={cn(card, 'items-center justify-center', compact && 'p-1.5')}>
+            <time dateTime={now.toISOString()} className='flex w-full min-w-0 flex-col items-center gap-1'>
+                <span className={cn('font-light tabular-nums tracking-tight text-theme-highlight', compact ? 'text-xs' : 'text-3xl')}>
                     {new Intl.DateTimeFormat(i18n.resolvedLanguage, {
                         hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
                     }).format(now)}
                 </span>
-                <span className='text-center text-xs capitalize leading-relaxed text-theme-text'>
+                <span className={cn('max-w-full text-center capitalize text-theme-text [overflow-wrap:anywhere]', compact ? 'text-[10px] leading-tight' : 'text-xs leading-relaxed')}>
                     {new Intl.DateTimeFormat(i18n.resolvedLanguage, {
                         weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
                     }).format(now)}
                 </span>
             </time>
-        </section> : <WeatherWidget location={weatherLocation!} className={card} />}
-    </div>;
+        </section>;
 }

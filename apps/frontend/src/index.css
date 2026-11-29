@@ -85,17 +85,17 @@
     --color-theme-highlight: var(--palette-highlight);
 }
 
-.wallpaper-blur-slider::-webkit-slider-runnable-track {
+.range-slider::-webkit-slider-runnable-track {
     height: 4px;
     background: var(--palette-border);
 }
 
-.wallpaper-blur-slider::-moz-range-track {
+.range-slider::-moz-range-track {
     height: 4px;
     background: var(--palette-border);
 }
 
-.wallpaper-blur-slider::-webkit-slider-thumb {
+.range-slider::-webkit-slider-thumb {
     appearance: none;
     width: 18px;
     height: 18px;
@@ -104,7 +104,7 @@
     background: var(--palette-accent);
 }
 
-.wallpaper-blur-slider::-moz-range-thumb {
+.range-slider::-moz-range-thumb {
     box-sizing: border-box;
     width: 18px;
     height: 18px;
@@ -113,17 +113,17 @@
     background: var(--palette-accent);
 }
 
-.wallpaper-blur-slider:active::-webkit-slider-thumb {
+.range-slider:active::-webkit-slider-thumb {
     transform: scale(1.15);
 }
 
-.wallpaper-blur-slider:active::-moz-range-thumb {
+.range-slider:active::-moz-range-thumb {
     transform: scale(1.15);
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .wallpaper-blur-slider::-webkit-slider-thumb { transition: none; }
-    .wallpaper-blur-slider::-moz-range-thumb { transition: none; }
+    .range-slider::-webkit-slider-thumb { transition: none; }
+    .range-slider::-moz-range-thumb { transition: none; }
 }
 
 @layer base {

@@ -1,5 +1,5 @@
-import { hasFlag, UserFlags } from '@nodus/shared';
-import type { User } from '../entities/user.entity';
+import { hasFlag, UserFlags } from '@nodus/shared'
+import type { User } from '../entities/user.entity'
 
 export class AdminPolicy {
     static manageUsers(actor: User) {

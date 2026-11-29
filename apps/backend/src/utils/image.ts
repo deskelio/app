@@ -1,22 +1,26 @@
-import { randomUUID } from 'node:crypto';
-import { mkdir, writeFile, unlink, access } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
-import path from 'node:path';
-import sharp from 'sharp';
-import { isHomeWallpaperId } from '@nodus/shared';
+import { randomUUID } from 'node:crypto'
+import { mkdir, writeFile, unlink, access } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
+import path from 'node:path'
+import sharp from 'sharp'
+import { getHomeWallpaperFilename } from '@nodus/shared'
+import { HttpError } from './http-errors'
 
 export const imageDirectory = fileURLToPath(new URL('../../uploads/images/', import.meta.url));
 
 export const maxImageBytes = 10 * 1024 * 1024;
+const maxGifFrames = 240;
+const maxGifPixels = 64_000_000;
 
-const imageError = (code: string, statusCode: number) => {
-    return Object.assign(new Error(code), {
-        statusCode
-    });
-};
+const imageError = (code: string, statusCode: number) => new HttpError(statusCode, code, 'Error');
 
 export const encodeImage = async (buffer: Buffer) => {
+    if (buffer.length > maxImageBytes) {
+        throw imageError('WALLPAPER_TOO_LARGE', 413);
+    }
+    
     let image: Buffer;
+    let format: 'jpg' | 'gif' = 'jpg';
 
     try {
         const input = sharp(buffer, {
@@ -24,23 +28,33 @@ export const encodeImage = async (buffer: Buffer) => {
             pages: 1,
             limitInputPixels: 40_000_000
         });
+
         const metadata = await input.metadata();
 
         if (!['jpeg', 'png', 'webp', 'gif'].includes(metadata.format)) {
             throw new Error();
         }
 
-        image = await input
-            .rotate()
-            .flatten({
-                background: '#ffffff'
-            })
-            .jpeg({
-                quality: 95,
-                chromaSubsampling: '4:4:4',
-                mozjpeg: true
-            })
-            .toBuffer();
+        if (metadata.format === 'gif') {
+            const frames = metadata.pages ?? 1;
+            const frameHeight = metadata.pageHeight ?? metadata.height;
+
+            if (frames > maxGifFrames || metadata.width * frameHeight * frames > maxGifPixels) {
+                throw new Error();
+            }
+
+            image = await sharp(buffer, { animated: true, limitInputPixels: maxGifPixels })
+                .gif({ effort: 3, keepDuplicateFrames: true })
+                .toBuffer();
+
+            format = 'gif';
+        } else {
+            image = await input
+                .rotate()
+                .flatten({ background: '#ffffff' })
+                .jpeg({ quality: 95, chromaSubsampling: '4:4:4', mozjpeg: true })
+                .toBuffer();
+        }
     } catch {
         throw imageError('INVALID_WALLPAPER', 422);
     }
@@ -49,37 +63,36 @@ export const encodeImage = async (buffer: Buffer) => {
         throw imageError('WALLPAPER_TOO_LARGE', 413);
     }
 
-    return image;
+    return { image, format };
 };
 
 export const storeImage = async (buffer: Buffer) => {
-    const image = await encodeImage(buffer);
-    const id = randomUUID();
+    const uuid = randomUUID();
 
-    await mkdir(imageDirectory, {
-        recursive: true
-    });
+    const { image, format } = await encodeImage(buffer);
+    const id = format === 'gif' ? `${uuid}.gif` : uuid;
 
-    await writeFile(path.join(imageDirectory, `${id}.jpg`), image, {
-        flag: 'wx'
-    });
+    await mkdir(imageDirectory, { recursive: true });
+    await writeFile(path.join(imageDirectory, `${uuid}.${format}`), image, { flag: 'wx' });
 
     return id;
 };
 
 export const removeImage = async (id: string) => {
-    if (isHomeWallpaperId(id)) {
-        await unlink(path.join(imageDirectory, `${id}.jpg`));
+    const filename = getHomeWallpaperFilename(id);
+    if (filename) {
+        await unlink(path.join(imageDirectory, filename));
     }
 };
 
 export const imageExists = async (id: string) => {
-    if (!isHomeWallpaperId(id)) {
+    const filename = getHomeWallpaperFilename(id);
+    if (!filename) {
         throw imageError('INVALID_WALLPAPER', 422);
     }
 
     try {
-        await access(path.join(imageDirectory, `${id}.jpg`));
+        await access(path.join(imageDirectory, filename));
     } catch {
         throw imageError('INVALID_WALLPAPER', 422);
     }

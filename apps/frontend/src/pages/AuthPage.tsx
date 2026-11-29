@@ -1,19 +1,20 @@
-import { useActionState, useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router'
-import { AnimatePresence } from 'motion/react'
-import { useTranslation } from 'react-i18next'
+import { useActionState, useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router';
+import { AnimatePresence } from 'motion/react';
+import { useTranslation } from 'react-i18next';
 
-import { setGuestLanguage, translateError } from '@/i18n'
-import LanguageSelect from '@/components/common/LanguageSelect'
-import PasswordInput from '@/components/common/PasswordInput'
-import ProgressBar from '@/components/common/ProgresBar'
-import Button from '@/components/common/Button'
-import TextInput from '@/components/common/TextInput'
-import ScrambleText from '@/components/ScrambleText'
-import { Modal } from '@/components/Modal'
-import { getApiErrorCode } from '@/utils/api-error'
-import { AuthAPI } from '@/api/AuthAPI'
-import { useGateway } from '@/hooks/useGateway'
+import { isLanguage, setGuestLanguage, translateError } from '@/i18n';
+import LanguageSelect from '@/components/common/LanguageSelect';
+import TermsAcceptance from '@/components/TermsAcceptance';
+import PasswordInput from '@/components/common/PasswordInput';
+import ProgressBar from '@/components/common/ProgresBar';
+import Button from '@/components/common/Button';
+import TextInput from '@/components/common/TextInput';
+import ScrambleText from '@/components/ScrambleText';
+import { Modal } from '@/components/Modal';
+import { getApiErrorCode } from '@/utils/api-error';
+import { AuthAPI } from '@/api/AuthAPI';
+import { useGateway } from '@/hooks/useGateway';
 
 interface AuthFormState {
     username: string;
@@ -23,9 +24,14 @@ interface AuthFormState {
 
 export default function AuthPage() {
     const { pathname } = useLocation();
+    const [acceptedTerms, setAcceptedTerms] = useState(false);
     const { t, i18n } = useTranslation();
     const { status, unavailable, transition, retryAt, closeCode } = useGateway();
     const [now, setNow] = useState(Date.now);
+
+    useEffect(() => {
+        setAcceptedTerms(false);
+    }, [pathname]);
 
     useEffect(() => {
         if (retryAt === null) return;
@@ -39,48 +45,80 @@ export default function AuthPage() {
     const type = pathname.endsWith('/register') ? 'register' : 'login';
     const isLogin = type === 'login';
 
-    const [state, submitAction, isLoading] = useActionState<AuthFormState, FormData>(async (_previousState, formData) => {
-        const username = String(formData.get('username') ?? '');
-        const password = String(formData.get('password') ?? '');
+    const [state, submitAction, isLoading] = useActionState<AuthFormState, FormData>(
+        async (_previousState, formData) => {
+            const username = String(formData.get('username') ?? '');
+            const password = String(formData.get('password') ?? '');
 
-        try {
-            await AuthAPI[type]({ username, password });
+            try {
+                if (isLogin) {
+                    await AuthAPI.login({ username, password });
+                } else {
+                    if (!acceptedTerms) throw { code: 'TERMS_REQUIRED' };
+                    const confirmation = String(formData.get('password_confirmation') ?? '');
+                    if (password !== confirmation) throw { code: 'PASSWORD_MISMATCH' };
+                    await AuthAPI.register({
+                        username,
+                        password,
+                        password_confirmation: confirmation,
+                        acceptedTerms,
+                    });
+                }
 
-            return {
-                username: '',
-                password: '',
-                error: null
-            };
-        } catch (failure) {
-            return {
-                username,
-                password: isLogin ? '' : password,
-                error: getApiErrorCode(failure)
-            };
-        }
-    }, {
-        username: '',
-        password: '',
-        error: null
-    });
+                return {
+                    username: '',
+                    password: '',
+                    error: null,
+                };
+            } catch (failure) {
+                return {
+                    username,
+                    password: isLogin ? '' : password,
+                    error: getApiErrorCode(failure),
+                };
+            }
+        },
+        {
+            username: '',
+            password: '',
+            error: null,
+        },
+    );
 
-    const { error } = state;
+    const error = state.error;
     const showProgress = isLoading || (status === 'connecting' && !unavailable);
 
     return (
-        <main className='flex items-center justify-center h-full w-full'>
-            <Modal key={`${type}.${showProgress}`} className='h-full w-full sm:max-w-lg flex flex-col sm:h-fit'>
+        <main className='flex items-center justify-center h-full w-full text-theme-text'>
+            <Modal
+                key={`${type}.${showProgress}`}
+                className='h-full w-full sm:max-w-lg flex flex-col sm:h-fit'
+            >
                 <Modal.Header className='items-center justify-between'>
                     <span className='text-2xs uppercase tracking-[0.2em] text-theme-muted'>
                         <ScrambleText
-                            text={t(unavailable ? 'auth.reconnectProtocol' : transition === 'logout' ? 'auth.logoutProtocol' : isLogin ? 'auth.loginProtocol' : 'auth.registerProtocol')}
+                            text={t(
+                                unavailable
+                                    ? 'auth.reconnectProtocol'
+                                    : transition === 'logout'
+                                      ? 'auth.logoutProtocol'
+                                      : isLogin
+                                        ? 'auth.loginProtocol'
+                                        : 'auth.registerProtocol',
+                            )}
                             duration={850}
                         />
                     </span>
 
                     <span className='flex text-2xs items-center gap-2 uppercase tracking-widest text-theme-accent'>
                         <ScrambleText
-                            text={t(unavailable ? 'auth.offline' : showProgress ? 'common.loading' : 'auth.online')}
+                            text={t(
+                                unavailable
+                                    ? 'auth.offline'
+                                    : showProgress
+                                      ? 'common.loading'
+                                      : 'auth.online',
+                            )}
                             duration={1250}
                         />
                         <span className='h-1.5 w-1.5 animate-blink bg-theme-accent' />
@@ -133,19 +171,41 @@ export default function AuthPage() {
                                         id='password'
                                         name='password'
                                         placeholder='********'
-                                        autoComplete={isLogin ? 'current-password webauthn' : 'new-password webauthn'}
+                                        autoComplete={
+                                            isLogin ? 'current-password webauthn' : 'new-password webauthn'
+                                        }
                                         defaultValue={state.password}
-                                        minLength={import.meta.env.DEV ? 0 : 8}
+                                        minLength={isLogin || import.meta.env.DEV ? undefined : 8}
+                                        maxLength={1024}
                                         required
                                         error={error ? translateError(error) : null}
                                     />
+
+                                    {!isLogin && (
+                                        <>
+                                            <PasswordInput
+                                                label={t('auth.confirmPassword')}
+                                                name='password_confirmation'
+                                                autoComplete='new-password'
+                                                minLength={import.meta.env.DEV ? undefined : 8}
+                                                maxLength={1024}
+                                                required
+                                            />
+                                            <TermsAcceptance
+                                                checked={acceptedTerms}
+                                                onChange={setAcceptedTerms}
+                                            />
+                                        </>
+                                    )}
 
                                     <Button
                                         type='submit'
                                         className='mt-3 h-12 border border-theme-highlight/50 bg-theme-border/15 text-xs uppercase tracking-[0.2em] text-theme-text shadow-none hover:border-theme-highlight hover:bg-theme-border/30'
                                     >
                                         <ScrambleText
-                                            text={t(isLogin ? 'auth.initializeSession' : 'auth.createIdentity')}
+                                            text={t(
+                                                isLogin ? 'auth.initializeSession' : 'auth.createIdentity',
+                                            )}
                                             duration={5000}
                                         />
                                     </Button>
@@ -169,7 +229,7 @@ export default function AuthPage() {
 
                                     <Link
                                         to={isLogin ? '/auth/register' : '/auth/login'}
-                                        className="font-bold text-theme-highlight transition hover:text-white"
+                                        className='font-bold text-theme-highlight transition hover:text-white'
                                     >
                                         {t(isLogin ? 'auth.registerLink' : 'auth.loginLink')}
                                     </Link>
@@ -182,13 +242,12 @@ export default function AuthPage() {
                 {(!showProgress || unavailable) && (
                     <Modal.Footer className='flex-col gap-4'>
                         <LanguageSelect
-                            value={i18n.resolvedLanguage === 'en' ? 'en' : 'fr'}
+                            value={isLanguage(i18n.resolvedLanguage) ? i18n.resolvedLanguage : 'fr'}
                             onChange={setGuestLanguage}
                         />
                     </Modal.Footer>
                 )}
             </Modal>
         </main>
-
-    )
+    );
 }

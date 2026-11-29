@@ -1,8 +1,8 @@
-import { type GatewaySession as DeviceSession } from '@nodus/shared';
-import { AuthService } from '../../services/auth.service';
-import { emitGatewayEvent, type ServiceEvent } from '../events';
-import type { GatewaySession } from '../session';
-import type { GatewayHandler, GatewayHandlerContext, GatewaySnapshot } from './handler';
+import { type GatewaySession as DeviceSession } from '@nodus/shared'
+import { AuthService } from '../../services/auth.service'
+import { emitGatewayEvent, type ServiceEvent } from '../events'
+import type { GatewaySession } from '../session'
+import type { GatewayHandler, GatewayHandlerContext, GatewaySnapshot } from './handler'
 
 export class DevicesGatewayHandler implements GatewayHandler {
     readonly events = ['SESSIONS_CHANGED', 'SESSION_REVOKED'] as const;
@@ -19,9 +19,7 @@ export class DevicesGatewayHandler implements GatewayHandler {
     }
 
     onChange(session: GatewaySession, change: ServiceEvent) {
-        if (session.userId !== change.userId) {
-            return;
-        }
+        if (session.userId !== change.userId) return;
 
         if (change.type === 'SESSION_REVOKED') {
             if (!change.sessionId || session.authSessionId === change.sessionId) {
@@ -44,10 +42,7 @@ export class DevicesGatewayHandler implements GatewayHandler {
 
     private presenceChanged(session: GatewaySession) {
         if (session.userId) {
-            emitGatewayEvent({
-                type: 'SESSIONS_CHANGED',
-                userId: session.userId
-            });
+            emitGatewayEvent({ type: 'SESSIONS_CHANGED', userId: session.userId });
         }
     }
 
@@ -57,9 +52,7 @@ export class DevicesGatewayHandler implements GatewayHandler {
 
         return sessions.map((device) => ({
             ...device,
-            onlineConnections: active.filter(
-                (other) => other.userId === session.userId && other.authSessionId === device.id && other.isConnected
-            ).length
+            onlineConnections: active.filter((other) => other.userId === session.userId && other.authSessionId === device.id && other.isConnected).length
         }));
     }
 }

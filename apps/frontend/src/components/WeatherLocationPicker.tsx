@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { WeatherLocation } from '@nodus/shared'
 import TextInput from '@/components/common/TextInput'
@@ -12,6 +12,7 @@ interface WeatherLocationPicker {
 
 export default function WeatherLocationPicker({ value, onChange, disabled }: WeatherLocationPicker) {
     const { t, i18n } = useTranslation();
+    const inputId = useId();
 
     const [query, setQuery] = useState('');
     const [results, setResults] = useState<WeatherLocation[]>([]);
@@ -58,7 +59,7 @@ export default function WeatherLocationPicker({ value, onChange, disabled }: Wea
     return (
         <div className='flex flex-col gap-3'>
             <TextInput
-                id='weather-city'
+                id={inputId}
                 label={t('weather.city')}
                 value={query}
                 autoComplete="off"

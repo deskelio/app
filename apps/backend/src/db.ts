@@ -1,8 +1,8 @@
-import 'reflect-metadata';
-import 'dotenv/config';
-import { DataSource } from 'typeorm';
+import 'reflect-metadata'
+import 'dotenv/config'
+import { DataSource } from 'typeorm'
 
-const isDev = process.env.NODE_ENV === 'DEV';
+const isDev = process.env.NODE_ENV === 'DEV'
 
 export const AppDataSource = new DataSource({
     type: 'postgres',

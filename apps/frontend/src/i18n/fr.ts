@@ -1,5 +1,3 @@
-import type en from './en';
-
 export default {
     common: {
         saveChanges: 'Enregistrer',
@@ -17,13 +15,8 @@ export default {
         or: 'Ou',
         showPassword: '[VOIR]',
         hidePassword: '[MASQUER]',
-        seconds: "{{value}}'s"
-    },
-    apps: {
-        todos: 'Tâches',
-        account: 'Compte',
-        settings: 'Paramètres',
-        admin: 'Admin'
+        seconds: "{{value}}'s",
+        restoreDefaults: 'Rétablir les valeurs par défaut',
     },
     connection: {
         unavailable: 'Les serveurs sont injoignables',
@@ -33,7 +26,7 @@ export default {
             'La connexion en temps réel au serveur est interrompue. Votre session sera vérifiée automatiquement dès son retour.',
         connecting: 'Connexion au serveur et vérification de la session…',
         retryIn_one: 'Nouvelle tentative dans {{count}} seconde…',
-        retryIn_other: 'Nouvelle tentative dans {{count}} secondes…'
+        retryIn_other: 'Nouvelle tentative dans {{count}} secondes…',
     },
     auth: {
         loginProtocol: 'Protocole de connexion',
@@ -49,100 +42,73 @@ export default {
         alreadyRegistered: 'Déjà inscrit ?',
         registerLink: '[INSCRIPTION]',
         loginLink: '[CONNEXION]',
-        systemVersion: '// Système v.26'
-    },
-    settings: {
-        categories: 'Catégories des paramètres',
-        accountCategory: 'Compte',
-        accountDescription: 'Identifiant et nom affiché',
-        appearanceDescription: 'Thème et animations',
-        languageDescription: 'Langue de l’application',
-        devicesDescription: 'Sessions actives et déconnexion à distance',
-        title: 'Paramètres',
-        appearance: 'Apparence',
-        themes_one: '{{count}} thème',
-        themes_other: '{{count}} thèmes',
-        animations: 'Animations',
-        miniApps: 'Mini-Apps',
-        transitionDuration: 'Durée des transitions',
-        speed: {
-            fast: 'Rapide',
-            normal: 'Normal',
-            slow: 'Lente'
-        },
-        transitionsHelp: 'Choisissez la vitesse des animations d’ouverture et de fermeture des mini-applications',
-        unsaved: 'Modifications non enregistrées',
-        synced: 'Préférences synchronisées avec votre compte',
-        save: 'Enregistrer les préférences',
-        restoreDefaults: 'Rétablir les valeurs par défaut',
-        saved: 'Préférences enregistrées.',
-        languageHelp: 'La langue est appliquée à l’enregistrement des préférences.',
-        themePreview: 'Cliquez sur un thème pour le prévisualiser immédiatement. Enregistrez pour le conserver ; sinon, quitter cette catégorie rétablit le thème enregistré.',
-        themes: 'Thèmes',
-        theme: {
-            auto: 'Auto',
-            green: 'Vert',
-            blue: 'Bleu',
-            purple: 'Violet',
-            amber: 'Ambre',
-            white: 'Blanc',
-            black: 'Noir'
-        }
+        systemVersion: '// Système v.26',
+        confirmPassword: 'Confirmer le mot de passe',
+        acceptTerms: 'J’accepte les',
+        terms: 'Conditions d’utilisation',
     },
     home: {
-        applications: 'Applications',
+        screen: 'Écran d’accueil',
         clock: 'Horloge',
         weather: 'Météo',
-        dateTime: 'Date et heure',
+        widgetDescriptions: {
+            clock: 'Heure et date du jour',
+            weather: 'Conditions et température dans la ville de ton choix',
+            image: 'Une photo ou un GIF animé sur ton accueil',
+        },
+        image: 'Image',
+        widgetSearch: 'Chercher un widget',
+        widgetCategory: 'Catégorie',
+        widgetCategories: {
+            all: 'Toutes',
+            utilities: 'Utilitaires',
+            information: 'Information',
+            media: 'Médias',
+        },
+        widgetNoResults: 'Aucun widget ne correspond à ta recherche.',
+        widgetInstalled: 'Sur ton accueil',
+        widgetChooseImage: 'Choisir une image',
+        widgetImageFit: 'Ajustement de l’image',
+        widgetImageFits: {
+            contain: 'Ajuster — image entière',
+            cover: 'Remplir — image recadrée',
+            fill: 'Étirer — sans garder les proportions',
+        },
+        widgetIncomplete: 'Complète les réglages des widgets avant d’enregistrer.',
+        widgetLimit: 'Limite de {{count}} widgets atteinte.',
+        widgetUploadLimit: 'Tu peux importer jusqu’à {{count}} images par enregistrement.',
+        widgetAddAction: 'Ajouter',
+        widgetRemoveAction: 'Retirer',
+        addWidget: 'Ajouter le widget {{name}}',
+        removeWidget: 'Retirer le widget {{name}}',
+        customize: 'Personnaliser l’accueil',
+        finishCustomization: 'Quitter le mode édition',
+        exit: 'Quitter',
+        resizeWidget: 'Redimensionner {{name}} ({{width}} × {{height}})',
+        resizeHelp: 'Glissez la poignée ou utilisez les flèches pour redimensionner.',
         dragHelp:
-            'Maintenez une application appuyée, déplacez-la puis relâchez pour enregistrer sa position. Au clavier : Alt + flèches pour déplacer, Échap pour annuler le glissement.',
-        moveApp: 'Déplacement de {{name}}. Relâchez pour enregistrer, Échap pour annuler.',
-        orderSaved: 'Ordre des applications enregistré.'
+            'Maintenez le fond appuyé pour personnaliser l’accueil, ou maintenez une appli ou un widget pour le déplacer. Au clavier : Maj + F10 pour personnaliser, Alt + flèches pour déplacer.',
+        moving: 'Déplacement de {{name}}. Relâchez pour enregistrer, Échap pour annuler.',
+        layoutSaved: 'Disposition enregistrée.',
+        pagination: 'Pages de l’accueil',
+        page: 'Page {{page}} sur {{total}}',
     },
     homeSettings: {
         title: 'Écran d’accueil',
-        categoryDescription: "Fond d'écran, widgets et ordre des applications",
+        categoryDescription: 'Fond d’écran et widgets',
         wallpaper: 'Fond d’écran',
-        wallpaperMode: 'Mode des fonds d’écran',
-        wallpaperEverywhere: 'Commun',
-        wallpaperSplit: 'Par écran',
-        wallpaperModeHelp: 'Commun : une image pour tous les écrans. Par écran : Mobile sous 640 px, Tablette de 640 à 1023 px et Desktop dès 1024 px. Sans image, la couleur du thème de base est conservée.',
         changeWallpaper: 'Changer l’image',
-        wallpaperFormats: {
-            homeWallpaper: 'Aperçu commun · image recadrée selon l’écran',
-            homeWallpaperDesktop: 'Paysage 16:9 · écran de 1024 px et plus',
-            homeWallpaperTablet: 'Portrait 3:4 · écran de 640 à 1023 px',
-            homeWallpaperMobile: 'Portrait 9:19,5 · écran de moins de 640 px'
-        },
-        wallpaperTargets: {
-            homeWallpaper: 'Commun',
-            homeWallpaperDesktop: 'Desktop',
-            homeWallpaperTablet: 'Tablette',
-            homeWallpaperMobile: 'Mobile'
-        },
         uploadImage: 'Importer une image',
         removeWallpaper: 'Supprimer',
         uploadHelp:
-            'JPEG, PNG, WebP ou GIF, 10 Mo maximum. Stockage en JPEG haute qualité (GIF non animé). Sélectionnez une photo puis enregistrez : elle sera importée avec vos préférences. Les images sont accessibles à toute personne disposant du lien.',
+            'JPEG, PNG, WebP ou GIF animé, 10 Mo maximum. Les GIF gardent leur animation. Sélectionnez une image puis enregistrez pour l’importer avec vos préférences. Les images sont accessibles à toute personne disposant du lien.',
         blur: 'Flou du fond',
         widgets: 'Widgets',
-        widgetPosition: 'Emplacement',
-        widgetSize: 'Taille',
-        appsAlignment: 'Placement des applications',
-        appsLeft: 'Toutes à gauche',
-        appsCenter: 'Centrées horizontalement',
-        positions: {
-            'top-left': 'En haut à gauche',
-            'top-center': 'En haut au centre',
-            'top-right': 'En haut à droite'
-        },
         showClock: 'Afficher la date et l’heure',
         showWeather: 'Afficher la météo',
-        orderHelp:
-            'Sur l’accueil, maintenez une application appuyée pour la soulever. Déplacez-la devant ou derrière une autre puis relâchez : l’ordre est enregistré automatiquement.',
         wallpapers: {
             none: 'Rien',
-            image: 'Image'
+            image: 'Image',
         },
         dynamicTheme: 'Adapter les couleurs de l’interface à l’image',
         dynamicHelp:
@@ -151,8 +117,9 @@ export default {
             idle: 'Choisissez une image pour activer les couleurs dynamiques.',
             loading: 'Analyse des couleurs de l’image..',
             ready: 'Couleurs de l’image appliquées. Enregistrez pour conserver ce choix.',
-            unavailable: 'Impossible d’extraire les couleurs de cette image. Votre couleur manuelle est conservée.'
-        }
+            unavailable:
+                'Impossible d’extraire les couleurs de cette image. Votre couleur manuelle est conservée.',
+        },
     },
     weather: {
         title: 'Météo',
@@ -175,147 +142,8 @@ export default {
             rain: 'Pluie',
             snow: 'Neige',
             storm: 'Orage',
-            unknown: 'Conditions inconnues'
-        }
-    },
-    devices: {
-        online: 'En ligne',
-        offline: 'Hors ligne',
-        title: 'Appareils',
-        description:
-            'Vos sessions et leur présence sont actualisées en temps réel. Chaque entrée représente une connexion, pas forcément un appareil physique différent. Le nom de l’appareil est déduit des informations du client.',
-        current: 'Cette session',
-        unknown: 'Appareil inconnu',
-        details: 'Informations du client',
-        ipAddress: 'IP de connexion : {{ip}}',
-        ipUnknown: 'indisponible (reconnectez cet appareil)',
-        localConnection: 'Connexion locale : aucune localisation géographique disponible.',
-        revoke: 'Révoquer',
-        revokeAll: 'Révoquer toutes les sessions',
-        refresh: 'Actualiser',
-        confirmOne: 'Révoquer la session de {{device}} ? Cette connexion ne pourra plus accéder à votre compte.',
-        confirmAll: 'Révoquer toutes les sessions, y compris celle-ci ? Vous serez déconnecté de tous vos appareils.',
-        confirmRevoke: 'Confirmer la révocation',
-        revoked: 'Session révoquée.',
-        empty: 'Aucune session active.'
-    },
-    todo: {
-        title: 'Mes tâches',
-        workspace: 'Espace personnel',
-        subtitle: 'Une chose à la fois.',
-        titleLabel: 'Titre de la tâche',
-        titlePlaceholder: 'Nouvelle tâche…',
-        today: 'Aujourd’hui',
-        yesterday: 'Hier',
-        unknownDate: 'Sans date',
-        dateSections: { today: 'Aujourd’hui', past: 'Jours précédents', upcoming: 'À venir', undated: 'Sans date' },
-        groupStatus: { complete: 'Tout est fait', partial: 'En cours', overdue: 'En retard', scheduled: 'Pour plus tard', notStarted: 'À faire' },
-        date: 'Date',
-        invalidDate: 'Choisissez une date valide.',
-        deleteDate: 'Supprimer les tâches du {{date}}',
-        deleteDateTitle: 'Vider ce bloc ?',
-        deleteDateConfirm_one: 'Supprimer la tâche du {{date}} ? Cette action est définitive.',
-        deleteDateConfirm_other: 'Supprimer les {{count}} tâches du {{date}}, y compris les terminées ? Cette action est définitive.',
-        deleteAll: 'Tout supprimer',
-        deleteAllTitle: 'Tout supprimer ?',
-        deleteAllConfirm_one: 'Supprimer définitivement votre tâche, à faire ou terminée ?',
-        deleteAllConfirm_other: 'Supprimer définitivement vos {{count}} tâches, à faire et terminées ?',
-        titleHint: 'Le titre doit contenir entre 3 et 200 caractères.',
-        createTask: 'Ajouter une tâche',
-        add: 'Ajouter',
-        tasks: 'Tâches',
-        entries_one: '{{count}} entrée',
-        entries_other: '{{count}} entrées',
-        progress: 'Progression',
-        filterLabel: 'Filtrer les tâches',
-        filters: { all: 'Toutes', active: 'À faire', completed: 'Terminées' },
-        sortLabel: 'Trier les tâches',
-        sorts: { newest: 'Plus récentes', oldest: 'Plus anciennes', alphabetical: 'De A à Z' },
-        search: 'Rechercher une tâche',
-        searchPlaceholder: 'Rechercher une tâche…',
-        clearSearch: 'Effacer la recherche',
-        resetFilters: 'Afficher toutes les tâches',
-        noTasks: 'Aucune tâche.',
-        firstObjective: 'Notez votre prochaine idée, action ou objectif.',
-        noResults: 'Aucune tâche correspondante.',
-        searchHelp: 'Essayez un autre mot ou affichez toutes vos tâches.',
-        allDone: 'Tout est à jour.',
-        allDoneHelp: 'Aucune tâche à faire pour le moment. Profitez de cette pause.',
-        noCompleted: 'Pas encore de tâche terminée.',
-        noCompletedHelp: 'Vos tâches terminées apparaîtront ici.',
-        completeTask: 'Terminer : {{title}}',
-        reopenTask: 'Remettre à faire : {{title}}',
-        editTask: 'Modifier : {{title}}',
-        deleteTask: 'Supprimer : {{title}}',
-        clearCompleted: 'Supprimer les terminées',
-        deleteTitle: 'Supprimer cette tâche ?',
-        deleteConfirm: '« {{title}} » sera supprimée.',
-        deleteCompletedTitle: 'Supprimer les tâches terminées ?',
-        deleteCompletedConfirm_one: 'La tâche terminée sélectionnée sera supprimée.',
-        deleteCompletedConfirm_other: 'Les {{count}} tâches terminées sélectionnées seront supprimées.',
-        deleteWarning: 'Cette action est définitive.',
-        retry: 'Réessayer',
-        feedback: {
-            created: 'Tâche ajoutée.', updated: 'Tâche modifiée.', completed: 'Tâche terminée.', reopened: 'Tâche remise à faire.',
-            deleted_one: 'Une tâche supprimée.', deleted_other: '{{count}} tâches supprimées.'
-        }
-    },
-    account: {
-        displayName: 'Nom affiché',
-        displayNameHelp: 'Facultatif. Laissez vide pour retirer votre nom affiché.',
-        saved: 'Informations du compte enregistrées.',
-        information: 'Informations du compte',
-        changePassword: 'Changer le mot de passe',
-        newPassword: 'Nouveau mot de passe',
-        confirmPassword: 'Confirmer le nouveau mot de passe',
-        keepPassword: 'Laisser vide pour conserver le mot de passe actuel',
-        dangerZone: 'Zone de danger',
-        logout: 'Déconnexion',
-        confirmLogoutQuestion: 'Voulez-vous vraiment vous déconnecter ?',
-        confirmLogout: 'Confirmer la déconnexion',
-        deleteAccount: 'Supprimer le compte',
-        confirmDeletionQuestion:
-            'Supprimer définitivement votre compte et toutes ses tâches ? Cette action est irréversible.',
-        confirmDeletion: 'Confirmer la suppression'
-    },
-    admin: {
-        title: 'Administration des utilisateurs',
-        adminOnly: 'Accès administrateur',
-        users: 'Utilisateurs',
-        statusLabel: 'État du compte',
-        status: {
-            all: 'Tous les comptes',
-            active: 'Actif',
-            disabled: 'Désactivé'
+            unknown: 'Conditions inconnues',
         },
-        disableAccount: 'Désactiver le compte',
-        disableHelp: 'Un compte désactivé ne peut plus se connecter. Toutes ses sessions sont révoquées.',
-        selfDisableWarning: 'Désactiver votre propre compte bloquera immédiatement votre accès.',
-        searchLabel: 'Rechercher un utilisateur',
-        searchPlaceholder: 'Nom d’utilisateur, nom affiché ou ID exact…',
-        search: 'Rechercher',
-        refresh: 'Actualiser',
-        noUsers: 'Aucun utilisateur trouvé',
-        results_one: '{{count}} utilisateur',
-        results_other: '{{count}} utilisateurs',
-        editUser: 'Modifier {{username}}',
-        displayName: 'Nom affiché',
-        flagsTitle: 'Permissions / flags',
-        flags: {
-            ADMIN: 'Administrateur'
-        },
-        flagValue: 'Flags : {{value}}',
-        member: 'Utilisateur',
-        selfDemoteWarning: 'Retirer votre flag administrateur vous fera immédiatement perdre l’accès à cette page.',
-        confirmDelete: 'Supprimer {{username}} ?',
-        deleteWarning:
-            'Le compte, ses tâches et ses sessions seront immédiatement et définitivement supprimés. Cette action est irréversible. Supprimer votre propre compte vous déconnectera.',
-        updated: 'Utilisateur modifié.',
-        deleted: 'Utilisateur définitivement supprimé.',
-        pagination: 'Pagination des utilisateurs',
-        previous: 'Précédent',
-        next: 'Suivant',
-        page: 'Page {{page}} sur {{total}}'
     },
     dialogs: {
         disabledTitle: 'Compte désactivé',
@@ -324,7 +152,7 @@ export default {
         notFoundMessage: 'Cette page n’existe pas ou a été déplacée.',
         sessionExpiredTitle: 'Session expirée',
         sessionExpiredMessage: 'Votre session a expiré. Veuillez vous reconnecter.',
-        reconnect: 'Se reconnecter'
+        reconnect: 'Se reconnecter',
     },
     errors: {
         INVALID_PREFERENCES: 'Préférences invalides.',
@@ -358,6 +186,9 @@ export default {
         ORIGIN_REQUIRED: 'Cette requête doit provenir d’une application autorisée.',
         ORIGIN_NOT_ALLOWED: 'Cette application n’est pas autorisée.',
         INVALID_AUTH_MODE: 'Mode d’authentification invalide.',
-        NATIVE_CLIENT_REQUIRED: 'Ce mode d’authentification est réservé aux applications natives.'
-    }
-} satisfies typeof en;
+        NATIVE_CLIENT_REQUIRED: 'Ce mode d’authentification est réservé aux applications natives.',
+        TERMS_REQUIRED: 'Accepte les conditions d’utilisation pour continuer.',
+        PASSWORD_MISMATCH: 'Les mots de passe ne correspondent pas.',
+        CURRENT_PASSWORD_INVALID: 'Le mot de passe actuel est incorrect.',
+    },
+};

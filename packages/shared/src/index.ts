@@ -16,31 +16,26 @@ export {
     defaultUserPreferences,
     maxTransitionDuration,
     supportedLanguages,
-    homeAppPaths,
-    homeWidgetPositions,
-    homeWidgetSizes,
-    homeAppsAlignments,
-    normalizeHomeWidgetLayout,
     maxWallpaperBlur,
-    homeWallpaperModes,
+    homeWidgetSizes,
     homeWallpaperFields,
-    getHomeWallpaperField,
     transitionSpeeds,
     normalizeTransitionDuration,
     isHomeWallpaperId,
+    widgetImageFits,
+    getHomeWallpaperFilename,
     normalizeUserPreferences
 } from './user-preferences.js';
+export { homeAppPaths, homeWidgetKinds, homeWidgetsLimit, widgetImageFields, getHomeWidgetKind, isHomeTileId, isHomeWidget, homeGridFields, homeGridLimit, homeWidgetMaxWidth, homeWidgetMaxHeight, getHomeWidgetLimit, isHomeGridLayout } from './home-grid.js';
+export type { HomeAppPath, HomeTileId, HomeWidgetId, HomeWidgetKind, WidgetImageField, HomeGridField, HomeGridLayout, HomeTileSlot } from './home-grid.js';
 export type {
     ThemeColor,
     UserPreferences,
+    HomeWidget,
+    WidgetImageFit,
     Language,
-    HomeAppPath,
-    HomeWallpaperMode,
     HomeWallpaperField,
-    HomeWidgetLayout,
-    HomeWidgetPosition,
     HomeWidgetSize,
-    HomeAppsAlignment,
     WeatherLocation,
     TransitionSpeed
 } from './user-preferences.js';

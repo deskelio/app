@@ -1,10 +1,10 @@
-import jwt from 'jsonwebtoken';
-import z from 'zod';
-import { AuthService } from '../services/auth.service';
-import { UserService } from '../services/user.service';
-import { HttpForbiddenError, HttpUnauthorizedError } from './http-errors';
+import jwt from 'jsonwebtoken'
+import z from 'zod'
+import { AuthService } from '../services/auth.service'
+import { UserService } from '../services/user.service'
+import { HttpForbiddenError, HttpUnauthorizedError } from './http-errors'
 
-export async function authenticateSession(token: string) {
+export const authenticateSession = async (token: string) => {
     let payload: string | jwt.JwtPayload;
 
     try {
@@ -26,7 +26,6 @@ export async function authenticateSession(token: string) {
     }
 
     const user = await UserService.findForAuthentication(payload.userId);
-
     if (!user) {
         throw new HttpUnauthorizedError('SESSION_EXPIRED');
     }
@@ -36,7 +35,6 @@ export async function authenticateSession(token: string) {
     }
 
     const session = await AuthService.findSession(payload.userId, payload.jti, token);
-
     if (!session || session.expiresAt <= new Date()) {
         throw new HttpUnauthorizedError('SESSION_EXPIRED');
     }

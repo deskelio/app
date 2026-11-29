@@ -1,10 +1,9 @@
-import 'dotenv/config';
-import type { Request, Response, NextFunction } from 'express';
-import { HttpForbiddenError } from '../utils/http-errors';
-import { SESSION_COOKIE } from '../utils/session';
+import 'dotenv/config'
+import type { Request, Response, NextFunction } from 'express'
+import { HttpForbiddenError } from '../utils/http-errors'
+import { SESSION_COOKIE } from '../utils/session'
 
-const defaultOrigins =
-    process.env.NODE_ENV === 'DEV' ? 'http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173' : '';
+const defaultOrigins = process.env.NODE_ENV === 'DEV' ? 'http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173' : '';
 
 export const allowedOrigins = [
     ...new Set(
@@ -21,10 +20,8 @@ export function csrfMiddleware(req: Request, _res: Response, next: NextFunction)
     }
 
     const authEndpoint = req.path === '/auth/login' || req.path === '/auth/register';
-
     if (authEndpoint) {
         const mode = req.get('X-Auth-Mode');
-
         if (mode && mode !== 'cookie' && mode !== 'bearer') {
             throw new HttpForbiddenError('INVALID_AUTH_MODE');
         }

@@ -1,0 +1,59 @@
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion, useReducedMotion, type MotionValue } from 'motion/react';
+import type { HomeTileId } from '@nodus/shared';
+
+export type Floating = { id: HomeTileId; bounds: DOMRect; preview: HTMLElement };
+
+type Props = {
+    floating: Floating | null;
+    drop: { x: number; y: number; scale: number };
+    x: MotionValue<number>;
+    y: MotionValue<number>;
+    tilt: MotionValue<number>;
+    onExitComplete: () => void;
+};
+
+export default function HomeDragPreview({ floating, drop, x, y, tilt, onExitComplete }: Props) {
+    const reduceMotion = useReducedMotion();
+    return createPortal(
+        <AnimatePresence custom={drop} onExitComplete={onExitComplete}>
+            {floating && (
+                <motion.div
+                    key={floating.id}
+                    aria-hidden
+                    inert
+                    initial={{ scale: 1 }}
+                    animate={{ scale: reduceMotion ? 1 : 1.12 }}
+                    exit='drop'
+                    custom={drop}
+                    variants={{
+                        drop: (target: { x: number; y: number; scale: number }) => ({
+                            ...target,
+                            rotate: 0,
+                            transition: reduceMotion
+                                ? { duration: 0 }
+                                : { type: 'spring', stiffness: 450, damping: 30 },
+                        }),
+                    }}
+                    transition={{ type: 'spring', stiffness: 450, damping: 25 }}
+                    style={{
+                        x,
+                        y,
+                        rotate: reduceMotion ? 0 : tilt,
+                        width: floating.bounds.width,
+                        height: floating.bounds.height,
+                    }}
+                    className='pointer-events-none fixed left-0 top-0 z-200 font-mono text-theme-text drop-shadow-lg'
+                >
+                    <div
+                        className='h-full'
+                        ref={(node) => {
+                            if (node) node.replaceChildren(floating.preview);
+                        }}
+                    />
+                </motion.div>
+            )}
+        </AnimatePresence>,
+        document.body,
+    );
+}

@@ -3,13 +3,15 @@ import { useTranslation } from 'react-i18next'
 import { LuCloud, LuCloudLightning, LuCloudRain, LuSnowflake, LuSun } from 'react-icons/lu'
 import { getWeather, weatherCondition, weatherRefreshInterval, type WeatherData } from '@/utils/weather'
 import type { WeatherLocation } from '@nodus/shared'
+import { cn } from '@/utils/cn'
 
 interface WeatherWidgetProps {
     location: WeatherLocation;
     className: string;
+    compact?: boolean;
 }
 
-export default function WeatherWidget({ location, className }: WeatherWidgetProps) {
+export default function WeatherWidget({ location, className, compact = false }: WeatherWidgetProps) {
     const { t, i18n } = useTranslation();
 
     const [data, setData] = useState<WeatherData | null>(null);
@@ -89,20 +91,20 @@ export default function WeatherWidget({ location, className }: WeatherWidgetProp
                         : LuCloud;
 
     return (
-        <section className={className} aria-busy={loading}>
-            <p className='text-xs text-theme-muted'>{location.name}</p>
+        <section className={cn(className, 'items-center justify-center text-center', !compact && 'gap-2')} aria-busy={loading}>
+            <p title={location.name} className='max-w-full truncate text-xs text-theme-muted'>{location.name}</p>
             {data && (
                 <>
-                    <div className="flex items-center gap-3 text-theme-highlight">
-                        <Icon aria-hidden size={28} className="shrink-0" />
-                        <span className="text-3xl tabular-nums">
+                    <div className='flex items-center justify-center gap-2 text-theme-highlight'>
+                        {!compact && <Icon aria-hidden size={28} className='shrink-0' />}
+                        <span className={compact ? 'text-lg tabular-nums' : 'text-3xl tabular-nums'}>
                             {new Intl.NumberFormat(i18n.resolvedLanguage, {
                                 maximumFractionDigits: 0
                             }).format(data.temperature)}
                             °C
                         </span>
                     </div>
-                    <p className="text-sm text-theme-text">{t(`weather.conditions.${condition}`)}</p>
+                    {!compact && <p className='text-sm text-theme-text'>{t(`weather.conditions.${condition}`)}</p>}
                 </>
             )}
             {loading && !data && (
@@ -111,15 +113,15 @@ export default function WeatherWidget({ location, className }: WeatherWidgetProp
                 </p>
             )}
             {error && (
-                <div className="flex flex-col gap-2">
-                    <p role="status" className="text-xs text-theme-muted">
+                <div className="flex flex-col items-center gap-1">
+                    <p role='status' className={compact ? 'sr-only' : 'text-xs text-theme-muted'}>
                         {t('weather.unavailable')}
                     </p>
                     <button
                         type="button"
                         disabled={loading}
                         onClick={() => setRevision((value) => value + 1)}
-                        className="min-h-11 cursor-pointer self-start text-xs text-theme-highlight underline disabled:opacity-50"
+                        className='min-h-11 cursor-pointer text-xs text-theme-highlight underline disabled:opacity-50'
                     >
                         {t('weather.retry')}
                     </button>

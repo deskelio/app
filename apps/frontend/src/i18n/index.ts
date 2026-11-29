@@ -3,6 +3,10 @@ import { initReactI18next } from 'react-i18next';
 import { supportedLanguages, type Language } from '@nodus/shared';
 import en from './en';
 import fr from './fr';
+import ko from './ko';
+import it from './it';
+import de from './de';
+import ja from './ja';
 
 export function isLanguage(value: unknown): value is Language {
     return supportedLanguages.some((language) => language === value);
@@ -17,7 +21,13 @@ export function getGuestLanguage(): Language {
         }
     } catch {}
 
-    return typeof navigator !== 'undefined' && navigator.language.toLowerCase().startsWith('en') ? 'en' : 'fr';
+    if (typeof navigator !== 'undefined') {
+        for (const preferred of navigator.languages ?? [navigator.language]) {
+            const language = preferred.toLowerCase().split('-')[0];
+            if (isLanguage(language)) return language;
+        }
+    }
+    return 'fr';
 }
 
 export function setGuestLanguage(language: Language) {
@@ -31,21 +41,23 @@ export function setGuestLanguage(language: Language) {
 void i18n.use(initReactI18next).init({
     resources: {
         en: {
-            translation: en
+            translation: en,
         },
-        fr: {
-            translation: fr
-        }
+        fr: { translation: fr },
+        ko: { translation: ko },
+        it: { translation: it },
+        de: { translation: de },
+        ja: { translation: ja },
     },
     lng: getGuestLanguage(),
     fallbackLng: 'en',
     supportedLngs: [...supportedLanguages],
     interpolation: {
-        escapeValue: false
+        escapeValue: false,
     },
     react: {
-        useSuspense: false
-    }
+        useSuspense: false,
+    },
 });
 
 const updateDocumentLanguage = (language: string) => {

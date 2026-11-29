@@ -1,7 +1,7 @@
-import { TodoService } from '../../services/todo.service';
-import type { ServiceEvent } from '../events';
-import type { GatewaySession } from '../session';
-import type { GatewayHandler, GatewaySnapshot } from './handler';
+import { TodoService } from '../../services/todo.service'
+import type { ServiceEvent } from '../events'
+import type { GatewaySession } from '../session'
+import type { GatewayHandler, GatewaySnapshot } from './handler'
 
 export class TodoGatewayHandler implements GatewayHandler {
     readonly events = ['TODOS_CHANGED'] as const;
@@ -13,9 +13,7 @@ export class TodoGatewayHandler implements GatewayHandler {
     }
 
     async subscribe(session: GatewaySession) {
-        if (!session.userId) {
-            return;
-        }
+        if (!session.userId) return;
 
         const todos = await this.list(session.userId);
 
@@ -35,11 +33,7 @@ export class TodoGatewayHandler implements GatewayHandler {
     }
 
     private async list(userId: string) {
-        return (
-            await TodoService.repo.findBy({
-                userId
-            })
-        ).map((todo) => ({
+        return (await TodoService.repo.findBy({ userId })).map((todo) => ({
             id: todo.id,
             title: todo.title,
             isCompleted: todo.isCompleted,

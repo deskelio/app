@@ -1,11 +1,11 @@
-import { normalizeUserPreferences } from '@nodus/shared';
-import { AuthService } from '../../services/auth.service';
-import { UserService } from '../../services/user.service';
-import { UserPolicy } from '../../policies/user.policy';
-import type { User } from '../../entities/user.entity';
-import type { ServiceEvent } from '../events';
-import type { GatewaySession } from '../session';
-import type { GatewayHandler, GatewayHandlerContext, GatewaySnapshot } from './handler';
+import { normalizeUserPreferences } from '@nodus/shared'
+import { AuthService } from '../../services/auth.service'
+import { UserService } from '../../services/user.service'
+import { UserPolicy } from '../../policies/user.policy'
+import type { User } from '../../entities/user.entity'
+import type { ServiceEvent } from '../events'
+import type { GatewaySession } from '../session'
+import type { GatewayHandler, GatewayHandlerContext, GatewaySnapshot } from './handler'
 
 export class UserGatewayHandler implements GatewayHandler {
     readonly events = ['USER_CHANGED', 'PROFILE_PERMISSIONS_CHANGED'] as const;
@@ -53,18 +53,8 @@ export class UserGatewayHandler implements GatewayHandler {
             this.context.reset(session);
         } else if (change.type === 'USER_CHANGED') {
             session.enqueueChange(`${change.type}:${change.userId}`, async () => {
-                const profileAllowed = await UserPolicy.viewProfile(
-                    {
-                        id: session.userId
-                    },
-                    {
-                        id: change.userId
-                    }
-                );
-
-                if (!own && !profileAllowed) {
-                    return;
-                }
+                const profileAllowed = await UserPolicy.viewProfile({ id: session.userId }, { id: change.userId });
+                if (!own && !profileAllowed) return;
 
                 const user = await UserService.findForAuthentication(change.userId);
 
@@ -82,13 +72,10 @@ export class UserGatewayHandler implements GatewayHandler {
     }
 
     private async profilesFor(userId: string) {
-        const actor = {
-            id: userId
-        };
+        const actor = { id: userId };
+
         const ids = await UserPolicy.visibleProfileIds(actor);
-        const candidates = (await Promise.all(ids.map((id) => UserService.findForAuthentication(id)))).filter(
-            (user) => user && !user.isDisabled
-        );
+        const candidates = (await Promise.all(ids.map((id) => UserService.findForAuthentication(id)))).filter((user) => user && !user.isDisabled);
         const allowed = await Promise.all(candidates.map((user) => UserPolicy.viewProfile(actor, user)));
 
         return candidates.filter((_user, index) => allowed[index]).map((user) => this.publicProfile(user));
@@ -112,12 +99,9 @@ export class UserGatewayHandler implements GatewayHandler {
             id: String(user.id),
             username: user.username,
             displayName: user.displayName,
-            avatar:
-                (
-                    user as User & {
-                        avatar?: string | null;
-                    }
-                ).avatar ?? null
+            avatar: (user as User & {
+                avatar?: string | null;
+            }).avatar ?? null
         };
     }
 }
