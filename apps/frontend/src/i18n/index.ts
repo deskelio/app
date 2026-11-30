@@ -19,7 +19,9 @@ export function getGuestLanguage(): Language {
         if (isLanguage(stored)) {
             return stored;
         }
-    } catch {}
+    } catch {
+        // Storage may be unavailable; use the browser language below.
+    }
 
     if (typeof navigator !== 'undefined') {
         for (const preferred of navigator.languages ?? [navigator.language]) {
@@ -33,7 +35,9 @@ export function getGuestLanguage(): Language {
 export function setGuestLanguage(language: Language) {
     try {
         localStorage.setItem('language', language);
-    } catch {}
+    } catch {
+        // Keep changing the current language when persistence is unavailable.
+    }
 
     void i18n.changeLanguage(language);
 }

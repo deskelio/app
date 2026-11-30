@@ -43,7 +43,7 @@ export default function HomeGrid(props: HomeGridProps) {
         gesture,
         resizing,
         backgroundPress,
-        backgroundHoldOpenedEditor,
+        backgroundHoldOpenedEditor: backgroundHoldOpenedEditorRef,
         suppressClickUntil,
         saving,
         floating,
@@ -88,13 +88,13 @@ export default function HomeGrid(props: HomeGridProps) {
         <div
             className='flex h-full min-h-0 flex-col'
             onPointerDownCapture={() => {
-                backgroundHoldOpenedEditor.current = false;
+                backgroundHoldOpenedEditorRef.current = false;
             }}
             onClick={(event) => {
                 if (
                     !customizing ||
                     dialogOpen ||
-                    backgroundHoldOpenedEditor.current ||
+                    backgroundHoldOpenedEditorRef.current ||
                     gesture.current ||
                     resizing.current ||
                     floating ||

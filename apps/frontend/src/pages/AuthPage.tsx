@@ -24,14 +24,14 @@ interface AuthFormState {
 
 export default function AuthPage() {
     const { pathname } = useLocation();
+    return <AuthPageContent key={pathname} pathname={pathname} />;
+}
+
+function AuthPageContent({ pathname }: { pathname: string }) {
     const [acceptedTerms, setAcceptedTerms] = useState(false);
     const { t, i18n } = useTranslation();
     const { status, unavailable, transition, retryAt, closeCode } = useGateway();
     const [now, setNow] = useState(Date.now);
-
-    useEffect(() => {
-        setAcceptedTerms(false);
-    }, [pathname]);
 
     useEffect(() => {
         if (retryAt === null) return;
