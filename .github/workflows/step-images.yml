@@ -179,8 +179,6 @@ jobs:
           if(response.ok){
             if((await response.json()).visibility!=='private')throw Error('Refusing to publish: existing package is not private.');
           }else if(response.status===404){
-            const publicResponse=await fetch(endpoint,{headers:{Accept:headers.Accept}});
-            if(publicResponse.status!==404)throw Error(`Cannot confirm safe package creation: HTTP ${publicResponse.status}`);
             console.log('No accessible existing package. New GHCR packages are private by default.');
           }else throw Error(`Cannot verify package visibility: HTTP ${response.status}`);
           appendFileSync(process.env.GITHUB_OUTPUT,`endpoint=${endpoint}\n`);

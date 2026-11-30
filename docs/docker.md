@@ -17,7 +17,7 @@ Docker and artifact actions are pinned to commit SHAs. Base images follow mainta
 
 ## Privacy and authentication
 
-GHCR packages are private on first publication. Before pushing, the workflow refuses any existing package whose visibility is not private and aborts on unexpected API errors. A 404 can mean a new package or one unavailable to this token; pushing to an unavailable existing package should fail rather than widen its visibility. A public lookup is also checked before allowing creation.
+GHCR packages are private on first publication. Before pushing, the workflow refuses any existing package whose visibility is not private and aborts on unexpected API errors. A 404 can mean a new package or one unavailable to this token; pushing to an unavailable existing package should fail rather than widen its visibility.
 After publication, the workflow verifies private visibility again. It never changes package visibility or access rights automatically. If this check fails, inspect the package settings before deploying.
 
 Publication uses GITHUB_TOKEN, not a personal token. No secrets are passed into Docker builds. The first publication will create packages under the repository owner; labels connect them to the source repository.
