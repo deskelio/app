@@ -44,6 +44,10 @@ try {
         app.set('trust proxy', trustedProxies);
     }
 
+    app.get('/health', (_req, res) => {
+        res.status(AppDataSource.isInitialized ? 200 : 503).json({ status: AppDataSource.isInitialized ? 'ok' : 'unavailable' });
+    });
+
     app.use(cors({ origin: allowedOrigins, credentials: true }));
 
     app.use('/public/images', express.static(imageDirectory, {
@@ -72,4 +76,5 @@ try {
     });
 } catch (err) {
     console.error('Database: ', err);
+    process.exitCode = 1;
 }

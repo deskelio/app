@@ -150,3 +150,6 @@ apps/backend/uploads/
 
 # Turbo Repo
 .turbo
+
+# Compiled backend
+apps/backend/build/
