@@ -7,6 +7,9 @@
 	"type": "module",
 	"scripts": {
 		"dev": "tsx watch src/app.ts",
+		"build": "tsc -p tsconfig.json && tsc-alias -p tsconfig.json --resolve-full-paths --resolve-full-extension .js",
+		"start": "node build/app.js",
+		"db:migrate:prod": "typeorm migration:run -d build/db.js",
 		"db:migrate": "tsx ./node_modules/typeorm/cli.js migration:run -d src/db.ts",
 		"db:up": "docker compose up -d --wait db",
 		"db:down": "docker compose stop db",
@@ -39,6 +42,7 @@
 		"@types/multer": "^2.3.0",
 		"@types/node": "^26.6.6",
 		"@types/ws": "^8.18.2",
+		"tsc-alias": "^1.9.12",
 		"tsx": "^4.23.15",
 		"typescript": "^7.0.2"
 	}

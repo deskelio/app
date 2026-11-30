@@ -1,3 +1,4 @@
+import type { Relation } from 'typeorm'
 import { Entity, Column, CreateDateColumn, PrimaryColumn, ManyToOne, JoinColumn } from 'typeorm'
 import { User } from './user.entity'
 
@@ -26,5 +27,5 @@ export class Session {
 
     @ManyToOne(() => User, (user) => user.sessions, { onDelete: 'CASCADE' })
     @JoinColumn({ name: 'userId' })
-    user: User;
+    user: Relation<User>;
 }
