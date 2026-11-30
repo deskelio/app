@@ -35,15 +35,21 @@ function newWidgetId(kind: HomeWidgetKind): HomeWidgetId {
 }
 
 function WidgetImagePreview({ file, image, fit, alt }: { file?: File; image: string | null; fit: WidgetImageFit; alt: string }) {
-    const [preview, setPreview] = useState<{ file: File; url: string } | null>(null);
+    const imageRef = useRef<HTMLImageElement>(null);
     useEffect(() => {
-        if (!file) return;
-        const url = URL.createObjectURL(file);
-        setPreview({ file, url });
-        return () => URL.revokeObjectURL(url);
-    }, [file]);
-    const source = file ? preview?.file === file ? preview.url : null : image;
-    return source && <img src={source} alt={alt} style={{ objectFit: fit }}
+        const element = imageRef.current;
+        if (!element) return;
+        const objectUrl = file ? URL.createObjectURL(file) : null;
+        const source = objectUrl ?? image;
+        element.hidden = !source;
+        if (source) element.src = source;
+        else element.removeAttribute('src');
+        return () => {
+            element.removeAttribute('src');
+            if (objectUrl) URL.revokeObjectURL(objectUrl);
+        };
+    }, [file, image]);
+    return <img ref={imageRef} alt={alt} style={{ objectFit: fit }}
         className='h-24 w-40 max-w-full self-start border border-theme-border/30 bg-theme-surface/90' />;
 }
 

@@ -12,11 +12,10 @@ const sameTodo = (a: Todo | undefined, b: Todo | undefined) => a === b || !!a &&
 
 export function useTodos() {
     const { todos: serverTodos } = useGateway();
-    const initialSource = useRef(serverTodos);
     const mounted = useRef(true);
     const [hydration, setHydration] = useState<{ source: Todo[]; items: Todo[] } | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [loadAttempt, setLoadAttempt] = useState(0);
+    const [request, setRequest] = useState(() => ({ attempt: 0, source: serverTodos, settled: false }));
+    const { attempt: loadAttempt, source: requestSource } = request;
     const [changes, setChanges] = useState<Record<string, Change>>({});
     const [error, setError] = useState<string | null>(null);
     const busy = useRef(new Set<string>());
@@ -27,24 +26,25 @@ export function useTodos() {
     useEffect(() => {
         mounted.current = true;
         const controller = new AbortController();
-        const source = gateway.getSnapshot().todos;
-        initialSource.current = source;
-        setLoading(true);
+        const source = requestSource;
         void TodoAPI.getList(controller.signal).then(({ data }) => {
             if (!controller.signal.aborted) setHydration({ source, items: data });
         }).catch((failure) => {
             if (!controller.signal.aborted && gateway.getSnapshot().todos === source) setError(getApiErrorCode(failure));
         }).finally(() => {
-            if (!controller.signal.aborted) setLoading(false);
+            if (!controller.signal.aborted) setRequest((current) => current.attempt === loadAttempt
+                ? { ...current, settled: true } : current);
         });
         return () => {
             mounted.current = false;
             controller.abort();
         };
-    }, [loadAttempt]);
+    }, [loadAttempt, requestSource]);
 
     const baseline = hydration?.source === serverTodos ? hydration.items : serverTodos;
-    useEffect(() => {
+    const [previousBaseline, setPreviousBaseline] = useState(baseline);
+    if (previousBaseline !== baseline) {
+        setPreviousBaseline(baseline);
         const current = new Map(baseline.map((todo) => [todo.id, todo]));
         setChanges((previous) => {
             const next = { ...previous };
@@ -58,7 +58,7 @@ export function useTodos() {
             }
             return changed ? next : previous;
         });
-    }, [baseline]);
+    }
 
     const byId = new Map(baseline.map((todo) => [todo.id, todo]));
     const todos = baseline.flatMap((todo) => {
@@ -128,12 +128,16 @@ export function useTodos() {
 
     return {
         todos,
-        loading: loading && serverTodos === initialSource.current,
+        loading: !request.settled && serverTodos === request.source,
         error,
         pendingIds,
         isCreating,
         dismissError: () => setError(null),
-        retry: () => { setError(null); setLoadAttempt((attempt) => attempt + 1); },
+        retry: () => {
+            setError(null);
+            const source = gateway.getSnapshot().todos;
+            setRequest((current) => ({ attempt: current.attempt + 1, source, settled: false }));
+        },
         create: (title: string, createdAt?: string) => insert(async () => [(await TodoAPI.create({ title, createdAt })).data]),
         duplicateDate: (payload: Parameters<typeof TodoAPI.duplicateDate>[0]) => insert(async () => (await TodoAPI.duplicateDate(payload)).data),
         update: (id: string, payload: Pick<Partial<Todo>, 'title' | 'isCompleted' | 'createdAt'>) => mutate(id, async () => {

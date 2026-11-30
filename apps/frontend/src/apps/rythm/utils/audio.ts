@@ -20,7 +20,7 @@ export const importAudio = async (file: File) => {
         await decoder.close().catch(() => {});
     }
 
-    if (buffer.duration > 6 * 60) {
+    if (buffer.duration > 10 * 60) {
         throw new Error('tooLong');
     }
     

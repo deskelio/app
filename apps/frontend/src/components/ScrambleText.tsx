@@ -27,7 +27,7 @@ const scramble = (text: string, revealed: number) => {
         .join('');
 };
 
-export default function ScrambleText<T extends ElementType = 'span'>({
+function ScrambleAnimation<T extends ElementType = 'span'>({
     text,
     duration = 500,
     as,
@@ -38,8 +38,6 @@ export default function ScrambleText<T extends ElementType = 'span'>({
 
     useEffect(() => {
         let revealed = 0;
-
-        setDisplay(scramble(text, 0));
 
         const interval = setInterval(() => {
             revealed += Math.max(1, Math.ceil(text.length / duration));
@@ -57,4 +55,8 @@ export default function ScrambleText<T extends ElementType = 'span'>({
     }, [text, duration]);
 
     return <Component {...props}>{display}</Component>;
+}
+
+export default function ScrambleText<T extends ElementType = 'span'>(props: ScrambleTextProps<T>) {
+    return <ScrambleAnimation<T> {...props} key={JSON.stringify([props.text, props.duration ?? 500])} />;
 }

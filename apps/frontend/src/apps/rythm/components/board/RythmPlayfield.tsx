@@ -1,14 +1,19 @@
-import { useImperativeHandle, useRef, type Ref } from 'react';
-import { useTranslation } from 'react-i18next';
-import { cn } from '@/utils/cn';
-import { maxHealth, type RythmStats, type SpeedModifier } from '../../utils/chart';
-import { RythmPerformance } from '../RythmHud';
-import { ModifierLabel } from '../RythmModifiers';
+import { useImperativeHandle, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
+import { cn } from '@/utils/cn'
+import { maxHealth, type RythmStats, type SpeedModifier } from '../../utils/chart'
+import { RythmPerformance } from '../RythmHud'
+import { ModifierLabel } from '../RythmModifiers'
 
-const badgeStyle =
-    'inline-flex items-center gap-1 whitespace-nowrap border border-theme-border/70 bg-theme-panel/95 px-1.5 py-0.5 text-2xs font-bold leading-tight text-theme-text';
+const badgeStyle = 'inline-flex items-center gap-1 whitespace-nowrap border border-theme-border/70 bg-theme-panel/95 px-1.5 py-0.5 text-2xs font-bold leading-tight text-theme-text';
 
-type Bounds = { left: number; top: number; width: number; height: number };
+type Bounds = {
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+};
+
 export type RythmPlayfieldControls = { update: (bounds: Bounds, remaining: number, timer: number) => void };
 const corners = [
     'left-0 top-0 border-l-2 border-t-2',
@@ -24,7 +29,7 @@ export default function RythmPlayfield({
     speed,
     hardcore,
 }: {
-    ref?: Ref<RythmPlayfieldControls>;
+    ref?: React.Ref<RythmPlayfieldControls>;
     stats: RythmStats;
     paused: boolean;
     speed: SpeedModifier;

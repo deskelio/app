@@ -38,7 +38,7 @@ const generateInfinitePattern = (segments: number, activeSegments = 3) => {
     );
 };
 
-export default function ProgressBar({
+function ProgressBarContent({
     value = 0,
     max = 100,
     label,
@@ -57,9 +57,7 @@ export default function ProgressBar({
     );
 
     useEffect(() => {
-        if (!infinite) {
-            return setStep(0);
-        }
+        if (!infinite) return;
 
         const interval = setInterval(() => {
             setStep((current) => (current + 1) % INFINITE_PATTERN.length);
@@ -106,4 +104,8 @@ export default function ProgressBar({
             {error && <p className="text-sm text-red-500">{error}</p>}
         </div>
     );
+}
+
+export default function ProgressBar(props: ProgressBarProps | InfiniteProgressBarProps) {
+    return <ProgressBarContent {...props} key={props.infinite ? 'infinite' : 'determinate'} />;
 }

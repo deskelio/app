@@ -11,21 +11,23 @@ interface WeatherWidgetProps {
     compact?: boolean;
 }
 
-export default function WeatherWidget({ location, className, compact = false }: WeatherWidgetProps) {
+export default function WeatherWidget(props: WeatherWidgetProps) {
+    const [revision, setRevision] = useState(0);
+    return <WeatherWidgetContent {...props}
+        key={JSON.stringify([props.location?.latitude, props.location?.longitude, revision])}
+        onRetry={() => setRevision((value) => value + 1)} />;
+}
+
+function WeatherWidgetContent({ location, className, compact = false, onRetry }: WeatherWidgetProps & { onRetry: () => void }) {
     const { t, i18n } = useTranslation();
 
     const [data, setData] = useState<WeatherData | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(false);
-    const [revision, setRevision] = useState(0);
-
     const latitude = location?.latitude;
     const longitude = location?.longitude;
 
     useEffect(() => {
-        setData(null);
-        setError(false);
-
         if (latitude === undefined || longitude === undefined) return;
 
         const controller = new AbortController();
@@ -76,7 +78,7 @@ export default function WeatherWidget({ location, className, compact = false }: 
             window.clearInterval(interval);
             document.removeEventListener('visibilitychange', onVisible);
         };
-    }, [latitude, longitude, revision]);
+    }, [latitude, longitude]);
 
     const condition = data ? weatherCondition(data.code) : 'unknown';
     const Icon =
@@ -120,7 +122,7 @@ export default function WeatherWidget({ location, className, compact = false }: 
                     <button
                         type="button"
                         disabled={loading}
-                        onClick={() => setRevision((value) => value + 1)}
+                        onClick={onRetry}
                         className='min-h-11 cursor-pointer text-xs text-theme-highlight underline disabled:opacity-50'
                     >
                         {t('weather.retry')}

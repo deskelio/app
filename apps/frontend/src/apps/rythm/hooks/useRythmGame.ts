@@ -83,42 +83,6 @@ export const useRythmGame = () => {
     const importSeq = useRef(0);
     const volumeRef = useRef(volume);
 
-    const interrupt = useEffectEvent(() => pause());
-    useEffect(() => {
-        clearLegacyRythmData();
-        const effects = createJudgmentSounds({
-            hit: effectFiles['../assets/hit.mp3'],
-            miss: effectFiles['../assets/miss.mp3']
-        }, volumeRef.current / 100);
-
-        sounds.current = effects;
-
-        const visibility = () => {
-            if (document.hidden) {
-                return interrupt();
-            }
-        };
-
-        const blur = () => {
-            return interrupt();
-        }
-
-        document.addEventListener('visibilitychange', visibility);
-        window.addEventListener('blur', blur);
-
-        return () => {
-            document.removeEventListener('visibilitychange', visibility);
-            window.removeEventListener('blur', blur);
-            pendingStart.current = null;
-            importSeq.current++;
-            session.current?.stop();
-            session.current = null;
-            outro.current = null;
-            sounds.current = null;
-            effects.dispose();
-        };
-    }, []);
-
     const transition = (next: RythmPhase) => {
         phaseRef.current = next;
         setPhase(next);
@@ -217,6 +181,42 @@ export const useRythmGame = () => {
         sounds.current?.stop();
         session.current.pause().catch(() => { });
     }
+
+    const interrupt = useEffectEvent(() => pause());
+    useEffect(() => {
+        clearLegacyRythmData();
+        const effects = createJudgmentSounds({
+            hit: effectFiles['../assets/hit.mp3'],
+            miss: effectFiles['../assets/miss.mp3']
+        }, volumeRef.current / 100);
+
+        sounds.current = effects;
+
+        const visibility = () => {
+            if (document.hidden) {
+                return interrupt();
+            }
+        };
+
+        const blur = () => {
+            return interrupt();
+        }
+
+        document.addEventListener('visibilitychange', visibility);
+        window.addEventListener('blur', blur);
+
+        return () => {
+            document.removeEventListener('visibilitychange', visibility);
+            window.removeEventListener('blur', blur);
+            pendingStart.current = null;
+            importSeq.current++;
+            session.current?.stop();
+            session.current = null;
+            outro.current = null;
+            sounds.current = null;
+            effects.dispose();
+        };
+    }, []);
 
     const resume = async () => {
         const current = session.current;

@@ -159,42 +159,6 @@ export const useHomeGrid = ({
             updateMiniAppOrigin(origin);
     }, [appRefs, miniAppState, returnPage, returnPath, updateMiniAppOrigin]);
 
-    const cancelOnBlur = useEffectEvent(() => {
-        clearBackgroundPress();
-        endResize(true);
-        finishDrag(undefined, true);
-    });
-    const cancelOnEscape = useEffectEvent((event: KeyboardEvent) => {
-        if (event.key !== 'Escape' || dialogOpen) return;
-        clearBackgroundPress();
-        if (resizing.current) endResize(true);
-        else if (gesture.current) finishDrag(undefined, true);
-        else if (customizing) exitCustomization();
-    });
-
-    useEffect(() => {
-        const element = scroll.current;
-        if (!element) return;
-        // Do not capture swipes before the long press has lifted a tile.
-        const stopSwipe = (event: TouchEvent) => {
-            if (gesture.current?.active || resizing.current) event.preventDefault();
-        };
-        const blur = () => cancelOnBlur();
-        const keydown = (event: KeyboardEvent) => cancelOnEscape(event);
-        element.addEventListener('touchmove', stopSwipe, { passive: false });
-        window.addEventListener('blur', blur);
-        window.addEventListener('keydown', keydown);
-        return () => {
-            window.removeEventListener('blur', blur);
-            window.removeEventListener('keydown', keydown);
-            element.removeEventListener('touchmove', stopSwipe);
-            clearBackgroundPress();
-            if (gesture.current) clearTimeout(gesture.current.timer);
-            if (edgeTimer.current) clearTimeout(edgeTimer.current);
-            gesture.current = null;
-        };
-    }, []);
-
     const exitCustomization = () => {
         clearGridPointer();
         setCustomizing(false);
@@ -562,6 +526,42 @@ export const useHomeGrid = ({
         if (next) void save(next);
         else setDraft(null);
     };
+
+    const cancelOnBlur = useEffectEvent(() => {
+        clearBackgroundPress();
+        endResize(true);
+        finishDrag(undefined, true);
+    });
+    const cancelOnEscape = useEffectEvent((event: KeyboardEvent) => {
+        if (event.key !== 'Escape' || dialogOpen) return;
+        clearBackgroundPress();
+        if (resizing.current) endResize(true);
+        else if (gesture.current) finishDrag(undefined, true);
+        else if (customizing) exitCustomization();
+    });
+
+    useEffect(() => {
+        const element = scroll.current;
+        if (!element) return;
+        // Do not capture swipes before the long press has lifted a tile.
+        const stopSwipe = (event: TouchEvent) => {
+            if (gesture.current?.active || resizing.current) event.preventDefault();
+        };
+        const blur = () => cancelOnBlur();
+        const keydown = (event: KeyboardEvent) => cancelOnEscape(event);
+        element.addEventListener('touchmove', stopSwipe, { passive: false });
+        window.addEventListener('blur', blur);
+        window.addEventListener('keydown', keydown);
+        return () => {
+            window.removeEventListener('blur', blur);
+            window.removeEventListener('keydown', keydown);
+            element.removeEventListener('touchmove', stopSwipe);
+            clearBackgroundPress();
+            if (gesture.current) clearTimeout(gesture.current.timer);
+            if (edgeTimer.current) clearTimeout(edgeTimer.current);
+            gesture.current = null;
+        };
+    }, []);
 
     return {
         t,

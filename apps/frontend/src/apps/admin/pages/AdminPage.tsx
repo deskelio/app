@@ -35,19 +35,22 @@ function AdminUsers() {
             totalPages: 1,
         },
     });
-    const [isLoading, setIsLoading] = useState(true);
+    const requestKey = JSON.stringify([query, page, status, revision]);
+    const [requestState, setRequestState] = useState<{ key: string; error: string | null } | null>(null);
+    const isLoading = requestState?.key !== requestKey;
     const [isPending, setIsPending] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    const [actionError, setActionError] = useState<{ key: string; value: string | null } | null>(null);
+    const error = actionError?.key === requestKey ? actionError.value
+        : requestState?.key === requestKey ? requestState.error : null;
+    function setError(value: string | null) {
+        setActionError({ key: requestKey, value });
+    }
     const [feedback, setFeedback] = useState<'updated' | 'deleted' | null>(null);
     const [editing, setEditing] = useState<User | null>(null);
     const [deleteTarget, setDeleteTarget] = useState<User | null>(null);
 
     useEffect(() => {
         const controller = new AbortController();
-
-        setIsLoading(true);
-
-        setError(null);
 
         void (async () => {
             try {
@@ -64,19 +67,16 @@ function AdminUsers() {
                 }
 
                 setResult(response);
+                setRequestState({ key: requestKey, error: null });
             } catch (failure) {
                 if (!controller.signal.aborted) {
-                    setError(getApiErrorCode(failure));
-                }
-            } finally {
-                if (!controller.signal.aborted) {
-                    setIsLoading(false);
+                    setRequestState({ key: requestKey, error: getApiErrorCode(failure) });
                 }
             }
         })();
 
         return () => controller.abort();
-    }, [query, page, status, revision]);
+    }, [query, page, status, revision, requestKey]);
 
     function handleSearch(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();

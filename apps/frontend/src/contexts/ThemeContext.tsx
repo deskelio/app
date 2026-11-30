@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { defaultUserPreferences, type UserPreferences } from '@nodus/shared'
 import { useAuth } from '@/contexts/AuthContext'
 import { useGateway } from '@/hooks/useGateway'
@@ -35,13 +35,18 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     const wallpaperSource = preview?.wallpaperPreviewUrl !== undefined
         ? preview.wallpaperPreviewUrl : getWallpaperUrl(preferences.homeWallpaper);
     const source = preferences.themeFromWallpaper ? wallpaperSource : null;
-    const revealState = useMemo(() => ({ source: wallpaperSource, revealed: false }), [user?.id, wallpaperSource]);
+    const revealStateRef = useRef<{ userId: string | undefined; source: string | null; revealed: boolean } | null>(null);
     const claimWallpaperReveal = useCallback((nextSource: string) => {
-        if (nextSource !== revealState.source) return true;
-        const shouldReveal = !revealState.revealed;
-        revealState.revealed = true;
+        if (nextSource !== wallpaperSource) return true;
+        let current = revealStateRef.current;
+        if (!current || current.userId !== user?.id || current.source !== wallpaperSource) {
+            current = { userId: user?.id, source: wallpaperSource, revealed: false };
+            revealStateRef.current = current;
+        }
+        const shouldReveal = !current.revealed;
+        current.revealed = true;
         return shouldReveal;
-    }, [revealState]);
+    }, [user?.id, wallpaperSource]);
 
     const [result, setResult] = useState<{
         source: string;
