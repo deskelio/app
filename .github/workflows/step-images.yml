@@ -12,207 +12,42 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: '🐳 Build and verify ${{ matrix.component }}'
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - component: api
-            dockerfile: apps/backend/Dockerfile
-          - component: web
-            dockerfile: apps/frontend/Dockerfile
-    env:
-      COMPONENT: ${{ matrix.component }}
-    steps:
-      - name: '📥 Check out repository'
-        uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - name: '🟢 Set up Node.js'
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          package-manager-cache: false
-      - name: '🏷️ Prepare image name'
-        id: image
-        shell: bash
-        run: |
-          set -euo pipefail
-          owner="${GITHUB_REPOSITORY_OWNER,,}"
-          image="ghcr.io/${owner}/nodus-${COMPONENT}:sha-${GITHUB_SHA}"
-          echo "name=$image" >> "$GITHUB_OUTPUT"
-          echo "IMAGE=$image" >> "$GITHUB_ENV"
-      - name: '🛠️ Set up Docker Buildx'
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
-      - name: '🏗️ Build container image'
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
-        with:
-          context: .
-          file: ${{ matrix.dockerfile }}
-          platforms: linux/amd64
-          load: true
-          push: false
-          tags: ${{ steps.image.outputs.name }}
-          labels: |
-            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-            org.opencontainers.image.revision=${{ github.sha }}
-          provenance: false
-          sbom: false
-      - name: '🔎 Verify API container'
-        if: matrix.component == 'api'
-        shell: bash
-        run: |
-          set -euo pipefail
-          docker run --rm --entrypoint node "$IMAGE" --input-type=module -e "import sharp from 'sharp'; import * as argon2 from 'argon2'; await sharp({create:{width:1,height:1,channels:3,background:'#ffffff'}}).png().toBuffer(); const hash=await argon2.hash('smoke'); if(!await argon2.verify(hash,'smoke'))process.exit(1);"
-          docker network create nodus-smoke
-          docker run -d --name db --network nodus-smoke \
-            -e POSTGRES_USER=smoke -e POSTGRES_PASSWORD=smoke -e POSTGRES_DB=smoke postgres:18-alpine
-          ready=false
-          for attempt in $(seq 1 30); do
-            if docker exec db pg_isready -h 127.0.0.1 -U smoke -d smoke; then ready=true; break; fi
-            sleep 1
-          done
-          test "$ready" = true
-          docker run -d --name backend --network nodus-smoke -p 127.0.0.1:3000:3000 \
-            -e NODE_ENV=production -e PORT=3000 -e DB_HOST=db -e DB_PORT=5432 \
-            -e DB_USERNAME=smoke -e DB_PASSWORD=smoke -e DB_DATABASE=smoke \
-            -e DB_AUTO_SYNC=false -e JWT_SECRET=ci-smoke-not-for-production "$IMAGE"
-          curl --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 1 --connect-timeout 2 --max-time 5 --output /dev/null http://127.0.0.1:3000/health
-      - name: '🌐 Verify web container and proxy routes'
-        if: matrix.component == 'web'
-        shell: bash
-        run: |
-          set -euo pipefail
-          docker network create nodus-smoke
-          docker run -d --name backend --network nodus-smoke node:24-bookworm-slim node --input-type=module -e '
-            import {createServer} from "node:http";
-            import {createHash} from "node:crypto";
-            const server=createServer((req,res)=>res.end(req.url));
-            server.on("upgrade",(req,socket)=>{
-              const accept=createHash("sha1").update(req.headers["sec-websocket-key"]+"258EAFA5-E914-47DA-95CA-C5AB0DC85B11").digest("base64");
-              socket.write("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: "+accept+"\r\n\r\n");
-              socket.on("data", data => { if ((data[0] & 15) === 8) socket.end(Buffer.from([0x88, 0])); });
-            });
-            server.listen(3000,"0.0.0.0");'
-          docker run --rm --network nodus-smoke --entrypoint nginx "$IMAGE" -t
-          docker run -d --name web --network nodus-smoke -p 127.0.0.1:8080:8080 "$IMAGE"
-          curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 1 --connect-timeout 2 --max-time 5 --output /dev/null http://127.0.0.1:8080/health
-          curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 1 --connect-timeout 2 --max-time 5 --output /dev/null http://127.0.0.1:8080/api/smoke
-          curl --fail --silent http://127.0.0.1:8080/auth/login | grep -qi '<!doctype html>'
-          test "$(curl --fail --silent http://127.0.0.1:8080/api/smoke)" = '/api/smoke'
-          test "$(curl --fail --silent http://127.0.0.1:8080/public/images/smoke)" = '/public/images/smoke'
-          node --input-type=module -e '
-            const timeout=setTimeout(()=>{console.error("WebSocket proxy timed out");process.exit(1)},10000);
-            const socket=new WebSocket("ws://127.0.0.1:8080/?v=1&encoding=json");
-            socket.addEventListener("open",()=>{clearTimeout(timeout);console.log("WebSocket proxy connected");socket.close()});
-            socket.addEventListener("error",()=>{clearTimeout(timeout);process.exit(1)});'
-      - name: '📦 Save tested image'
-        if: inputs.publish
-        shell: bash
-        run: docker save "$IMAGE" -o "$RUNNER_TEMP/image-$COMPONENT.tar"
-      - name: '📤 Upload tested image'
-        if: inputs.publish
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: nodus-${{ matrix.component }}
-          path: ${{ runner.temp }}/image-${{ matrix.component }}.tar
-          compression-level: 0
-          retention-days: 1
-          if-no-files-found: error
-      - name: '🧹 Show container logs and clean up'
-        if: always()
-        shell: bash
-        run: |
-          for container in web backend db; do
-            docker logs "$container" 2>/dev/null || true
-            docker rm -f "$container" 2>/dev/null || true
-          done
-          docker network rm nodus-smoke 2>/dev/null || true
+  build-backend:
+    name: '🐳 Build backend'
+    uses: ./.github/workflows/step-build-image.yml
+    with:
+      component: api
+      dockerfile: apps/backend/Dockerfile
+      publish: ${{ inputs.publish }}
 
-  publish:
-    name: '🔒 Publish private ${{ matrix.component }} image'
-    needs: build
+  build-frontend:
+    name: '🌐 Build frontend'
+    uses: ./.github/workflows/step-build-image.yml
+    with:
+      component: web
+      dockerfile: apps/frontend/Dockerfile
+      publish: ${{ inputs.publish }}
+
+  publish-backend:
+    name: '🔒 Publish backend'
+    needs: [build-backend, build-frontend]
     if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    uses: ./.github/workflows/step-publish-image.yml
     permissions:
       contents: read
       packages: write
-    strategy:
-      matrix:
-        component: [api, web]
-    env:
-      COMPONENT: ${{ matrix.component }}
-    steps:
-      - name: '🟢 Set up Node.js'
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          package-manager-cache: false
-      - name: '📥 Download tested image'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: nodus-${{ matrix.component }}
-          path: ${{ runner.temp }}
-      - name: '🔒 Check package visibility'
-        id: visibility
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          node --input-type=module <<'NODE'
-          import {appendFileSync} from 'node:fs';
-          const owner=process.env.GITHUB_REPOSITORY_OWNER;
-          const api=process.env.GITHUB_API_URL;
-          const headers={Accept:'application/vnd.github+json',Authorization:`Bearer ${process.env.GH_TOKEN}`};
-          const account=await fetch(`${api}/users/${encodeURIComponent(owner)}`,{headers});
-          if(!account.ok)throw Error(`Cannot identify package owner: HTTP ${account.status}`);
-          const kind=(await account.json()).type==='Organization'?'orgs':'users';
-          const endpoint=`${api}/${kind}/${encodeURIComponent(owner)}/packages/container/nodus-${process.env.COMPONENT}`;
-          const response=await fetch(endpoint,{headers});
-          if(response.ok){
-            if((await response.json()).visibility!=='private')throw Error('Refusing to publish: existing package is not private.');
-          }else if(response.status===404){
-            console.log('No accessible existing package. New GHCR packages are private by default.');
-          }else throw Error(`Cannot verify package visibility: HTTP ${response.status}`);
-          appendFileSync(process.env.GITHUB_OUTPUT,`endpoint=${endpoint}\n`);
-          NODE
-      - name: '🔑 Log in to GHCR'
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ github.token }}
-      - name: '🚀 Push tested image'
-        shell: bash
-        run: |
-          set -euo pipefail
-          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/nodus-${COMPONENT}:sha-${GITHUB_SHA}"
-          docker load -i "$RUNNER_TEMP/image-$COMPONENT.tar"
-          docker push "$image"
-          echo "Published tested image: $image" >> "$GITHUB_STEP_SUMMARY"
-      - name: '🔒 Verify private visibility after publication'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PACKAGE_ENDPOINT: ${{ steps.visibility.outputs.endpoint }}
-        shell: bash
-        run: |
-          node --input-type=module <<'NODE'
-          for(let attempt=0;attempt<6;attempt++){
-            const response=await fetch(process.env.PACKAGE_ENDPOINT,{headers:{Accept:'application/vnd.github+json',Authorization:`Bearer ${process.env.GH_TOKEN}`}});
-            if(response.ok){
-              if((await response.json()).visibility!=='private')throw Error('Published package is not private. Check package settings immediately.');
-              console.log('Private package visibility confirmed.');
-              process.exit(0);
-            }
-            if(response.status!==404)throw Error(`Cannot confirm private visibility: HTTP ${response.status}`);
-            await new Promise(resolve=>setTimeout(resolve,2000));
-          }
-          throw Error('Package visibility could not be verified after publication.');
-          NODE
+    with:
+      component: api
+      publish: ${{ inputs.publish }}
+
+  publish-frontend:
+    name: '🔒 Publish frontend'
+    needs: [build-backend, build-frontend]
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish }}
+    uses: ./.github/workflows/step-publish-image.yml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      component: web
+      publish: ${{ inputs.publish }}

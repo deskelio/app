@@ -10,6 +10,9 @@
 - Only a manual workflow_dispatch run on main with publish explicitly enabled can publish, after both image jobs succeed. Manual runs default to build-only; other branches remain build-only.
 
 ci.yml orchestrates step-checks.yml and step-images.yml. Steps use English names with small emojis.
+step-images.yml declares separate backend/frontend build jobs, running in parallel without a matrix.
+Both publication jobs depend on both builds succeeding. The shared step-build-image.yml and step-publish-image.yml workflows avoid duplicating their steps.
+Container smoke checks live in scripts/ci/smoke-api.sh and scripts/ci/smoke-web.sh; GHCR privacy checks live in scripts/ci/package-visibility.mjs.
 The build jobs have read-only repository access. Publication is in separate jobs with packages: write, after all builds and smoke checks succeed.
 Images are exported as short-lived workflow artifacts and loaded in the publication jobs: the tested images are pushed without a second build. These intermediate artifacts inherit the repository Actions access; they are not public releases. Artifacts are retained for one day.
 The sha tag identifies the source commit. For a later deployment, record and use the image digest: a tag can be overwritten, including when a workflow is re-run with updated base images.
@@ -32,6 +35,13 @@ Run from the repository root with Docker running in Linux-container mode:
     docker build -f apps/frontend/Dockerfile -t nodus-web:local .
 
 The context must be the root because both apps depend on packages/shared.
+
+To run the same container smoke checks locally, use Bash with Docker and Node.js 24 available:
+
+    IMAGE=nodus-api:local bash scripts/ci/smoke-api.sh
+    IMAGE=nodus-web:local bash scripts/ci/smoke-web.sh
+
+These checks create disposable containers named db/backend/web on nodus-smoke and bind ports 3000/8080. Use a disposable Docker environment without conflicting containers. After each check, inspect logs and remove its containers and network (the workflow always performs this cleanup).
 The builders install the lockfile with pnpm 12.15.0. Generated output, installed modules, uploads and .env files are excluded from the build context.
 The API runtime contains compiled JavaScript and production dependencies only. tsc-alias resolves ESM imports after compilation. Native argon2/sharp dependencies are installed for the Linux build platform, not copied from Windows.
 

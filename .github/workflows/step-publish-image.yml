@@ -1,0 +1,69 @@
+name: '🧩 Publish private container image'
+
+on:
+  workflow_call:
+    inputs:
+      component:
+        description: 'Image component (api or web)'
+        required: true
+        type: string
+      publish:
+        description: 'Publish the tested image on main'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: '🔒 Publish private image'
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    env:
+      COMPONENT: ${{ inputs.component }}
+    steps:
+      - name: '📥 Check out repository'
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: '🟢 Set up Node.js'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: '📥 Download tested image'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nodus-${{ inputs.component }}
+          path: ${{ runner.temp }}
+      - name: '🔒 Check package visibility'
+        id: visibility
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: node scripts/ci/package-visibility.mjs before
+      - name: '🔑 Log in to GHCR'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: '🚀 Push tested image'
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/nodus-${COMPONENT}:sha-${GITHUB_SHA}"
+          docker load -i "$RUNNER_TEMP/image-$COMPONENT.tar"
+          docker push "$image"
+          echo "Published tested image: $image" >> "$GITHUB_STEP_SUMMARY"
+      - name: '🔒 Verify private visibility after publication'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE_ENDPOINT: ${{ steps.visibility.outputs.endpoint }}
+        shell: bash
+        run: node scripts/ci/package-visibility.mjs after
