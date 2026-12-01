@@ -41,7 +41,6 @@ jobs:
 
   frontend:
     name: '🌐 Front-end'
-    needs: backend
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -73,7 +72,6 @@ jobs:
 
   security:
     name: '🔐 Security'
-    needs: frontend
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
