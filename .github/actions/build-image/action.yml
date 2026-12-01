@@ -1,0 +1,50 @@
+name: 'Build container image'
+description: 'Build and share a backend or frontend image without publishing it'
+inputs:
+  component:
+    description: 'Image component (backend or frontend)'
+    required: true
+  dockerfile:
+    description: 'Dockerfile path'
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: '🏷️ Prepare image name'
+      id: image
+      shell: bash
+      env:
+        COMPONENT: ${{ inputs.component }}
+      run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}-${COMPONENT}:sha-${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+    - name: '🛠️ Set up Docker Buildx'
+      uses: docker/setup-buildx-action@v4.4.1
+    - name: '🏗️ Build container image'
+      uses: docker/build-push-action@v7.4.0
+      with:
+        context: .
+        file: ${{ inputs.dockerfile }}
+        platforms: linux/amd64
+        load: true
+        push: false
+        tags: ${{ steps.image.outputs.name }}
+        labels: |
+          org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          org.opencontainers.image.revision=${{ github.sha }}
+        provenance: false
+        sbom: false
+        cache-from: type=gha,scope=image-${{ inputs.component }}
+        cache-to: type=gha,mode=max,scope=image-${{ inputs.component }},ignore-error=true
+    - name: '📦 Save built image'
+      shell: bash
+      env:
+        COMPONENT: ${{ inputs.component }}
+        IMAGE: ${{ steps.image.outputs.name }}
+      run: docker save "$IMAGE" -o "$RUNNER_TEMP/image-$COMPONENT.tar"
+    - name: '📤 Share built image'
+      uses: actions/upload-artifact@v7.0.2
+      with:
+        name: image-${{ inputs.component }}
+        path: ${{ runner.temp }}/image-${{ inputs.component }}.tar
+        compression-level: 0
+        retention-days: 1
+        if-no-files-found: error

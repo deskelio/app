@@ -50,25 +50,14 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
-  backend-image:
+  build:
     name: '🏗️ Build'
     needs: checks
     uses: ./.github/workflows/step-build-image.yml
-    with:
-      component: backend
-      dockerfile: apps/backend/Dockerfile
-
-  frontend-image:
-    name: '🏗️ Build'
-    needs: checks
-    uses: ./.github/workflows/step-build-image.yml
-    with:
-      component: frontend
-      dockerfile: apps/frontend/Dockerfile
 
   tests:
     name: '🧪 Tests'
-    needs: [backend-image, frontend-image]
+    needs: build
     uses: ./.github/workflows/step-tests.yml
 
   publish-images:

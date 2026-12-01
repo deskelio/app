@@ -10,6 +10,7 @@ Image names use the lowercase GitHub owner/repository followed by the component:
 - Platform: linux/amd64. ARM deployments require another build target.
 
 Checks -> parallel Back-end/Front-end builds -> parallel Back-end/Front-end tests -> Publish.
+The CI calls the build workflow once, just like the tests workflow. Both use fixed Back-End/Front-End job names so graph labels do not depend on evaluating inputs at runtime. Shared image-building steps live in `.github/actions/build-image/action.yml`.
 Checks audits production dependencies before installation, then builds shared, checks types and runs frontend lint. High/critical vulnerabilities and audit registry errors block the pipeline.
 Both images must build and both test suites must pass before publication. Pull requests never publish; pushes and manual runs on main publish automatically. Publish loads the images built by this run without rebuilding. Only Publish has packages: write; other jobs have contents: read.
 There are no HTTP/PostgreSQL tests or container smoke checks. A successful build does not verify application startup or HTTP behavior. Failures block downstream jobs but do not actively cancel siblings.
