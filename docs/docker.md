@@ -9,12 +9,13 @@
 - Pushes to main automatically publish both private images after application checks and both container verifications succeed.
 - Manual workflow_dispatch runs on main also publish automatically after both images pass. Other branches and pull requests only build and verify; no registry authentication or publication runs there.
 
-ci.yml declares Application checks, Back-end image, Front-end image and Publish images as separate top-level jobs. Steps use English names with small emojis.
-The backend/frontend jobs run in parallel after checks, using step-build-image.yml without a matrix. Each job builds and verifies its image on the same runner. Docker layer caches use separate api/web scopes.
-Publish images calls step-images.yml only after both build-and-verify jobs succeed on main. A single publication job loads both images and checks both package visibilities before any push. If either image fails verification, neither image is published.
-Container smoke checks live in scripts/ci/smoke-api.sh and scripts/ci/smoke-web.sh; GHCR privacy checks live in scripts/ci/package-visibility.mjs.
-Build jobs have read-only repository access. Only the publication job receives packages: write. Steps use English names with small emojis; Docker build summaries and .dockerbuild record uploads are disabled.
-Only verified images intended for publication are exported as short-lived workflow artifacts. Pull requests and runs on other branches do not transfer images between runners. The publication job loads and pushes the same tested images without a second build. These intermediate artifacts inherit the repository Actions access; they are not public releases. Artifacts are retained for one day.
+ci.yml runs these stages: Checks -> Back-end/Front-end images -> Tests -> HTTP tests -> Publish -> Clean-up. Checks installs dependencies, builds the shared package, checks types and runs frontend lint. The compiled shared package is reused by later test jobs.
+Each image has separate Build and Verify jobs. Docker caches use separate api/web scopes. Both images are always transferred between their own build and verification runners, including on pull requests.
+Tests groups separate backend unit and frontend unit/React jobs. The backend test job also compiles and shares the API for the HTTP/PostgreSQL stage. HTTP tests use the same source commit and run only after both test jobs pass.
+Publication on main requires both image verifications, both application test suites and HTTP tests to succeed. It pushes the tested images without rebuilding, after both private visibility checks. Only the publication job receives packages: write.
+All workflow jobs default to read-only repository access plus actions: write for cancellation/cleanup. Failed checks, builds, verifications or test jobs request cancellation of the current run after local cleanup. Cancellation is asynchronous and cannot stop a parallel process instantly. Fork PR tokens may lack write permission; in that case downstream work and publication are still blocked, but running siblings may finish.
+Container cleanup runs on the runner that owns the containers. The final Clean-up job runs even after failure/cancellation and removes only shared-package, backend-build, nodus-api and nodus-web artifacts from the current run. Fork PRs without write access retain these artifacts until their one-day expiration. GitHub-managed Post action hooks still execute automatically and cannot be merged into this explicit cleanup job.
+Docker build summaries, .dockerbuild uploads and Vitest job summaries are disabled. Test results remain available in console logs and GitHub annotations.
 The sha tag identifies the source commit. For a later deployment, record and use the image digest: a tag can be overwritten, including when a workflow is re-run with updated base images.
 Docker and artifact actions are pinned to commit SHAs. Base images follow maintained Node 24 / Nginx tags; pin their digests later if byte-for-byte reproducibility is required.
 
@@ -99,7 +100,7 @@ Install dependencies and build the shared package before running the test suites
     pnpm --filter @nodus/frontend test
 
 Use test:watch instead of test for interactive development. Vitest runs backend policy, todo validation and validation-middleware tests, plus frontend grid and todo-date tests. Date cases use explicit local dates and do not depend on the current clock. No database or running server is required.
-The CI runs both suites after building the shared package, before Docker builds. A failed suite blocks both image builds and their publication. The frontend suite also renders TodoRow and TodoDateField with React Testing Library/user-event in jsdom, using the real English translations and controls. These component tests complement the real HTTP/PostgreSQL suite and container smoke checks; they do not replace browser end-to-end tests.
+The CI runs both suites after both Docker images have been built and verified, reusing the shared package compiled by Checks. A failed suite blocks both image builds and their publication. The frontend suite also renders TodoRow and TodoDateField with React Testing Library/user-event in jsdom, using the real English translations and controls. These component tests complement the real HTTP/PostgreSQL suite and container smoke checks; they do not replace browser end-to-end tests.
 
 ### HTTP tests with disposable PostgreSQL
 
@@ -110,15 +111,16 @@ After building shared and backend, run the suite against a disposable local Post
     pnpm --filter @nodus/backend test:http
 
 The dedicated test account must be able to create databases. The suite rejects non-loopback hosts, other account/database names and missing credentials. It does not read the normal DB_* variables for its database connection. Do not point these settings at a production PostgreSQL instance.
-The HTTP tests cover registration/login, rejected credentials, unauthenticated requests, todo CRUD and persistence, input validation, user isolation, cookie/CSRF checks and logout revocation. They run after the backend build; any failure blocks both image builds and publication.
+The HTTP tests cover registration/login, rejected credentials, unauthenticated requests, todo CRUD and persistence, input validation, user isolation, cookie/CSRF checks and logout revocation. They run after the backend build; any failure blocks publication.
 
 ## Verification performed by GitHub
 
-1. Install with frozen lockfile; build shared package; run backend and frontend tests; type-check/build backend; run HTTP tests against disposable PostgreSQL; lint/build frontend.
-2. Build each Docker image without registry authentication.
-3. API: load native modules, start disposable PostgreSQL, start the image and check /health.
-4. Web: validate nginx configuration; check health, SPA fallback, API/image proxy paths and WebSocket handshake against a disposable mock backend.
-5. For pushes and manual runs on main, only after both images pass: transfer and load both tested images, check both package visibilities, log in, push both images, and verify private visibility.
+1. Checks: install with frozen lockfile; build shared package; type-check frontend/backend; lint frontend.
+2. Build and then verify each image, in separate jobs, without registry authentication.
+3. Tests: run backend unit tests and frontend unit/React interaction tests in separate jobs.
+4. HTTP tests: run the compiled API against disposable PostgreSQL; verify authentication, CRUD, persistence, isolation and CSRF.
+5. Publish both private images automatically on main only after every preceding stage succeeds.
+6. Clean-up local containers and remove the current run's temporary artifacts.
 
 The web proxy check uses a mock server; it does not replace full browser or API integration tests. Docker smoke checks require Docker and execute on GitHub-hosted Linux runners. A successful local TypeScript build alone does not establish that Docker images have been tested.
 

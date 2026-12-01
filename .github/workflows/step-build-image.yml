@@ -11,19 +11,18 @@ on:
         description: 'Dockerfile path'
         required: true
         type: string
-      publish:
-        description: 'Export the verified image for publication'
-        type: boolean
-        default: false
 
 permissions:
   contents: read
+  actions: write
 
 jobs:
   build:
-    name: '🏗️ Build and verify image'
+    name: '🏗️ Build'
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    outputs:
+      image: ${{ steps.image.outputs.name }}
     env:
       DOCKER_BUILD_SUMMARY: 'false'
       DOCKER_BUILD_RECORD_UPLOAD: 'false'
@@ -60,20 +59,10 @@ jobs:
           sbom: false
           cache-from: type=gha,scope=nodus-${{ inputs.component }}
           cache-to: type=gha,mode=max,scope=nodus-${{ inputs.component }},ignore-error=true
-      - name: '🟢 Set up Node.js'
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          package-manager-cache: false
-      - name: '🔎 Verify container'
-        shell: bash
-        run: bash "scripts/ci/smoke-$COMPONENT.sh"
-      - name: '📦 Save verified image'
-        if: inputs.publish
+      - name: '📦 Save built image'
         shell: bash
         run: docker save "$IMAGE" -o "$RUNNER_TEMP/image-$COMPONENT.tar"
-      - name: '📤 Upload verified image'
-        if: inputs.publish
+      - name: '📤 Share built image'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nodus-${{ inputs.component }}
@@ -81,7 +70,42 @@ jobs:
           compression-level: 0
           retention-days: 1
           if-no-files-found: error
-      - name: '🧹 Show container logs and clean up'
+      - name: '🛑 Cancel workflow after failure'
+        if: ${{ failure() && !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci/cancel-run.mjs
+
+  verify:
+    name: '🔎 Verify'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      COMPONENT: ${{ inputs.component }}
+      IMAGE: ${{ needs.build.outputs.image }}
+    steps:
+      - name: '📥 Check out repository'
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: '🟢 Set up Node.js'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: '📥 Download built image'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nodus-${{ inputs.component }}
+          path: ${{ runner.temp }}
+      - name: '📦 Load built image'
+        shell: bash
+        run: docker load -i "$RUNNER_TEMP/image-$COMPONENT.tar"
+      - name: '🔎 Verify container'
+        shell: bash
+        run: bash "scripts/ci/smoke-$COMPONENT.sh"
+      - name: '🧹 Clean-up'
         if: always()
         shell: bash
         run: |
@@ -90,3 +114,8 @@ jobs:
             docker rm -f "$container" 2>/dev/null || true
           done
           docker network rm nodus-smoke 2>/dev/null || true
+      - name: '🛑 Cancel workflow after failure'
+        if: ${{ failure() && !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci/cancel-run.mjs

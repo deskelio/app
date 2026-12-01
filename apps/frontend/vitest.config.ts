@@ -6,6 +6,7 @@ export default defineConfig({
     plugins: [react()],
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
     test: {
+        reporters: ['default', ['github-actions', { jobSummary: { enabled: false } }]],
         include: ['tests/**/*.test.{ts,tsx}'],
         environment: 'jsdom',
         setupFiles: ['./tests/setup.ts'],
