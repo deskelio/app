@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   backend:
-    name: '🐳 Back-end'
+    name: '⚙️ Back-End'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -34,7 +34,7 @@ jobs:
         run: pnpm --filter @nodus/backend test
 
   frontend:
-    name: '🌐 Front-end'
+    name: '🌐 Front-End'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
