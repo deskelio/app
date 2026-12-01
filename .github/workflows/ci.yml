@@ -5,11 +5,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      publish:
-        description: 'Publish private images to GHCR (main only)'
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -22,7 +17,7 @@ jobs:
   checks:
     name: '🔍 Application checks'
     uses: ./.github/workflows/step-checks.yml
-    
+
   backend-image:
     name: '🐳 Back-end image'
     needs: checks
@@ -30,7 +25,7 @@ jobs:
     with:
       component: api
       dockerfile: apps/backend/Dockerfile
-      publish: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish }}
+      publish: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
 
   frontend-image:
     name: '🌐 Front-end image'
@@ -39,15 +34,13 @@ jobs:
     with:
       component: web
       dockerfile: apps/frontend/Dockerfile
-      publish: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish }}
+      publish: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
 
   publish-images:
     name: '📦 Publish images'
     needs: [backend-image, frontend-image]
-    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish }}
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
     uses: ./.github/workflows/step-images.yml
     permissions:
       contents: read
       packages: write
-    with:
-      publish: true

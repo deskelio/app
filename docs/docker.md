@@ -6,21 +6,22 @@
 - Web: ghcr.io/<repository-owner>/nodus-web:sha-<full-commit>
 - Initial platform: linux/amd64. ARM servers require an additional build target.
 - Pull requests run application checks and build/verify both images without publishing.
-- Pushes to main run the same checks and build/verify both images without publishing.
-- Only a manual workflow_dispatch run on main with publish explicitly enabled can publish, after both image jobs succeed. Manual runs default to build-only; other branches remain build-only.
+- Pushes to main automatically publish both private images after application checks and both container verifications succeed.
+- Manual workflow_dispatch runs on main also publish automatically after both images pass. Other branches and pull requests only build and verify; no registry authentication or publication runs there.
 
 ci.yml declares Application checks, Back-end image, Front-end image and Publish images as separate top-level jobs. Steps use English names with small emojis.
-The backend/frontend builds run in parallel after checks, using step-build-image.yml without a matrix. Each component has a Build image job followed by its own Verify image job.
-Publish images starts automatically after both build-and-verify workflows succeed, only for a manual run on main with publish enabled. It calls step-images.yml to publish both tested images through step-publish-image.yml.
+The backend/frontend jobs run in parallel after checks, using step-build-image.yml without a matrix. Each job builds and verifies its image on the same runner. Docker layer caches use separate api/web scopes.
+Publish images calls step-images.yml only after both build-and-verify jobs succeed on main. A single publication job loads both images and checks both package visibilities before any push. If either image fails verification, neither image is published.
 Container smoke checks live in scripts/ci/smoke-api.sh and scripts/ci/smoke-web.sh; GHCR privacy checks live in scripts/ci/package-visibility.mjs.
-The build jobs have read-only repository access. Publication is in separate jobs with packages: write, after all builds and smoke checks succeed.
-Each build exports its image as a short-lived workflow artifact, including on build-only runs. The separate verification job downloads and loads that image to run the smoke checks. Only after both components pass verification can the publication jobs load and push those same images without a second build. These intermediate artifacts inherit the repository Actions access; they are not public releases. Artifacts are retained for one day.
+Build jobs have read-only repository access. Only the publication job receives packages: write. Steps use English names with small emojis; Docker build summaries and .dockerbuild record uploads are disabled.
+Only verified images intended for publication are exported as short-lived workflow artifacts. Pull requests and runs on other branches do not transfer images between runners. The publication job loads and pushes the same tested images without a second build. These intermediate artifacts inherit the repository Actions access; they are not public releases. Artifacts are retained for one day.
 The sha tag identifies the source commit. For a later deployment, record and use the image digest: a tag can be overwritten, including when a workflow is re-run with updated base images.
 Docker and artifact actions are pinned to commit SHAs. Base images follow maintained Node 24 / Nginx tags; pin their digests later if byte-for-byte reproducibility is required.
 
 ## Privacy and authentication
 
 GHCR packages are private on first publication. Before pushing, the workflow refuses any existing package whose visibility is not private and aborts on unexpected API errors. A 404 can mean a new package or one unavailable to this token; pushing to an unavailable existing package should fail rather than widen its visibility.
+The two registry pushes are sequential, not atomic: a registry failure during the second push can leave the first image published. Both images always pass their tests and pre-publication privacy checks before either push starts.
 After publication, the workflow verifies private visibility again. It never changes package visibility or access rights automatically. If this check fails, inspect the package settings before deploying.
 
 Publication uses GITHUB_TOKEN, not a personal token. No secrets are passed into Docker builds. The first publication will create packages under the repository owner; labels connect them to the source repository.
@@ -94,7 +95,7 @@ No production Compose file, domain or TLS certificate is provisioned by these ch
 2. Build each Docker image without registry authentication.
 3. API: load native modules, start disposable PostgreSQL, start the image and check /health.
 4. Web: validate nginx configuration; check health, SPA fallback, API/image proxy paths and WebSocket handshake against a disposable mock backend.
-5. Only for a manual run on main with publish enabled: transfer the tested images, check visibility, log in, push, and verify private visibility.
+5. For pushes and manual runs on main, only after both images pass: transfer and load both tested images, check both package visibilities, log in, push both images, and verify private visibility.
 
 The web proxy check uses a mock server; it does not replace full browser or API integration tests. Docker smoke checks require Docker and execute on GitHub-hosted Linux runners. A successful local TypeScript build alone does not establish that Docker images have been tested.
 
