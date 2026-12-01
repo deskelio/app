@@ -5,6 +5,7 @@
 		"build": {
 			"dependsOn": [ "^build" ],
 			"outputs": [ "build/**", "dist/**" ],
+			"inputs": [ "$TURBO_DEFAULT$", "src/i18n/langs/*.json" ],
 			"env": [ "NODE_ENV", "HOST", "PORT" ]
 		},
 		"dev": {

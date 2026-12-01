@@ -6,6 +6,10 @@ import 'dayjs/locale/ko.js';
 import 'dayjs/locale/it.js';
 import 'dayjs/locale/de.js';
 import 'dayjs/locale/ja.js';
+import 'dayjs/locale/es.js';
+import 'dayjs/locale/pt.js';
+import 'dayjs/locale/zh.js';
+import 'dayjs/locale/hi.js';
 
 dayjs.extend(customParseFormat);
 dayjs.extend(localizedFormat);

@@ -5,7 +5,9 @@
 	"private": true,
 	"scripts": {
 		"dev": "turbo run dev",
-		"build": "turbo run build",
+		"build": "pnpm i18n:generate && turbo run build",
+		"i18n:generate": "pnpm --filter @nodus/frontend i18n:generate",
+		"i18n:check": "pnpm --filter @nodus/frontend i18n:check",
 		"db:up": "pnpm --filter @nodus/backend db:up",
 		"db:down": "pnpm --filter @nodus/backend db:down",
 		"db:restart": "pnpm --filter @nodus/backend db:restart",

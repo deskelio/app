@@ -6,6 +6,10 @@ import { isLanguage } from '@/i18n';
 const languageNames: Record<Language, string> = {
     fr: 'Français',
     en: 'English',
+    es: 'Español',
+    pt: 'Português',
+    zh: '简体中文',
+    hi: 'हिन्दी',
     ko: '한국어',
     it: 'Italiano',
     de: 'Deutsch',

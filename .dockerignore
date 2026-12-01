@@ -5,6 +5,7 @@
 **/.pnpm-cache
 **/.pnpm-state
 **/.turbo
+**/.cache
 **/dist
 **/build
 **/coverage

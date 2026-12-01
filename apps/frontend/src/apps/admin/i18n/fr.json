@@ -1,0 +1,41 @@
+{
+  "admin": {
+    "title": "Administration des utilisateurs",
+    "adminOnly": "Accès administrateur",
+    "users": "Utilisateurs",
+    "statusLabel": "État du compte",
+    "status": {
+      "all": "Tous les comptes",
+      "active": "Actif",
+      "disabled": "Désactivé"
+    },
+    "disableAccount": "Désactiver le compte",
+    "disableHelp": "Un compte désactivé ne peut plus se connecter. Toutes ses sessions sont révoquées.",
+    "selfDisableWarning": "Désactiver votre propre compte bloquera immédiatement votre accès.",
+    "searchLabel": "Rechercher un utilisateur",
+    "searchPlaceholder": "Nom d’utilisateur, nom affiché ou ID exact…",
+    "search": "Rechercher",
+    "refresh": "Actualiser",
+    "noUsers": "Aucun utilisateur trouvé",
+    "results_one": "{{count}} utilisateur",
+    "results_other": "{{count}} utilisateurs",
+    "editUser": "Modifier {{username}}",
+    "displayName": "Nom affiché",
+    "flagsTitle": "Permissions / flags",
+    "flags": {
+      "ADMIN": "Administrateur"
+    },
+    "flagValue": "Flags : {{value}}",
+    "member": "Utilisateur",
+    "selfDemoteWarning": "Retirer votre flag administrateur vous fera immédiatement perdre l’accès à cette page.",
+    "confirmDelete": "Supprimer {{username}} ?",
+    "deleteWarning": "Le compte, ses tâches et ses sessions seront immédiatement et définitivement supprimés. Cette action est irréversible. Supprimer votre propre compte vous déconnectera.",
+    "updated": "Utilisateur modifié.",
+    "deleted": "Utilisateur définitivement supprimé.",
+    "pagination": "Pagination des utilisateurs",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "page": "Page {{page}} sur {{total}}",
+    "confirmDeletion": "Confirmer la suppression"
+  }
+}

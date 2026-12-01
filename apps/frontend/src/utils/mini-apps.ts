@@ -4,7 +4,7 @@ import i18n from '@/i18n';
 import type { IconType } from 'react-icons';
 
 export interface AppManifest {
-    name: Record<Language, string>;
+    name: { en: string } & Partial<Record<Language, string>>;
     Icon: IconType;
     // Bitmask: all specified flags must be present. Omit for any signed-in user.
     requiredFlags?: number;
@@ -21,13 +21,16 @@ const manifests = import.meta.glob<AppManifest>('../apps/*/manifest.ts', {
     import: 'default',
 });
 const entries = import.meta.glob<{ default: ComponentType }>('../apps/*/entry.tsx');
-const locales = import.meta.glob<{ default: Record<string, unknown> }>('../apps/*/i18n/*.ts');
+const locales = import.meta.glob<{ default: Record<string, unknown> }>('../apps/*/i18n/*.json');
 
 const loadTranslations = async (id: string) => {
     await Promise.all(
         supportedLanguages.map(async (language) => {
-            const load = locales[`../apps/${id}/i18n/${language}.ts`];
-            if (!load) throw new Error(`Missing ${language} translations for app: ${id}`);
+            const load = locales[`../apps/${id}/i18n/${language}.json`];
+            if (!load) {
+                if (language === 'en') throw new Error(`Missing English translations for app: ${id}`);
+                return; // Mini-apps ship their own translations; missing languages fall back to English.
+            }
             const { default: resources } = await load();
             i18n.addResourceBundle(language, id, resources, true, true);
         }),

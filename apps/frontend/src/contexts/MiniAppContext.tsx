@@ -43,7 +43,7 @@ export const MiniAppProvider = ({ children }: { children: React.ReactNode }) => 
     const apps = useMemo<MiniApp[]>(() => {
         const apps: MiniApp[] = appDefinitions
             .filter((app) => canAccessApp(app, user))
-            .map(({ name, path, Icon }) => ({ name: name[language], path, Icon }));
+            .map(({ name, path, Icon }) => ({ name: name[language] ?? name.en, path, Icon }));
 
         const order = user?.preferences.appOrder ?? defaultUserPreferences.appOrder;
         const rank = (path: HomeAppPath) => {

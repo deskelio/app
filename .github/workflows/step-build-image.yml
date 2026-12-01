@@ -27,6 +27,12 @@ jobs:
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+      - name: '🌍 Download base translations'
+        if: inputs.component == 'frontend'
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: frontend-langs
+          path: apps/frontend/src/i18n/langs
       - name: '🏷️ Prepare image name'
         id: image
         shell: bash

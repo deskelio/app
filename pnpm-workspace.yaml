@@ -5,6 +5,9 @@ allowBuilds:
   '@scarf/scarf': true
   argon2: true
   esbuild: true
+  # CPU binaries are bundled; do not download optional CUDA binaries.
+  onnxruntime-node: false
+  protobufjs: false
 
 overrides:
   'cross-spawn@^7.0.0': '7.1.0'

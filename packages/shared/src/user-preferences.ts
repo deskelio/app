@@ -4,7 +4,7 @@ export const themeColors = ['green', 'blue', 'purple', 'amber', 'white', 'black'
 
 export type ThemeColor = (typeof themeColors)[number];
 
-export const supportedLanguages = ['fr', 'en', 'ko', 'it', 'de', 'ja'] as const;
+export const supportedLanguages = ['en', 'fr', 'es', 'pt', 'de', 'zh', 'hi', 'ja', 'ko', 'it'] as const;
 
 export type Language = (typeof supportedLanguages)[number];
 
@@ -50,7 +50,7 @@ export interface UserPreferences {
 }
 
 export const defaultUserPreferences: Readonly<UserPreferences> = {
-    language: 'fr',
+    language: 'en',
     themeColor: 'green',
     themeFromWallpaper: true,
     transitionDuration: 1,
