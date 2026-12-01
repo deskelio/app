@@ -8,13 +8,11 @@ export type {
     GatewayTodo,
     GatewaySession,
     GatewayUserProfile,
-    GatewayIdentify,
     SessionIssue
 } from './gateway.js';
 export {
     themeColors,
     defaultUserPreferences,
-    maxTransitionDuration,
     supportedLanguages,
     maxWallpaperBlur,
     homeWidgetSizes,
@@ -27,7 +25,7 @@ export {
     normalizeUserPreferences
 } from './user-preferences.js';
 export { homeAppPaths, homeWidgetKinds, homeWidgetsLimit, widgetImageFields, getHomeWidgetKind, isHomeTileId, isHomeWidget, homeGridFields, homeGridLimit, homeWidgetMaxWidth, homeWidgetMaxHeight, getHomeWidgetLimit, isHomeGridLayout } from './home-grid.js';
-export type { HomeAppPath, HomeTileId, HomeWidgetId, HomeWidgetKind, WidgetImageField, HomeGridField, HomeGridLayout, HomeTileSlot } from './home-grid.js';
+export type { HomeAppPath, HomeTileId, HomeWidgetId, HomeWidgetKind, HomeGridField, HomeGridLayout, HomeTileSlot } from './home-grid.js';
 export type {
     ThemeColor,
     UserPreferences,

@@ -91,12 +91,3 @@ export type GatewayServerPacket<User = unknown> =
           d: null;
           t: null;
       };
-
-export interface GatewayIdentify {
-    anonymous?: boolean;
-    properties?: {
-        os?: string;
-        browser?: string;
-        device?: string;
-    };
-}

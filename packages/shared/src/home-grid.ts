@@ -12,7 +12,6 @@ export type HomeWidgetKind = (typeof homeWidgetKinds)[number];
 export type HomeWidgetId = HomeWidgetKind | `${HomeWidgetKind}:${string}`;
 export type HomeTileId = HomeAppPath | HomeWidgetId;
 export type HomeGridField = (typeof homeGridFields)[number];
-export type WidgetImageField = (typeof widgetImageFields)[number];
 export type HomeTileSlot = { id: HomeTileId; page: number; row: number; column: number; widgetWidth?: number; widgetHeight?: number };
 export type HomeGridLayout = HomeTileSlot[];
 

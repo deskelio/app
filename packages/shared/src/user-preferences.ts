@@ -68,7 +68,6 @@ export const defaultUserPreferences: Readonly<UserPreferences> = {
     homeWeatherSize: '2x2'
 };
 
-export const maxTransitionDuration = 5;
 
 export function normalizeTransitionDuration(value: unknown): TransitionSpeed {
     const duration =

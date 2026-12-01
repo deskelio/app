@@ -287,7 +287,7 @@ export class Gateway {
         this.identify(connection, packet.d as Record<string, unknown>);
     };
 
-    private onClose = (connection: GatewaySocket, code: number) => {
+    private onClose = (connection: GatewaySocket) => {
         this.connections.delete(connection);
 
         const session = connection.session;
