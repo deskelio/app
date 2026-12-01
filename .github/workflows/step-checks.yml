@@ -34,7 +34,7 @@ jobs:
         run: pnpm --filter @nodus/backend exec tsc --noEmit
       - name: '🧹 Lint frontend'
         run: pnpm --filter @nodus/frontend lint
-
+        
       - name: '🔎 Check frontend types'
         run: pnpm --filter @nodus/frontend exec tsc -b --noEmit
       - name: '📤 Share compiled package'
