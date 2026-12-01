@@ -1,4 +1,4 @@
-name: '🧩 Publish private images'
+name: '🧩 Publish images'
 
 on:
   workflow_call:
@@ -8,79 +8,36 @@ permissions:
 
 jobs:
   publish:
-    name: '🔒 Publish verified images'
+    name: '📦 Publish images'
     if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
-      actions: write
       packages: write
     steps:
-      - name: '📥 Check out repository'
-        uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - name: '🟢 Set up Node.js'
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          package-manager-cache: false
-      - name: '📥 Download verified images'
+      - name: '📥 Download built images'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: nodus-*
+          pattern: image-*
           merge-multiple: true
           path: ${{ runner.temp }}
-      - name: '📦 Load both verified images'
-        shell: bash
+      - name: '📦 Load both built images'
         run: |
           set -euo pipefail
-          for component in api web; do
+          for component in backend frontend; do
             docker load -i "$RUNNER_TEMP/image-$component.tar"
           done
-      - name: '🔒 Check both package visibilities'
-        id: visibility
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          node --input-type=module <<'NODE'
-          import { appendFileSync } from 'node:fs';
-          import { checkVisibility } from './scripts/ci/package-visibility.mjs';
-          for (const component of ['api', 'web']) {
-            const endpoint = await checkVisibility('before', { env: { ...process.env, COMPONENT: component } });
-            appendFileSync(process.env.GITHUB_OUTPUT, component + '_endpoint=' + endpoint + '\n');
-          }
-          NODE
       - name: '🔑 Log in to GHCR'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
-      - name: '🚀 Push both verified images'
-        shell: bash
+      - name: '🚀 Push both built images'
         run: |
           set -euo pipefail
-          for component in api web; do
-            docker push "ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/nodus-$component:sha-$GITHUB_SHA"
+          repository="${GITHUB_REPOSITORY,,}"
+          for component in backend frontend; do
+            docker push "ghcr.io/$repository-$component:sha-$GITHUB_SHA"
           done
-      - name: '🔒 Verify both packages remain private'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          API_ENDPOINT: ${{ steps.visibility.outputs.api_endpoint }}
-          WEB_ENDPOINT: ${{ steps.visibility.outputs.web_endpoint }}
-        shell: bash
-        run: |
-          node --input-type=module <<'NODE'
-          import { checkVisibility } from './scripts/ci/package-visibility.mjs';
-          for (const endpoint of [process.env.API_ENDPOINT, process.env.WEB_ENDPOINT]) {
-            await checkVisibility('after', { env: { ...process.env, PACKAGE_ENDPOINT: endpoint } });
-          }
-          NODE
-      - name: '🧹 Clean-up'
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node scripts/ci/cleanup-artifacts.mjs

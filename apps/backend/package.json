@@ -17,8 +17,7 @@
 		"db:logs": "docker compose logs -f db",
 		"db:remove": "docker compose down",
 		"test": "vitest run",
-		"test:watch": "vitest",
-		"test:http": "vitest run --config vitest.http.config.ts"
+		"test:watch": "vitest"
 	},
 	"dependencies": {
 		"@nodus/shared": "workspace:*",

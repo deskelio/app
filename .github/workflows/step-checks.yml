@@ -5,7 +5,6 @@ on:
 
 permissions:
   contents: read
-  actions: write
 
 jobs:
   checks:
@@ -44,8 +43,3 @@ jobs:
           path: packages/shared/dist
           retention-days: 1
           if-no-files-found: error
-      - name: '🛑 Cancel workflow after failure'
-        if: ${{ failure() && !cancelled() }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node scripts/ci/cancel-run.mjs
