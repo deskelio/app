@@ -5,11 +5,8 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"dev": "pnpm i18n:generate && vite --host",
-		"build": "pnpm i18n:generate && tsc -b && vite build",
-		"i18n:generate": "node scripts/generate-translations.mjs",
-		"i18n:check": "node scripts/generate-translations.mjs --check",
-		"i18n:test": "node --test scripts/generate-translations.test.mjs",
+		"dev": "vite --host",
+		"build": "tsc -b && vite build",
 		"lint": "eslint .",
 		"preview": "vite preview",
 		"test": "vitest run",
@@ -38,7 +35,6 @@
 	"devDependencies": {
 		"@babel/core": "^7.29.7",
 		"@eslint/js": "^10.0.1",
-		"@huggingface/transformers": "^4.3.2",
 		"@rolldown/plugin-babel": "^0.2.4",
 		"@testing-library/dom": "^10.4.2",
 		"@testing-library/jest-dom": "^8.0.0",

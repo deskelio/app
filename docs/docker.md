@@ -31,7 +31,7 @@ Run at the repository root with Docker in Linux-container mode:
     docker build -f apps/frontend/Dockerfile -t todo-rest-api-frontend:local .
 
 Both apps depend on packages/shared, so the build context must be the repository root.
-The frontend automatically generates base translations with a free local CPU model. Run `pnpm i18n:generate` before the Docker build to reuse host-generated JSON and avoid downloading/running the model inside Docker. CI passes these files via an artifact. See [translations.md](translations.md) for caching, resource requirements and mini-app translations.
+Frontend translations are versioned JSON files included directly in the build. No generation step, translation artifact, external model or extra build argument is needed. See [translations.md](translations.md).
 The builders use pnpm 12.15.0 and the frozen lockfile. Backend runtime includes compiled JavaScript and production dependencies. tsc-alias resolves ESM imports; native argon2/sharp are built for Linux.
 
 ## Backend runtime
