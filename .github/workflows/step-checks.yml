@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   checks:
-    name: '🔍 Global checks'
+    name: '🔍 Check client and server'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -26,6 +26,8 @@ jobs:
         uses: pnpm/action-setup@v6
       - name: '📦 Install dependencies'
         run: pnpm install --frozen-lockfile
+      - name: '🔐 Audit production dependencies'
+        run: pnpm audit --prod --audit-level=high
       - name: '🧱 Build shared package'
         run: pnpm --filter @nodus/shared build
       - name: '🔎 Check backend types'
