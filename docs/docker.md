@@ -99,11 +99,22 @@ Install dependencies and build the shared package before running the test suites
     pnpm --filter @nodus/frontend test
 
 Use test:watch instead of test for interactive development. Vitest runs backend policy, todo validation and validation-middleware tests, plus frontend grid and todo-date tests. Date cases use explicit local dates and do not depend on the current clock. No database or running server is required.
-The CI runs both suites after building the shared package, before Docker builds. A failed suite blocks both image builds and their publication. These unit tests complement container smoke checks; they do not cover full HTTP/database flows or rendered React interactions.
+The CI runs both suites after building the shared package, before Docker builds. A failed suite blocks both image builds and their publication. The frontend suite also renders TodoRow and TodoDateField with React Testing Library/user-event in jsdom, using the real English translations and controls. These component tests complement the real HTTP/PostgreSQL suite and container smoke checks; they do not replace browser end-to-end tests.
+
+### HTTP tests with disposable PostgreSQL
+
+The CI starts a PostgreSQL 18 service with a dedicated nodus_test account and nodus_http_test maintenance database. The HTTP suite creates a uniquely named nodus_http_test_* database, starts the compiled API on a temporary loopback port, sends real HTTP requests, and verifies persisted data with SQL. It stops the API and drops only that generated database afterward. Automatic schema synchronization is enabled only in the child test API, never in the production process.
+
+After building shared and backend, run the suite against a disposable local PostgreSQL instance with HTTP_TEST_DB_HOST=127.0.0.1, HTTP_TEST_DB_PORT, HTTP_TEST_DB_USERNAME=nodus_test, HTTP_TEST_DB_PASSWORD and HTTP_TEST_DB_DATABASE=nodus_http_test:
+
+    pnpm --filter @nodus/backend test:http
+
+The dedicated test account must be able to create databases. The suite rejects non-loopback hosts, other account/database names and missing credentials. It does not read the normal DB_* variables for its database connection. Do not point these settings at a production PostgreSQL instance.
+The HTTP tests cover registration/login, rejected credentials, unauthenticated requests, todo CRUD and persistence, input validation, user isolation, cookie/CSRF checks and logout revocation. They run after the backend build; any failure blocks both image builds and publication.
 
 ## Verification performed by GitHub
 
-1. Install with frozen lockfile; build shared package; run backend and frontend tests; type-check/build backend; lint/build frontend.
+1. Install with frozen lockfile; build shared package; run backend and frontend tests; type-check/build backend; run HTTP tests against disposable PostgreSQL; lint/build frontend.
 2. Build each Docker image without registry authentication.
 3. API: load native modules, start disposable PostgreSQL, start the image and check /health.
 4. Web: validate nginx configuration; check health, SPA fallback, API/image proxy paths and WebSocket handshake against a disposable mock backend.

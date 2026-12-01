@@ -11,6 +11,20 @@ jobs:
     name: '🔍 Checks'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: nodus_test
+          POSTGRES_PASSWORD: ci-only-test-password
+          POSTGRES_DB: nodus_http_test
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U nodus_test -d nodus_http_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
     steps:
       - name: '📥 Check out repository'
         uses: actions/checkout@v6
@@ -37,6 +51,15 @@ jobs:
         run: pnpm --filter @nodus/backend exec tsc --noEmit
       - name: '🛠️ Build backend'
         run: pnpm --filter @nodus/backend build
+      - name: '🧪 Test backend HTTP with PostgreSQL'
+        env:
+          HTTP_TEST_DB_HOST: '127.0.0.1'
+          HTTP_TEST_DB_PORT: ${{ job.services.postgres.ports[5432] }}
+          HTTP_TEST_DB_USERNAME: nodus_test
+          HTTP_TEST_DB_PASSWORD: ci-only-test-password
+          HTTP_TEST_DB_DATABASE: nodus_http_test
+        run: pnpm --filter @nodus/backend test:http
+
       - name: '🧹 Lint frontend'
         run: pnpm --filter @nodus/frontend lint
       - name: '🏗️ Build frontend'
