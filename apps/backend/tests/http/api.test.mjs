@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:net';
 import { access } from 'node:fs/promises';
 import pg from 'pg';
@@ -12,6 +12,7 @@ const database = `nodus_http_test_${randomUUID().replaceAll('-', '')}`;
 let admin;
 let store;
 let child;
+let containerName;
 let created = false;
 let base;
 let output = '';
@@ -54,6 +55,10 @@ async function createTodo(actor, title) {
 }
 
 async function stopChild() {
+    if (containerName) {
+        try { execFileSync('docker', ['rm', '-f', containerName], { timeout: 10000, stdio: 'pipe' }); }
+        catch (error) { if (!String(error.stderr).includes('No such container')) throw error; }
+    }
     if (!child || child.exitCode !== null || child.signalCode !== null) return;
     await new Promise((resolve, reject) => {
         const timer = setTimeout(() => { child.kill('SIGKILL'); reject(new Error('Test API failed to stop')); }, 5000);
@@ -68,7 +73,12 @@ beforeAll(async () => {
         env.HTTP_TEST_DB_USERNAME !== 'nodus_test' || env.HTTP_TEST_DB_DATABASE !== 'nodus_http_test' || !env.HTTP_TEST_DB_PASSWORD) {
         throw new Error('HTTP tests require explicit loopback HTTP_TEST_DB_* settings for nodus_test/nodus_http_test. Normal DB_* settings are never used.');
     }
-    await access('build/app.js');
+    const image = env.HTTP_TEST_API_IMAGE;
+    if (image) {
+        if (process.platform !== 'linux' || !/^ghcr\.io\/[a-z0-9._-]+\/nodus-api:sha-[a-f0-9]{40}$/.test(image)) {
+            throw new Error('Container HTTP tests require Linux and an explicit Nodus API commit image.');
+        }
+    } else await access('build/app.js');
     const connection = {
         host: env.HTTP_TEST_DB_HOST, port: Number(env.HTTP_TEST_DB_PORT || 5432),
         user: env.HTTP_TEST_DB_USERNAME, password: env.HTTP_TEST_DB_PASSWORD,
@@ -84,16 +94,24 @@ beforeAll(async () => {
     await store.connect();
     const port = await freePort();
     base = `http://127.0.0.1:${port}`;
-    child = spawn(process.execPath, ['build/app.js'], {
-        cwd: process.cwd(),
-        env: {
-            ...env, NODE_ENV: 'DEV', PORT: String(port),
-            DB_HOST: connection.host, DB_PORT: String(connection.port), DB_USERNAME: connection.user,
-            DB_PASSWORD: connection.password, DB_DATABASE: database, DB_AUTO_SYNC: 'true',
-            JWT_SECRET: randomUUID(), WEB_ORIGINS: origin, TRUST_PROXY: ''
-        },
-        stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true
-    });
+    const apiEnv = {
+        NODE_ENV: 'DEV', PORT: String(port),
+        DB_HOST: connection.host, DB_PORT: String(connection.port), DB_USERNAME: connection.user,
+        DB_PASSWORD: connection.password, DB_DATABASE: database, DB_AUTO_SYNC: 'true',
+        JWT_SECRET: randomUUID(), WEB_ORIGINS: origin, TRUST_PROXY: ''
+    };
+    if (image) {
+        containerName = database.replaceAll('_', '-');
+        child = spawn('docker', [
+            'run', '--rm', '--pull=never', '--network', 'host', '--name', containerName,
+            ...Object.keys(apiEnv).flatMap(key => ['--env', key]), image
+        ], { env: { ...env, ...apiEnv }, stdio: ['ignore', 'pipe', 'pipe'] });
+    } else {
+        child = spawn(process.execPath, ['build/app.js'], {
+            cwd: process.cwd(), env: { ...env, ...apiEnv },
+            stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true
+        });
+    }
     child.on('error', error => { startupError = error; });
     for (const stream of [child.stdout, child.stderr]) stream.on('data', data => { output = (output + data.toString()).slice(-20000); });
     let ready = false;

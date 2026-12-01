@@ -11,7 +11,7 @@
 
 ci.yml runs these stages: Checks -> Back-end/Front-end images -> Tests (Back-end/Front-end -> HTTP with PostgreSQL) -> Publish. Checks installs dependencies, audits production dependencies with pnpm audit --prod --audit-level=high, builds the shared package, checks types and runs frontend lint. High/critical vulnerabilities or registry errors block the pipeline; the audit does not modify dependencies. The compiled shared package is reused by later test jobs.
 Each image has separate Build and Verify jobs. Docker caches use separate api/web scopes. Both images are always transferred between their own build and verification runners, including on pull requests.
-Tests groups separate backend unit and frontend unit/React jobs. The backend test job also compiles and shares the API for the HTTP/PostgreSQL stage. HTTP tests are defined directly in step-tests.yml at the same level as Back-end and Front-end, without a nested reusable workflow. They are the final job within Tests, use the same source commit and run only after both test jobs pass. Publish depends only on the complete Tests group; image verification is a transitive prerequisite.
+Tests contains one job with sequential backend unit tests, frontend unit/React tests, then HTTP/PostgreSQL tests. A failed step skips subsequent tests. HTTP tests load the already verified nodus-api artifact from the current run and start that image with --pull=never; no additional API build or backend-build artifact is needed. PostgreSQL starts at job initialization. Publish depends only on the complete Tests group; image verification is a transitive prerequisite.
 Publication on main requires both image verifications, both application test suites and HTTP tests to succeed. It pushes the tested images without rebuilding, after both private visibility checks. Only the publication job receives packages: write.
 All workflow jobs default to read-only repository access plus actions: write for cancellation/cleanup. Failed checks, builds, verifications or test jobs request cancellation of the current run after local cleanup. Cancellation is asynchronous and cannot stop a parallel process instantly. Fork PR tokens may lack write permission; in that case downstream work and publication are still blocked, but running siblings may finish.
 Container cleanup runs on the runner that owns the containers. The final Clean-up step in Publish removes only shared-package, backend-build, nodus-api and nodus-web artifacts from the current run, even if publication fails. If Publish never starts or write access is unavailable, the artifacts expire after one day. There is no separate artifact-cleanup node in the graph. GitHub-managed Post action hooks still execute automatically and cannot be merged into this explicit cleanup job.
@@ -104,6 +104,8 @@ The CI runs both suites after both Docker images have been built and verified, r
 
 ### HTTP tests with disposable PostgreSQL
 
+With HTTP_TEST_API_IMAGE set on Linux, the suite starts the loaded commit image using Docker host networking, forwarding only explicit API settings and removing its uniquely named container afterward. Without that variable, local tests still start build/app.js and require a backend build.
+
 The CI starts a PostgreSQL 18 service with a dedicated nodus_test account and nodus_http_test maintenance database. The HTTP suite creates a uniquely named nodus_http_test_* database, starts the compiled API on a temporary loopback port, sends real HTTP requests, and verifies persisted data with SQL. It stops the API and drops only that generated database afterward. Automatic schema synchronization is enabled only in the child test API, never in the production process.
 
 After building shared and backend, run the suite against a disposable local PostgreSQL instance with HTTP_TEST_DB_HOST=127.0.0.1, HTTP_TEST_DB_PORT, HTTP_TEST_DB_USERNAME=nodus_test, HTTP_TEST_DB_PASSWORD and HTTP_TEST_DB_DATABASE=nodus_http_test:
@@ -117,8 +119,8 @@ The HTTP tests cover registration/login, rejected credentials, unauthenticated r
 
 1. Checks: install with frozen lockfile; audit production dependencies (high/critical); build shared package; type-check frontend/backend; lint frontend.
 2. Build and then verify each image, in separate jobs, without registry authentication.
-3. Tests: run backend unit tests and frontend unit/React interaction tests in separate jobs.
-4. HTTP tests: run the compiled API against disposable PostgreSQL; verify authentication, CRUD, persistence, isolation and CSRF.
+3. Tests: one job runs backend unit tests, then frontend unit/React interaction tests.
+4. HTTP tests: the final test step runs the verified backend image against disposable PostgreSQL; verify authentication, CRUD, persistence, isolation and CSRF.
 5. Publish both private images automatically on main only after every preceding stage succeeds.
 6. Clean-up containers on their owning runner; remove temporary artifacts in the final Publish step when that job runs.
 
