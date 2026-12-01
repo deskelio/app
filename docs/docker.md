@@ -10,11 +10,11 @@
 - Only a manual workflow_dispatch run on main with publish explicitly enabled can publish, after both image jobs succeed. Manual runs default to build-only; other branches remain build-only.
 
 ci.yml declares Application checks, Back-end image, Front-end image and Publish images as separate top-level jobs. Steps use English names with small emojis.
-The backend/frontend builds run in parallel after checks, using step-build-image.yml without a matrix.
-Publish images starts automatically after both builds succeed, only for a manual run on main with publish enabled. It calls step-images.yml to publish both tested images through step-publish-image.yml.
+The backend/frontend builds run in parallel after checks, using step-build-image.yml without a matrix. Each component has a Build image job followed by its own Verify image job.
+Publish images starts automatically after both build-and-verify workflows succeed, only for a manual run on main with publish enabled. It calls step-images.yml to publish both tested images through step-publish-image.yml.
 Container smoke checks live in scripts/ci/smoke-api.sh and scripts/ci/smoke-web.sh; GHCR privacy checks live in scripts/ci/package-visibility.mjs.
 The build jobs have read-only repository access. Publication is in separate jobs with packages: write, after all builds and smoke checks succeed.
-Images are exported as short-lived workflow artifacts and loaded in the publication jobs: the tested images are pushed without a second build. These intermediate artifacts inherit the repository Actions access; they are not public releases. Artifacts are retained for one day.
+Each build exports its image as a short-lived workflow artifact, including on build-only runs. The separate verification job downloads and loads that image to run the smoke checks. Only after both components pass verification can the publication jobs load and push those same images without a second build. These intermediate artifacts inherit the repository Actions access; they are not public releases. Artifacts are retained for one day.
 The sha tag identifies the source commit. For a later deployment, record and use the image digest: a tag can be overwritten, including when a workflow is re-run with updated base images.
 Docker and artifact actions are pinned to commit SHAs. Base images follow maintained Node 24 / Nginx tags; pin their digests later if byte-for-byte reproducibility is required.
 

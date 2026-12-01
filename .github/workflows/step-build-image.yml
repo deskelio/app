@@ -12,7 +12,7 @@ on:
         required: true
         type: string
       publish:
-        description: 'Save the tested image for publication'
+        description: 'Publication request forwarded by the caller'
         type: boolean
         default: false
 
@@ -21,9 +21,11 @@ permissions:
 
 jobs:
   build:
-    name: '🏗️ Build and verify image'
+    name: '🏗️ Build image'
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    outputs:
+      image: ${{ steps.image.outputs.name }}
     env:
       COMPONENT: ${{ inputs.component }}
     steps:
@@ -31,11 +33,6 @@ jobs:
         uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: '🟢 Set up Node.js'
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          package-manager-cache: false
       - name: '🏷️ Prepare image name'
         id: image
         shell: bash
@@ -61,15 +58,10 @@ jobs:
             org.opencontainers.image.revision=${{ github.sha }}
           provenance: false
           sbom: false
-      - name: '🔎 Verify container'
-        shell: bash
-        run: bash "scripts/ci/smoke-$COMPONENT.sh"
-      - name: '📦 Save tested image'
-        if: inputs.publish
+      - name: '📦 Save built image'
         shell: bash
         run: docker save "$IMAGE" -o "$RUNNER_TEMP/image-$COMPONENT.tar"
-      - name: '📤 Upload tested image'
-        if: inputs.publish
+      - name: '📤 Upload built image'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nodus-${{ inputs.component }}
@@ -77,6 +69,36 @@ jobs:
           compression-level: 0
           retention-days: 1
           if-no-files-found: error
+
+  verify:
+    name: '🔎 Verify image'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      COMPONENT: ${{ inputs.component }}
+      IMAGE: ${{ needs.build.outputs.image }}
+    steps:
+      - name: '📥 Check out repository'
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: '🟢 Set up Node.js'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: '📥 Download built image'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nodus-${{ inputs.component }}
+          path: ${{ runner.temp }}
+      - name: '📦 Load built image'
+        shell: bash
+        run: docker load -i "$RUNNER_TEMP/image-$COMPONENT.tar"
+      - name: '🔎 Verify container'
+        shell: bash
+        run: bash "scripts/ci/smoke-$COMPONENT.sh"
       - name: '🧹 Show container logs and clean up'
         if: always()
         shell: bash
