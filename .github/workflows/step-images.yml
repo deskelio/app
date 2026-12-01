@@ -12,25 +12,8 @@ permissions:
   contents: read
 
 jobs:
-  build-backend:
-    name: '🐳 Build backend'
-    uses: ./.github/workflows/step-build-image.yml
-    with:
-      component: api
-      dockerfile: apps/backend/Dockerfile
-      publish: ${{ inputs.publish }}
-
-  build-frontend:
-    name: '🌐 Build frontend'
-    uses: ./.github/workflows/step-build-image.yml
-    with:
-      component: web
-      dockerfile: apps/frontend/Dockerfile
-      publish: ${{ inputs.publish }}
-
   publish-backend:
     name: '🔒 Publish backend'
-    needs: [build-backend, build-frontend]
     if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish }}
     uses: ./.github/workflows/step-publish-image.yml
     permissions:
@@ -42,7 +25,6 @@ jobs:
 
   publish-frontend:
     name: '🔒 Publish frontend'
-    needs: [build-backend, build-frontend]
     if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish }}
     uses: ./.github/workflows/step-publish-image.yml
     permissions:

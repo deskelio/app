@@ -22,12 +22,32 @@ jobs:
   checks:
     name: '🔍 Application checks'
     uses: ./.github/workflows/step-checks.yml
-  images:
-    name: '🐳 Container images'
+    
+  backend-image:
+    name: '🐳 Back-end image'
     needs: checks
+    uses: ./.github/workflows/step-build-image.yml
+    with:
+      component: api
+      dockerfile: apps/backend/Dockerfile
+      publish: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish }}
+
+  frontend-image:
+    name: '🌐 Front-end image'
+    needs: checks
+    uses: ./.github/workflows/step-build-image.yml
+    with:
+      component: web
+      dockerfile: apps/frontend/Dockerfile
+      publish: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish }}
+
+  publish-images:
+    name: '📦 Publish images'
+    needs: [backend-image, frontend-image]
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish }}
     uses: ./.github/workflows/step-images.yml
     permissions:
       contents: read
       packages: write
     with:
-      publish: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish }}
+      publish: true

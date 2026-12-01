@@ -9,9 +9,9 @@
 - Pushes to main run the same checks and build/verify both images without publishing.
 - Only a manual workflow_dispatch run on main with publish explicitly enabled can publish, after both image jobs succeed. Manual runs default to build-only; other branches remain build-only.
 
-ci.yml orchestrates step-checks.yml and step-images.yml. Steps use English names with small emojis.
-step-images.yml declares separate backend/frontend build jobs, running in parallel without a matrix.
-Both publication jobs depend on both builds succeeding. The shared step-build-image.yml and step-publish-image.yml workflows avoid duplicating their steps.
+ci.yml declares Application checks, Back-end image, Front-end image and Publish images as separate top-level jobs. Steps use English names with small emojis.
+The backend/frontend builds run in parallel after checks, using step-build-image.yml without a matrix.
+Publish images starts automatically after both builds succeed, only for a manual run on main with publish enabled. It calls step-images.yml to publish both tested images through step-publish-image.yml.
 Container smoke checks live in scripts/ci/smoke-api.sh and scripts/ci/smoke-web.sh; GHCR privacy checks live in scripts/ci/package-visibility.mjs.
 The build jobs have read-only repository access. Publication is in separate jobs with packages: write, after all builds and smoke checks succeed.
 Images are exported as short-lived workflow artifacts and loaded in the publication jobs: the tested images are pushed without a second build. These intermediate artifacts inherit the repository Actions access; they are not public releases. Artifacts are retained for one day.
