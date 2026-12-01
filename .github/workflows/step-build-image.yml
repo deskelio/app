@@ -1,5 +1,3 @@
-name: '🏗️ Build'
-
 on:
   workflow_call:
     inputs:
@@ -17,6 +15,7 @@ permissions:
 
 jobs:
   build:
+    name: ${{ inputs.component }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
