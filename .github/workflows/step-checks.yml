@@ -27,6 +27,12 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: '🧱 Build shared package'
         run: pnpm --filter @nodus/shared build
+      - name: '🧪 Test backend'
+        run: pnpm --filter @nodus/backend test
+
+      - name: '🧪 Test frontend'
+        run: pnpm --filter @nodus/frontend test
+
       - name: '🔎 Check backend types'
         run: pnpm --filter @nodus/backend exec tsc --noEmit
       - name: '🛠️ Build backend'

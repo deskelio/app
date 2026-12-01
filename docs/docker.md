@@ -89,9 +89,21 @@ Use the default same-origin /api URL: no host-specific VITE_API_URL is baked int
 After preparing an external production environment file and a database, a deployment can use a shared Docker network with the API container named backend, and the uploads volume attached. A TLS reverse proxy should expose the frontend; proxy trust and client-IP forwarding must be configured for that topology.
 No production Compose file, domain or TLS certificate is provisioned by these changes.
 
+## Application tests
+
+Install dependencies and build the shared package before running the test suites:
+
+    pnpm install --frozen-lockfile
+    pnpm --filter @nodus/shared build
+    pnpm --filter @nodus/backend test
+    pnpm --filter @nodus/frontend test
+
+Use test:watch instead of test for interactive development. Vitest runs backend policy, todo validation and validation-middleware tests, plus frontend grid and todo-date tests. Date cases use explicit local dates and do not depend on the current clock. No database or running server is required.
+The CI runs both suites after building the shared package, before Docker builds. A failed suite blocks both image builds and their publication. These unit tests complement container smoke checks; they do not cover full HTTP/database flows or rendered React interactions.
+
 ## Verification performed by GitHub
 
-1. Install with frozen lockfile; build shared package; type-check/build backend; lint/build frontend.
+1. Install with frozen lockfile; build shared package; run backend and frontend tests; type-check/build backend; lint/build frontend.
 2. Build each Docker image without registry authentication.
 3. API: load native modules, start disposable PostgreSQL, start the image and check /health.
 4. Web: validate nginx configuration; check health, SPA fallback, API/image proxy paths and WebSocket handshake against a disposable mock backend.
