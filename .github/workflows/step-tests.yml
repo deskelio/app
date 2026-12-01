@@ -78,3 +78,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/ci/cancel-run.mjs
+
+  http:
+    name: '🌍 HTTP with PostgreSQL'
+    needs: [backend, frontend]
+    uses: ./.github/workflows/step-http-tests.yml

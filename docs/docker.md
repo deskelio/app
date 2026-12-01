@@ -9,12 +9,12 @@
 - Pushes to main automatically publish both private images after application checks and both container verifications succeed.
 - Manual workflow_dispatch runs on main also publish automatically after both images pass. Other branches and pull requests only build and verify; no registry authentication or publication runs there.
 
-ci.yml runs these stages: Checks -> Back-end/Front-end images -> Tests -> HTTP tests -> Publish -> Clean-up. Checks installs dependencies, builds the shared package, checks types and runs frontend lint. The compiled shared package is reused by later test jobs.
+ci.yml runs these stages: Checks -> Back-end/Front-end images -> Tests (Back-end/Front-end -> HTTP with PostgreSQL) -> Publish. Checks installs dependencies, builds the shared package, checks types and runs frontend lint. The compiled shared package is reused by later test jobs.
 Each image has separate Build and Verify jobs. Docker caches use separate api/web scopes. Both images are always transferred between their own build and verification runners, including on pull requests.
-Tests groups separate backend unit and frontend unit/React jobs. The backend test job also compiles and shares the API for the HTTP/PostgreSQL stage. HTTP tests use the same source commit and run only after both test jobs pass.
+Tests groups separate backend unit and frontend unit/React jobs. The backend test job also compiles and shares the API for the HTTP/PostgreSQL stage. HTTP tests are the final job within Tests, use the same source commit and run only after both test jobs pass. Publish depends only on the complete Tests group; image verification is a transitive prerequisite.
 Publication on main requires both image verifications, both application test suites and HTTP tests to succeed. It pushes the tested images without rebuilding, after both private visibility checks. Only the publication job receives packages: write.
 All workflow jobs default to read-only repository access plus actions: write for cancellation/cleanup. Failed checks, builds, verifications or test jobs request cancellation of the current run after local cleanup. Cancellation is asynchronous and cannot stop a parallel process instantly. Fork PR tokens may lack write permission; in that case downstream work and publication are still blocked, but running siblings may finish.
-Container cleanup runs on the runner that owns the containers. The final Clean-up job runs even after failure/cancellation and removes only shared-package, backend-build, nodus-api and nodus-web artifacts from the current run. Fork PRs without write access retain these artifacts until their one-day expiration. GitHub-managed Post action hooks still execute automatically and cannot be merged into this explicit cleanup job.
+Container cleanup runs on the runner that owns the containers. The final Clean-up step in Publish removes only shared-package, backend-build, nodus-api and nodus-web artifacts from the current run, even if publication fails. If Publish never starts or write access is unavailable, the artifacts expire after one day. There is no separate artifact-cleanup node in the graph. GitHub-managed Post action hooks still execute automatically and cannot be merged into this explicit cleanup job.
 Docker build summaries, .dockerbuild uploads and Vitest job summaries are disabled. Test results remain available in console logs and GitHub annotations.
 The sha tag identifies the source commit. For a later deployment, record and use the image digest: a tag can be overwritten, including when a workflow is re-run with updated base images.
 Docker and artifact actions are pinned to commit SHAs. Base images follow maintained Node 24 / Nginx tags; pin their digests later if byte-for-byte reproducibility is required.
@@ -120,7 +120,7 @@ The HTTP tests cover registration/login, rejected credentials, unauthenticated r
 3. Tests: run backend unit tests and frontend unit/React interaction tests in separate jobs.
 4. HTTP tests: run the compiled API against disposable PostgreSQL; verify authentication, CRUD, persistence, isolation and CSRF.
 5. Publish both private images automatically on main only after every preceding stage succeeds.
-6. Clean-up local containers and remove the current run's temporary artifacts.
+6. Clean-up containers on their owning runner; remove temporary artifacts in the final Publish step when that job runs.
 
 The web proxy check uses a mock server; it does not replace full browser or API integration tests. Docker smoke checks require Docker and execute on GitHub-hosted Linux runners. A successful local TypeScript build alone does not establish that Docker images have been tested.
 

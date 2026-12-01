@@ -14,6 +14,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
+      actions: write
       packages: write
     steps:
       - name: '📥 Check out repository'
@@ -78,3 +79,8 @@ jobs:
             await checkVisibility('after', { env: { ...process.env, PACKAGE_ENDPOINT: endpoint } });
           }
           NODE
+      - name: '🧹 Clean-up'
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci/cleanup-artifacts.mjs
