@@ -24,10 +24,10 @@ jobs:
           package-manager-cache: false
       - name: '📦 Set up pnpm'
         uses: pnpm/action-setup@v6
-      - name: '📦 Install dependencies'
-        run: pnpm install --frozen-lockfile
       - name: '🔐 Audit production dependencies'
         run: pnpm audit --prod --audit-level=high
+      - name: '📦 Install dependencies'
+        run: pnpm install --frozen-lockfile
       - name: '🧱 Build shared package'
         run: pnpm --filter @nodus/shared build
       - name: '🔎 Check backend types'

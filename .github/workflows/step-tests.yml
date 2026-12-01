@@ -8,10 +8,74 @@ permissions:
   actions: write
 
 jobs:
-  tests:
-    name: '🧪 Tests'
+  backend:
+    name: '🐳 Back-end'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
+    steps:
+      - name: '📥 Check out repository'
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: '🟢 Set up Node.js'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: '📦 Set up pnpm'
+        uses: pnpm/action-setup@v6
+      - name: '📦 Install dependencies'
+        run: pnpm install --frozen-lockfile
+      - name: '📥 Restore shared package'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: shared-package
+          path: packages/shared/dist
+      - name: '🐳 Test backend'
+        run: pnpm --filter @nodus/backend test
+      - name: '🛑 Cancel workflow after failure'
+        if: ${{ failure() && !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci/cancel-run.mjs
+
+  frontend:
+    name: '🌐 Front-end'
+    needs: backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: '📥 Check out repository'
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: '🟢 Set up Node.js'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: '📦 Set up pnpm'
+        uses: pnpm/action-setup@v6
+      - name: '📦 Install dependencies'
+        run: pnpm install --frozen-lockfile
+      - name: '📥 Restore shared package'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: shared-package
+          path: packages/shared/dist
+      - name: '🌐 Test frontend'
+        run: pnpm --filter @nodus/frontend test
+      - name: '🛑 Cancel workflow after failure'
+        if: ${{ failure() && !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci/cancel-run.mjs
+
+  security:
+    name: '🔐 Security'
+    needs: frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     services:
       postgres:
         image: postgres:18-alpine
@@ -45,10 +109,6 @@ jobs:
         with:
           name: shared-package
           path: packages/shared/dist
-      - name: '🐳 Test backend'
-        run: pnpm --filter @nodus/backend test
-      - name: '🌐 Test frontend'
-        run: pnpm --filter @nodus/frontend test
       - name: '📥 Download verified backend image'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
