@@ -7,7 +7,9 @@ export default defineConfig({
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
     test: {
         reporters: ['default', ['github-actions', { jobSummary: { enabled: false } }]],
-        include: ['tests/**/*.test.{ts,tsx}'],
+        include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
+        allowOnly: !process.env.CI,
+        passWithNoTests: false,
         environment: 'jsdom',
         setupFiles: ['./tests/setup.ts'],
         clearMocks: true,
