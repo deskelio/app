@@ -2,15 +2,28 @@ import { api } from '@/utils/axios';
 import type { ApiResponse } from '@/types/api';
 import type { GatewayTodo as Todo } from '@nodus/shared';
 
+export interface TodoPage {
+    data: Todo[];
+    meta: { page: number; limit: number; total: number; totalPages: number };
+}
+
+export type TodoScope = { scope: 'all' } | { scope: 'date'; start: string; end: string };
+
 export class TodoAPI {
     static get api() {
         return api;
     }
 
-    static async getList(signal?: AbortSignal) {
-        return await api.get<ApiResponse<Todo[]>>(`/users/@me/todos`, {
-            signal
-        });
+    static getList(signal?: AbortSignal, page = 1) {
+        return api.get<TodoPage>('/users/@me/todos', { signal, params: { page, limit: 50 } });
+    }
+
+    static count(scope: TodoScope, signal?: AbortSignal) {
+        return api.get<ApiResponse<{ count: number }>>('/users/@me/todos/count', { params: scope, signal });
+    }
+
+    static removeScope(scope: TodoScope) {
+        return api.delete<ApiResponse<{ deleted: number }>>('/users/@me/todos', { data: scope });
     }
 
     static async create(payload: Partial<Todo>) {

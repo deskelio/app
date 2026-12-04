@@ -245,7 +245,7 @@ export default function DevicesPage() {
     const { t } = useTranslation(['settings', 'translation']);
     const { logout } = useAuth();
     const { clearMiniApp } = useMiniApp();
-    const { sessions } = useGateway();
+    const sessions = useGateway((state) => state.sessions);
     const navigate = useNavigate();
 
     const [isPending, setIsPending] = useState(false);

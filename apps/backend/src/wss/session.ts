@@ -1,6 +1,6 @@
-import { randomUUID } from 'node:crypto';
-import { GatewayCloseCode as Close, GatewayOpcode as Op, type GatewayDispatchData } from '@nodus/shared';
-import type { GatewaySocket } from './socket';
+import { randomUUID } from 'crypto'
+import { GatewayCloseCode as Close, GatewayOpcode as Op, type GatewayDispatchData } from '@nodus/shared'
+import type { GatewaySocket } from './socket'
 
 interface SessionOptions {
     userId: string | number | null;
@@ -14,21 +14,20 @@ export class GatewaySession {
     readonly userId: string | null;
     readonly authSessionId: string | null;
     readonly authExpiresAt: number;
+
     private peer: GatewaySocket | null = null;
     private queue: Promise<void> = Promise.resolve();
     private destroyed = false;
     private ready = false;
+
     private readonly pending = new Set<string>();
     private readonly subscriptions = new Set<string>();
     private readonly onError: SessionOptions['onError'];
 
     constructor(options: SessionOptions) {
         this.userId = options.userId == null ? null : String(options.userId);
-
         this.authSessionId = options.authSessionId;
-
         this.authExpiresAt = options.authExpiresAt;
-
         this.onError = options.onError;
     }
 
@@ -54,9 +53,7 @@ export class GatewaySession {
 
     attach(connection: GatewaySocket) {
         this.peer?.close(Close.UnknownError, 'Connection replaced');
-
         this.peer = connection;
-
         connection.session = this;
     }
 
@@ -66,7 +63,6 @@ export class GatewaySession {
         }
 
         this.peer = null;
-
         connection.session = null;
 
         return true;
@@ -85,37 +81,25 @@ export class GatewaySession {
     }
 
     dispatch<Name extends keyof GatewayDispatchData>(t: Name, d: GatewayDispatchData[Name]) {
-        if (this.destroyed) {
-            return;
-        }
+        if (this.destroyed) return;
 
         if (t === 'READY') {
             this.ready = true;
         }
 
-        this.peer?.send(
-            JSON.stringify({
-                op: Op.Dispatch,
-                d,
-                t
-            })
-        );
+        this.peer?.send(JSON.stringify({ op: Op.Dispatch, d, t }));
     }
 
-    enqueue(task: () => Promise<void>) {
-        this.queue = this.queue
-            .then(async () => {
-                if (!this.destroyed) {
-                    await task();
-                }
-            })
-            .catch(this.onError);
+    enqueue(task: () => void | Promise<void>) {
+        this.queue = this.queue.then(async () => {
+            if (!this.destroyed) {
+                await task();
+            }
+        }).catch(this.onError);
     }
 
-    enqueueChange(key: string, task: () => Promise<void>) {
-        if (this.destroyed || this.pending.has(key)) {
-            return;
-        }
+    enqueueChange(key: string, task: () => void | Promise<void>) {
+        if (this.destroyed || this.pending.has(key)) return;
 
         this.pending.add(key);
 
@@ -134,7 +118,6 @@ export class GatewaySession {
         }
 
         this.peer = null;
-
         this.pending.clear();
     }
 }

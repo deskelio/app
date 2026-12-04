@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express'
-import { isIP } from 'node:net'
+import { isIP } from 'net'
 import z from 'zod'
 import { HttpNotFoundError } from '../utils/http-errors'
 import { AuthService } from '../services/auth.service'

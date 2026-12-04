@@ -24,7 +24,7 @@ export default function TodoDateGroup({
     fullDate: string;
     disabled: boolean;
     onDuplicate?: () => void;
-    onDelete: () => void;
+    onDelete?: () => void;
     children: ReactNode;
 }) {
     const { t } = useTranslation(['todos', 'translation']);
@@ -74,16 +74,18 @@ export default function TodoDateGroup({
                             <LuCopy aria-hidden size={15} />
                         </Button>
                     )}
-                    <Button
-                        type='button'
-                        disabled={disabled}
-                        onClick={onDelete}
-                        aria-label={t('todo.deleteDate', { date: actionDate })}
-                        title={t('todo.deleteDate', { date: actionDate })}
-                        className={cn(actionClass, 'hover:border-red-400/60 hover:text-red-400')}
-                    >
-                        <LuTrash2 aria-hidden size={15} />
-                    </Button>
+                    {onDelete && (
+                        <Button
+                            type='button'
+                            disabled={disabled}
+                            onClick={onDelete}
+                            aria-label={t('todo.deleteDate', { date: actionDate })}
+                            title={t('todo.deleteDate', { date: actionDate })}
+                            className={cn(actionClass, 'hover:border-red-400/60 hover:text-red-400')}
+                        >
+                            <LuTrash2 aria-hidden size={15} />
+                        </Button>
+                    )}
                 </div>
             </header>
             <ul className='flex flex-col gap-2'>{children}</ul>

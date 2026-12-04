@@ -1,25 +1,27 @@
-import type { ServiceEvent } from './events';
-import { gatewayEvents } from './events';
-import type { GatewaySession } from './session';
-import type { GatewayHandler, GatewayHandlerContext, GatewaySnapshot } from './handlers/handler';
-import { UserGatewayHandler } from './handlers/user.handler';
-import { TodoGatewayHandler } from './handlers/todo.handler';
-import { DevicesGatewayHandler } from './handlers/devices.handler';
+import { eventBus, type ServiceEvent } from '../bus'
+import type { GatewaySession } from './session'
+import type { GatewayHandler, GatewayHandlerContext, GatewaySnapshot } from './handlers/handler'
+import { UserGatewayHandler } from './handlers/user.handler'
+import { TodoGatewayHandler } from './handlers/todo.handler'
+import { DevicesGatewayHandler } from './handlers/devices.handler'
 
 export class GatewayDispatcher {
     private readonly handlers: GatewayHandler[];
     private readonly routes = new Map<ServiceEvent['type'], GatewayHandler[]>();
     private readonly context: GatewayHandlerContext;
-    private disposed = false;
-
+    private readonly subscriptions = new Map<string, (session: GatewaySession) => void | Promise<void>>();
+    private readonly unsubscribeEvents: () => void;
     private readonly onServiceEvent = (change: ServiceEvent) => this.dispatch(change);
 
-    constructor(context: GatewayHandlerContext) {
+    private disposed = false;
+
+    constructor(context: GatewayHandlerContext, handlers: GatewayHandler[] = [
+        new UserGatewayHandler(context),
+        new TodoGatewayHandler(),
+        new DevicesGatewayHandler(context)
+    ]) {
         this.context = context;
-
-        gatewayEvents.on('change', this.onServiceEvent);
-
-        this.handlers = [new UserGatewayHandler(context), new TodoGatewayHandler(), new DevicesGatewayHandler(context)];
+        this.handlers = handlers;
 
         for (const handler of this.handlers) {
             for (const event of handler.events) {
@@ -29,7 +31,17 @@ export class GatewayDispatcher {
 
                 this.routes.set(event, route);
             }
+
+            for (const [topic, subscribe] of Object.entries(handler.subscriptions ?? {})) {
+                if (this.subscriptions.has(topic)) {
+                    throw new Error(`Duplicate gateway subscription: ${topic}`);
+                }
+
+                this.subscriptions.set(topic, (session) => subscribe.call(handler, session));
+            }
         }
+
+        this.unsubscribeEvents = eventBus.subscribeAll(this.onServiceEvent);
     }
 
     async snapshot(session: GatewaySession): Promise<GatewaySnapshot> {
@@ -50,22 +62,29 @@ export class GatewayDispatcher {
         );
     }
 
+    hasSubscription(topic: string) {
+        return !this.disposed && this.subscriptions.has(topic);
+    }
+
     async subscribe(session: GatewaySession, topic: string) {
-        if (this.disposed || topic !== 'todos') {
+        const subscribe = this.subscriptions.get(topic);
+        if (this.disposed || !subscribe || session.isDestroyed || !session.isReady || !session.userId) {
             return false;
         }
 
         session.subscribe(topic);
-
-        await (this.handlers.find((handler) => handler instanceof TodoGatewayHandler) as TodoGatewayHandler).subscribe(
-            session
-        );
+        await subscribe(session);
 
         return true;
     }
 
     unsubscribe(session: GatewaySession, topic: string) {
+        if (!this.hasSubscription(topic)) {
+            return false;
+        }
+
         session.unsubscribe(topic);
+        return true;
     }
 
     onConnected(session: GatewaySession) {
@@ -91,15 +110,14 @@ export class GatewayDispatcher {
 
         this.disposed = true;
 
-        gatewayEvents.off('change', this.onServiceEvent);
+        this.unsubscribeEvents();
 
         this.routes.clear();
+        this.subscriptions.clear();
     }
 
     dispatch(change: ServiceEvent) {
-        if (this.disposed) {
-            return;
-        }
+        if (this.disposed) return;
 
         change = {
             ...change,
@@ -107,10 +125,7 @@ export class GatewayDispatcher {
         };
 
         const handlers = this.routes.get(change.type);
-
-        if (!handlers) {
-            return;
-        }
+        if (!handlers) return;
 
         for (const session of this.context.sessions()) {
             if (session.isDestroyed || !session.userId) {

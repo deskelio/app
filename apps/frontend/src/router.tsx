@@ -8,10 +8,12 @@ import HomePage from './pages/HomePage'
 import SessionLayout from './layouts/SessionLayout'
 
 import AppLoader from './components/AppLoader'
+import { ErrorScreen } from './components/ErrorBoundary'
 
 const router = createBrowserRouter([
     {
         element: <SessionLayout />,
+        errorElement: <ErrorScreen />,
         children: [
             {
                 path: '/auth',

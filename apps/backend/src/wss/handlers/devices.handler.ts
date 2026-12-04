@@ -1,6 +1,6 @@
 import { type GatewaySession as DeviceSession } from '@nodus/shared'
 import { AuthService } from '../../services/auth.service'
-import { emitGatewayEvent, type ServiceEvent } from '../events'
+import { eventBus, type ServiceEvent } from '../../bus'
 import type { GatewaySession } from '../session'
 import type { GatewayHandler, GatewayHandlerContext, GatewaySnapshot } from './handler'
 
@@ -42,7 +42,7 @@ export class DevicesGatewayHandler implements GatewayHandler {
 
     private presenceChanged(session: GatewaySession) {
         if (session.userId) {
-            emitGatewayEvent({ type: 'SESSIONS_CHANGED', userId: session.userId });
+            eventBus.publish({ type: 'SESSIONS_CHANGED', userId: session.userId });
         }
     }
 

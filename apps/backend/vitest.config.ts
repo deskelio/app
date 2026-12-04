@@ -7,6 +7,19 @@ export default defineConfig({
         allowOnly: !process.env.CI,
         passWithNoTests: false,
         environment: 'node',
+        env: {
+            NODE_ENV: 'test',
+            JWT_SECRET: 'test-only-secret-not-for-production-123456789',
+            DB_HOST: '127.0.0.1',
+            DB_PORT: '5432',
+            DB_USERNAME: 'test',
+            DB_PASSWORD: 'test',
+            DB_DATABASE: 'nodus_test',
+            DB_AUTO_SYNC: 'false',
+            PORT: '3000',
+            WEB_ORIGINS: 'http://localhost:5173',
+            TRUST_PROXY: ''
+        },
         clearMocks: true,
         restoreMocks: true
     }

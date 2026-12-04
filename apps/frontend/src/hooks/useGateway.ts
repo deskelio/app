@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from 'react';
-import { Gateway as gateway } from '@/utils/gateway';
+import { Gateway as gateway, type GatewayState } from '@/utils/gateway';
 
-export const useGateway = () => useSyncExternalStore(gateway.subscribe, gateway.getSnapshot);
+// Select a primitive or an existing reference, not a freshly allocated object.
+export const useGateway = <Value,>(selector: (state: GatewayState) => Value) =>
+    useSyncExternalStore(gateway.subscribe, () => selector(gateway.getSnapshot()));

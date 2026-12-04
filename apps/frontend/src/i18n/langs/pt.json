@@ -18,6 +18,10 @@
     "seconds": "{{value}} s",
     "restoreDefaults": "Restaurar predefinições"
   },
+  "appError": {
+    "title": "Ocorreu um erro",
+    "description": "Não foi possível carregar ou apresentar este ecrã. Recarrega a interface para tentar novamente."
+  },
   "connection": {
     "unavailable": "Não é possível contactar os servidores",
     "fatal": "Ligação interrompida (código {{code}}). Verifica a configuração ou recarrega a aplicação.",

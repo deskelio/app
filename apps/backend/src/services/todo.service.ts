@@ -1,67 +1,70 @@
-import { And, LessThan, MoreThanOrEqual } from 'typeorm'
-import { AppDataSource } from '../db'
+import { todoRepository } from '../repositories/todo.repository'
 import { HttpNotFoundError } from '../utils/http-errors'
-import { CreateTodoInput, DuplicateTodoDateInput, UpdateTodoInput } from '../validators/todo.schema'
-import { Todo } from '../entities/todo.entity'
-import { emitGatewayEvent } from '../wss/events'
+import { CreateTodoInput, DuplicateTodoDateInput, ListTodoQuery, TodoScopeInput, UpdateTodoInput } from '../validators/todo.schema'
+import { eventBus } from '../bus'
 
 export class TodoService {
-    static get repo() {
-        return AppDataSource.getRepository(Todo);
+    static list(userId: string) {
+        return todoRepository.findByUserId(userId);
+    }
+
+    static async listPage(userId: string, { page, limit }: ListTodoQuery) {
+        const [data, total] = await todoRepository.findPageByUserId(userId, page, limit);
+        return { data, meta: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) } };
     }
 
     static async create(userId: string, data: CreateTodoInput) {
-        const todo = this.repo.create({ ...data, userId });
-        const saved = await this.repo.save(todo);
+        const saved = await todoRepository.create(userId, data);
 
-        emitGatewayEvent({ type: 'TODOS_CHANGED', userId });
+        eventBus.publish({ type: 'TODOS_CHANGED', userId });
 
         return saved;
     }
 
     static async duplicateDate(userId: string, { sourceStart, sourceEnd, destination }: DuplicateTodoDateInput) {
-        const source = await this.repo.findBy({
-            userId,
-            createdAt: And(MoreThanOrEqual(sourceStart), LessThan(sourceEnd))
-        });
+        const source = await todoRepository.findByDateRange(userId, sourceStart, sourceEnd);
 
         if (!source.length) {
             throw new HttpNotFoundError('TODO_NOT_FOUND');
         }
 
-        const copies = await this.repo.save(source.map(({ title }) => this.repo.create({
+        const copies = await todoRepository.createMany(userId, source.map(({ title }) => ({
             title,
-            userId,
             createdAt: destination,
             isCompleted: false
         })));
 
-        emitGatewayEvent({ type: 'TODOS_CHANGED', userId });
+        eventBus.publish({ type: 'TODOS_CHANGED', userId });
         
         return copies;
     }
 
     static async update(userId: string, id: string, data: UpdateTodoInput) {
-        const result = await this.repo
-            .createQueryBuilder()
-            .update(Todo)
-            .set(data)
-            .where('id = :id AND "userId" = :userId', { id, userId })
-            .returning('*')
-            .execute();
+        const todo = await todoRepository.update(userId, id, data);
 
-        if (!result.raw[0]) {
+        if (!todo) {
             throw new HttpNotFoundError('TODO_NOT_FOUND');
         }
 
-        emitGatewayEvent({ type: 'TODOS_CHANGED', userId });
+        eventBus.publish({ type: 'TODOS_CHANGED', userId });
 
-        return this.repo.create(result.raw[0] as Todo);
+        return todo;
+    }
+
+    static count(userId: string, scope: TodoScopeInput) {
+        return todoRepository.count(userId, scope.scope === 'date' ? { start: scope.start, end: scope.end } : undefined);
+    }
+
+    static async removeScope(userId: string, scope: TodoScopeInput) {
+        const result = await todoRepository.deleteScope(userId, scope.scope === 'date' ? { start: scope.start, end: scope.end } : undefined);
+        const deleted = result.affected ?? 0;
+        if (deleted) eventBus.publish({ type: 'TODOS_CHANGED', userId });
+        return { deleted };
     }
 
     static async remove(userId: string, id: string) {
-        await this.repo.delete({ userId, id });
+        await todoRepository.delete(userId, id);
 
-        emitGatewayEvent({ type: 'TODOS_CHANGED', userId });
+        eventBus.publish({ type: 'TODOS_CHANGED', userId });
     }
 }

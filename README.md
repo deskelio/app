@@ -205,7 +205,7 @@ The backend loads `apps/backend/.env` when started through its package scripts. 
 | --- | --- |
 | `NODE_ENV` | Use exactly `DEV` locally. Use `production` for a deployment. |
 | `PORT` | Backend HTTP and WebSocket port; defaults to `3000`. |
-| `JWT_SECRET` | Strong, private signing secret. Required for authentication. Changing it invalidates existing tokens. |
+| `JWT_SECRET` | Required strong, private signing secret of at least 32 characters. Changing it invalidates existing tokens. |
 | `WEB_ORIGINS` | Comma-separated, exact browser origins allowed by CORS and cookie-authenticated mutations. Include scheme and port, without a trailing slash. Wildcards are not accepted. |
 | `TRUST_PROXY` | Comma-separated trusted reverse-proxy IPs/CIDRs. Leave empty for direct access. Do not trust arbitrary forwarded headers. |
 | `DB_HOST` | PostgreSQL host; `127.0.0.1` for the supplied local setup. Inside a container, use a reachable database hostname, not the container's own loopback address. |
@@ -213,7 +213,11 @@ The backend loads `apps/backend/.env` when started through its package scripts. 
 | `DB_USERNAME` | PostgreSQL username. Used by the local Compose database too. |
 | `DB_PASSWORD` | PostgreSQL password. Used by the local Compose database too. |
 | `DB_DATABASE` | PostgreSQL database name. Used by the local Compose database too. |
-| `DB_AUTO_SYNC` | Schema synchronization is enabled only with `NODE_ENV=DEV` and a value of `true` or `1`. Keep it `false` in production. |
+| `DB_AUTO_SYNC` | Defaults to `false`. Schema synchronization requires `NODE_ENV=DEV` and an explicit value of `true` or `1`; enabling it in any other environment is rejected. |
+
+`src/config.ts` validates configuration before startup, including required DB credentials, port ranges, exact HTTP(S) origins and trusted proxy IPs/CIDRs. Invalid settings stop startup with field names only, without printing secret values. An explicitly empty `WEB_ORIGINS` permits native-only deployments.
+
+Indexes for todo owner/date reads and session expiry are declared in the entities. They are applied only when schema synchronization is explicitly enabled, or when you apply the equivalent schema changes yourself. No migrations are added or run automatically.
 
 Use a new, strong password of at least eight characters even in development. Outside `DEV`, the backend enforces that minimum for new passwords.
 
@@ -272,6 +276,7 @@ The production command expects compiled files in `apps/backend/build`. No migrat
 | --- | --- |
 | `pnpm dev` | Start workspace development tasks. |
 | `pnpm build` | Build shared, backend and frontend packages in dependency order. |
+| `pnpm test` | Build shared as needed, then run backend and frontend tests via Turbo. Test results are not cached. |
 | `pnpm --filter @nodus/shared build` | Build the shared package on its own. |
 | `pnpm --filter @nodus/backend dev` | Run only the backend watcher. Build shared first. |
 | `pnpm --filter @nodus/frontend dev` | Run only Vite. Build shared first. |
@@ -281,7 +286,7 @@ The production command expects compiled files in `apps/backend/build`. No migrat
 | `pnpm --filter @nodus/backend test` | Run all backend tests once. |
 | `pnpm --filter @nodus/frontend test` | Run all frontend tests once. |
 
-`pnpm build` does not start services or run tests. There is no root `pnpm test` or `pnpm start` script; use the package commands above.
+`pnpm build` does not start services or run tests. Use `pnpm test` for both test suites, or `pnpm test --filter=@nodus/backend` to select the backend. There is no root `pnpm start` script.
 
 The build outputs are `packages/shared/dist`, `apps/backend/build` and `apps/frontend/dist`. Turborepo caches build results in `.turbo`.
 
@@ -415,7 +420,25 @@ The API uses the `/api` prefix. Main route groups include:
 
 See `apps/backend/src/routes` and `apps/backend/src/validators` for methods, payload constraints and authorization policies. `@me` resolves to the authenticated user; numeric user IDs also exist where policies permit access.
 
-The browser frontend uses an HTTP-only `session` cookie. Cookie-authenticated mutations require an allowed `Origin`; use the frontend instead of disabling those checks. Sessions expire after seven days and can be revoked.
+### Todo pagination
+
+`GET /api/users/@me/todos?page=1&limit=50` returns `{ data, meta: { page, limit, total, totalPages } }`, ordered by `createdAt DESC, id DESC`. Pages start at 1; the default limit is 50 and the maximum is 100. Invalid queries return `422 / INVALID_QUERY`.
+
+The frontend uses pages of 50 tasks and the `todo-changes` WebSocket topic. This topic sends `TODO_LIST_INVALIDATED` with a `null` payload on subscription and after changes, prompting the client to reload only its current HTTP page. Stale HTTP requests are aborted, and the page is corrected when deletions remove the last page.
+
+For backward compatibility, omitting both HTTP pagination parameters retains the existing `{ data }` full-list response. The legacy `todos` WebSocket topic still serves full snapshots; the current frontend no longer subscribes to it.
+
+`GET /api/users/@me/todos/count?scope=all` counts all tasks. With `scope=date`, supply ISO `start` and `end` parameters for an inclusive-start/exclusive-end local-day range (at most 26 hours, allowing DST).
+
+`DELETE /api/users/@me/todos` accepts an explicit JSON body `{ "scope": "all" }` or `{ "scope": "date", "start": "...", "end": "..." }` and returns `{ data: { deleted } }`. These are single owner-scoped database operations, not loops over the visible page. The confirmation dialog fetches the complete scope count before enabling deletion. Groups and progress describe the displayed page; date actions affect the whole day across all pages.
+
+### Sessions and errors
+
+The browser frontend uses an HTTP-only `session` cookie. Cookie-authenticated mutations require an allowed `Origin`; use the frontend instead of disabling those checks. Sessions expire after seven days and can be revoked. Expired session rows are deleted at startup and once per hour.
+
+Account disabling and session revocation share a transaction; session creation checks the locked account before committing. Service events are published after successful commits. The in-memory event bus isolates synchronous exceptions and asynchronous listener rejections, logging failures without failing an already-committed request. It does not persist or retry events.
+
+Unexpected HTTP errors return `500 / SERVER_ERROR`, without exposing internal error messages. Deliberate client errors retain their public codes; malformed JSON and oversized JSON bodies return `INVALID_JSON` (400) and `PAYLOAD_TOO_LARGE` (413).
 
 Non-browser clients can request bearer authentication by sending `X-Auth-Mode: bearer` to login or registration **without** browser `Origin` or `Sec-Fetch-Site` headers. For example, after creating an account:
 
@@ -429,6 +452,8 @@ curl -X POST http://localhost:3000/api/auth/login \
 The response contains the token at `data.token`. Send it as `Authorization: Bearer <token>` on subsequent requests. Browser JavaScript cannot opt into this native-client mode by bypassing origin checks.
 
 The real-time gateway is on the backend's `/` WebSocket endpoint, not `/api`. Its packet types, opcodes and close codes are defined in `packages/shared/src/gateway.ts`.
+
+Frontend components select only the Gateway fields they consume. During transient connection loss, an authenticated screen stays mounted with a reconnection banner so local form input is preserved. Actual session revocation still clears authentication. Render and lazy-module failures display a translated recovery screen; reloading also clears cached failed module imports.
 
 ## Translations and mini-apps
 

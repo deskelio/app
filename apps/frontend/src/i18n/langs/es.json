@@ -18,6 +18,10 @@
     "seconds": "{{value}} s",
     "restoreDefaults": "Restablecer valores predeterminados"
   },
+  "appError": {
+    "title": "Se ha producido un error",
+    "description": "No se pudo cargar o mostrar esta pantalla. Recarga la interfaz para volver a intentarlo."
+  },
   "connection": {
     "unavailable": "No se puede acceder a los servidores",
     "fatal": "Conexión interrumpida (código {{code}}). Comprueba la configuración o recarga la aplicación.",

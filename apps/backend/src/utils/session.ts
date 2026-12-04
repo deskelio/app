@@ -1,11 +1,11 @@
-import 'dotenv/config';
+import { config } from '../config';
 import type { CookieOptions, Request, Response } from 'express';
 
 export const SESSION_COOKIE = 'session';
 
 export const sessionCookieOptions: CookieOptions = {
     httpOnly: true,
-    secure: process.env.NODE_ENV !== 'DEV',
+    secure: config.NODE_ENV !== 'DEV',
     sameSite: 'lax',
     path: '/'
 };

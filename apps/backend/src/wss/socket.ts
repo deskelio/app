@@ -1,15 +1,12 @@
-import type { IncomingMessage } from 'node:http';
-import { WebSocket, type RawData } from 'ws';
-import { GatewayOpcode as Op, GatewayCloseCode as Close } from '@nodus/shared';
-import type { GatewaySession } from './session';
+import type { IncomingMessage } from 'http'
+import { WebSocket, type RawData } from 'ws'
+import { GatewayOpcode as Op, GatewayCloseCode as Close } from '@nodus/shared'
+import type { GatewaySession } from './session'
 
 interface ConnectionHandlers {
     message: (
         connection: GatewaySocket,
-        packet: {
-            op: number;
-            d: unknown;
-        }
+        packet: { op: number; d: unknown; }
     ) => void;
     close: (connection: GatewaySocket, code: number) => void;
 }
@@ -18,19 +15,19 @@ export class GatewaySocket {
     private readonly socket: WebSocket;
     private readonly handshakeTimeout: ReturnType<typeof setTimeout>;
     private lastHeartbeat = Date.now();
+    
     private rate = {
         count: 0,
         until: Date.now() + 60000
     };
+
     readonly request: IncomingMessage;
     session: GatewaySession | null = null;
     identifying = false;
 
     constructor(socket: WebSocket, request: IncomingMessage, handlers: ConnectionHandlers) {
         this.socket = socket;
-
         this.request = request;
-
         this.handshakeTimeout = setTimeout(() => this.close(Close.NotAuthenticated, 'Identify required'), 30000);
 
         socket.on('error', () => this.dispose());
@@ -67,9 +64,7 @@ export class GatewaySocket {
     }
 
     send(json: string) {
-        if (!this.isOpen) {
-            return;
-        }
+        if (!this.isOpen) return;
 
         if (this.socket.bufferedAmount > 1024 * 1024) {
             return this.close(Close.RateLimited, 'Slow client');

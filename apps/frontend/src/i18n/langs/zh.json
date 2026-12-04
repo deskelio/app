@@ -18,6 +18,10 @@
     "seconds": "{{value}} s",
     "restoreDefaults": "恢复默认设置"
   },
+  "appError": {
+    "title": "出现错误",
+    "description": "无法加载或显示此页面。请重新加载界面后重试。"
+  },
   "connection": {
     "unavailable": "无法连接到服务器",
     "fatal": "连接已中断（代码 {{code}}）。请检查配置或重新加载应用。",

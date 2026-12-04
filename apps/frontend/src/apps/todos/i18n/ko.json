@@ -1,5 +1,12 @@
 {
   "todo": {
+    "pagination": {
+      "label": "작업 페이지",
+      "status": "{{page}} / {{pages}} 페이지 · 작업 {{total}}개",
+      "previous": "이전",
+      "next": "다음",
+      "scopeHint": "그룹과 진행률은 현재 페이지 기준입니다. 날짜별 작업은 모든 페이지에 있는 해당 날짜의 작업에 적용됩니다."
+    },
     "title": "내 할 일",
     "workspace": "개인 작업 공간",
     "subtitle": "한 번에 하나씩.",

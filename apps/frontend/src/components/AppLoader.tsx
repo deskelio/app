@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import ErrorBoundary from '@/components/ErrorBoundary';
 import { Navigate, useParams } from 'react-router';
 import { getAppDefinition, canAccessApp } from '@/utils/mini-apps';
 import { useAuth } from '@/contexts/AuthContext';
@@ -27,8 +28,10 @@ export default function AppLoader() {
     const App = app.Component;
 
     return (
-        <Suspense key={appId} fallback={<AppLoading />}>
-            <App />
-        </Suspense>
+        <ErrorBoundary key={appId}>
+            <Suspense fallback={<AppLoading />}>
+                <App />
+            </Suspense>
+        </ErrorBoundary>
     );
 }

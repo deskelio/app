@@ -1,8 +1,9 @@
 import type { Relation } from 'typeorm'
-import { Entity, Column, CreateDateColumn, ManyToOne, JoinColumn, PrimaryGeneratedColumn } from 'typeorm'
+import { Entity, Column, CreateDateColumn, UpdateDateColumn, Index, ManyToOne, JoinColumn, PrimaryGeneratedColumn } from 'typeorm'
 import { User } from './user.entity'
 
 @Entity()
+@Index('IDX_todo_user_created', ['userId', 'createdAt'])
 export class Todo {
     @PrimaryGeneratedColumn('uuid')
     id: string;
@@ -16,7 +17,7 @@ export class Todo {
     @Column({ type: 'varchar' })
     title: string;
 
-    @CreateDateColumn({ type: 'timestamptz' })
+    @UpdateDateColumn({ type: 'timestamptz' })
     updatedAt: Date;
     
     @CreateDateColumn({ type: 'timestamptz' })

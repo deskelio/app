@@ -1,29 +1,30 @@
-import { GatewayOpcode as Op, GatewayCloseCode as Close, gatewayVersion } from '@nodus/shared';
-import type { Server, IncomingMessage } from 'node:http';
-import { WebSocketServer, type WebSocket } from 'ws';
-import { allowedOrigins } from '../middlewares/csrf.middleware';
-import { SESSION_COOKIE } from '../utils/session';
-import { authenticateSession } from '../utils/authenticate-session';
-import { GatewayDispatcher } from './dispatcher';
-import { GatewaySocket } from './socket';
-import { GatewaySession } from './session';
+import { GatewayOpcode as Op, GatewayCloseCode as Close, gatewayVersion } from '@nodus/shared'
+import type { Server, IncomingMessage } from 'http'
+import { WebSocketServer, type WebSocket } from 'ws'
+import { allowedOrigins } from '../middlewares/csrf.middleware'
+import { SESSION_COOKIE } from '../utils/session'
+import { authenticateSession } from '../utils/authenticate-session'
+import { GatewayDispatcher } from './dispatcher'
+import { GatewaySocket } from './socket'
+import { GatewaySession } from './session'
 
 export class Gateway {
     readonly server: Server;
     readonly dispatcher: GatewayDispatcher;
+    
     private static readonly heartbeatInterval = 30000;
     private static readonly maxSessions = 512;
+
     private readonly sockets: WebSocketServer;
     private readonly sessions = new Map<string, GatewaySession>();
     private readonly connections = new Set<GatewaySocket>();
-    private readonly attempts = new Map<
-        string,
-        {
-            count: number;
-            until: number;
-        }
-    >();
     private readonly maintenance: ReturnType<typeof setInterval>;
+    
+    private readonly attempts = new Map<string, {
+        count: number;
+        until: number;
+    }>();
+
     private disposed = false;
 
     constructor(server: Server) {
@@ -86,21 +87,15 @@ export class Gateway {
         }
 
         this.sessions.clear();
-
         this.connections.clear();
-
         this.attempts.clear();
-
         this.sockets.close();
     };
 
     private destroySession(session: GatewaySession) {
-        if (session.isDestroyed) {
-            return;
-        }
+        if (session.isDestroyed) return;
 
         this.sessions.delete(session.id);
-
         session.destroy();
 
         if (!this.disposed) {
@@ -118,9 +113,7 @@ export class Gateway {
 
     private invalidate(session: GatewaySession, code: 'SESSION_EXPIRED' | 'USER_DISABLED' | 'LOGGED_OUT') {
         if (session.isReady) {
-            session.dispatch('SESSION_REVOKED', {
-                code
-            });
+            session.dispatch('SESSION_REVOKED', { code });
         }
 
         const connection = session.connection;
@@ -140,12 +133,9 @@ export class Gateway {
     }
 
     private async identity(connection: GatewaySocket, anonymous: boolean) {
-        if (anonymous) {
-            return null;
-        }
+        if (anonymous) return null;
 
         const token = this.getToken(connection.request);
-
         if (token) {
             return authenticateSession(token);
         }
@@ -189,9 +179,7 @@ export class Gateway {
             session.enqueue(async () => {
                 const snapshot = await this.dispatcher.snapshot(session);
 
-                if (session.isDestroyed) {
-                    return;
-                }
+                if (session.isDestroyed) return;
 
                 connection.completeHandshake();
 
@@ -210,7 +198,6 @@ export class Gateway {
                 );
             } else {
                 console.error('Gateway authentication:', err.message);
-
                 connection.close(Close.UnknownError, 'Service unavailable');
             }
         }
@@ -241,14 +228,9 @@ export class Gateway {
 
     private onMessage = (
         connection: GatewaySocket,
-        packet: {
-            op: number;
-            d: unknown;
-        }
+        packet: { op: number; d: unknown; }
     ) => {
-        if (this.disposed) {
-            return;
-        }
+        if (this.disposed) return;
 
         if (packet.op === Op.Subscribe || packet.op === Op.Unsubscribe) {
             const session = connection.session;
@@ -259,7 +241,7 @@ export class Gateway {
 
             const topic = packet.d;
 
-            if (topic !== 'todos' || !session.isReady || !session.userId) {
+            if (!this.dispatcher.hasSubscription(topic) || !session.isReady || !session.userId) {
                 return connection.close(Close.DecodeError, 'Invalid subscription');
             }
 
@@ -291,10 +273,7 @@ export class Gateway {
         this.connections.delete(connection);
 
         const session = connection.session;
-
-        if (!session || !session.detach(connection)) {
-            return;
-        }
+        if (!session || !session.detach(connection)) return;
 
         this.destroySession(session);
     };
@@ -336,9 +315,7 @@ export class Gateway {
         const origin = request.headers.origin;
 
         if (origin ? !allowedOrigins.includes(origin) : !request.headers.authorization?.startsWith('Bearer ')) {
-            done(false, 403, 'Forbidden');
-
-            return;
+            return done(false, 403, 'Forbidden');
         }
 
         const ip = request.socket.remoteAddress ?? 'unknown';
@@ -348,9 +325,9 @@ export class Gateway {
             previous && previous.until > now
                 ? previous
                 : {
-                      count: 0,
-                      until: now + 60000
-                  };
+                    count: 0,
+                    until: now + 60000
+                };
 
         attempt.count++;
 

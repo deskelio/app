@@ -1,5 +1,12 @@
 {
   "todo": {
+    "pagination": {
+      "label": "タスクのページ",
+      "status": "{{page}} / {{pages}} ページ · {{total}} 件",
+      "previous": "前へ",
+      "next": "次へ",
+      "scopeHint": "グループと進捗はこのページ内の内容です。日付ごとの操作は、すべてのページのその日のタスクに適用されます。"
+    },
     "title": "自分のタスク",
     "workspace": "個人用ワークスペース",
     "subtitle": "一つずつ、着実に。",

@@ -23,7 +23,7 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     const { user } = useAuth();
-    const { unavailable } = useGateway();
+    const unavailable = useGateway((state) => state.unavailable);
 
     const [preview, setPreview] = useState<ThemePreview | null>(null);
 

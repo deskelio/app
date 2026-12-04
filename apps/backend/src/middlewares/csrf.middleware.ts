@@ -1,18 +1,9 @@
-import 'dotenv/config'
+import { config } from '../config'
 import type { Request, Response, NextFunction } from 'express'
 import { HttpForbiddenError } from '../utils/http-errors'
 import { SESSION_COOKIE } from '../utils/session'
 
-const defaultOrigins = process.env.NODE_ENV === 'DEV' ? 'http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173' : '';
-
-export const allowedOrigins = [
-    ...new Set(
-        (process.env.WEB_ORIGINS ?? defaultOrigins)
-            .split(',')
-            .map((origin) => origin.trim())
-            .filter((origin) => origin !== '' && origin !== '*' && origin !== 'null')
-    )
-];
+export const allowedOrigins = config.WEB_ORIGINS;
 
 export function csrfMiddleware(req: Request, _res: Response, next: NextFunction) {
     if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {

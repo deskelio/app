@@ -18,6 +18,10 @@
     "seconds": "{{value}} s",
     "restoreDefaults": "Standardwerte wiederherstellen"
   },
+  "appError": {
+    "title": "Ein Fehler ist aufgetreten",
+    "description": "Dieser Bildschirm konnte nicht geladen oder angezeigt werden. Lade die Oberfläche neu, um es erneut zu versuchen."
+  },
   "connection": {
     "unavailable": "Die Server sind nicht erreichbar",
     "fatal": "Verbindung beendet (Code {{code}}). Prüfe die Konfiguration oder lade die Anwendung neu.",

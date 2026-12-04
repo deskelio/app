@@ -1,11 +1,20 @@
 import type { Request, Response } from 'express'
-import { CreateTodoInput, DuplicateTodoDateInput, UpdateTodoInput } from '../validators/todo.schema'
+import { CreateTodoInput, DuplicateTodoDateInput, UpdateTodoInput, TodoScopeInput, listTodoQuerySchema, todoScopeSchema } from '../validators/todo.schema'
 import { TodoService } from '../services/todo.service'
 
 export class TodoController {
     static async list(req: Request, res: Response) {
+        const query = listTodoQuerySchema.safeParse(req.query);
+        if (!query.success) {
+            return res.status(422).json({ code: 'INVALID_QUERY' });
+        }
+
+        if (req.query.page !== undefined || req.query.limit !== undefined) {
+            return res.status(200).json(await TodoService.listPage(req.userId, query.data));
+        }
+
         return res.status(200).json({
-            data: await TodoService.repo.findBy({ userId: req.userId })
+            data: await TodoService.list(req.userId)
         });
     }
 
@@ -27,9 +36,18 @@ export class TodoController {
         });
     }
 
+    static async count(req: Request, res: Response) {
+        const scope = todoScopeSchema.safeParse(req.query);
+        if (!scope.success) return res.status(422).json({ code: 'INVALID_QUERY' });
+        return res.status(200).json({ data: { count: await TodoService.count(req.userId, scope.data) } });
+    }
+
+    static async removeScope(req: Request<{ userId: string }, {}, TodoScopeInput>, res: Response) {
+        return res.status(200).json({ data: await TodoService.removeScope(req.params.userId, req.body) });
+    }
+
     static async remove(req: Request<{ userId: string; todoId: string; }>, res: Response) {
         await TodoService.remove(req.params.userId, req.params.todoId);
-
         return res.sendStatus(204);
     }
 }

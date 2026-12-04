@@ -18,6 +18,10 @@
     "seconds": "{{value}} s",
     "restoreDefaults": "Ripristina predefiniti"
   },
+  "appError": {
+    "title": "Si è verificato un errore",
+    "description": "Impossibile caricare o visualizzare questa schermata. Ricarica l’interfaccia per riprovare."
+  },
   "connection": {
     "unavailable": "I server non sono raggiungibili",
     "fatal": "Connessione interrotta (codice {{code}}). Controlla la configurazione o ricarica l’app.",

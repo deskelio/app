@@ -18,6 +18,10 @@
     "seconds": "{{value}} s",
     "restoreDefaults": "Rétablir les valeurs par défaut"
   },
+  "appError": {
+    "title": "Une erreur est survenue",
+    "description": "Cet écran n’a pas pu être chargé ou affiché. Rechargez l’interface pour réessayer."
+  },
   "connection": {
     "unavailable": "Les serveurs sont injoignables",
     "fatal": "Connexion interrompue (code {{code}}). Vérifiez la configuration ou rechargez l’application.",

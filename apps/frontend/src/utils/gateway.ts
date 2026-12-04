@@ -12,13 +12,14 @@ export interface GatewayState {
     users: Record<string, GatewayUserProfile>;
     issue: SessionIssue;
     todos: GatewayTodo[];
+    todoRevision: number;
     sessions: GatewaySession[];
     retryAt: number | null;
     latency: number | null;
     closeCode: number | null;
 }
 
-type Topic = 'todos';
+type Topic = 'todos' | 'todo-changes';
 
 export class Gateway {
     private static state: GatewayState = {
@@ -30,6 +31,7 @@ export class Gateway {
         users: {},
         issue: null,
         todos: [],
+        todoRevision: 0,
         sessions: [],
         retryAt: null,
         latency: null,
@@ -103,7 +105,7 @@ export class Gateway {
 
                 this.topics.delete(topic);
 
-                this.update({ todos: [] });
+                if (topic === 'todos') this.update({ todos: [] });
 
                 if (this.state.status === 'ready') {
                     this.socket?.send(Op.Unsubscribe, topic);
@@ -313,6 +315,13 @@ export class Gateway {
                     });
                 }
 
+                break;
+            }
+
+            case 'TODO_LIST_INVALIDATED': {
+                if (this.topics.get('todo-changes')?.size) {
+                    this.update({ todoRevision: this.state.todoRevision + 1 });
+                }
                 break;
             }
 

@@ -5,7 +5,6 @@ import { searchUsersSchema, type AdminUpdateUserInput } from '../validators/admi
 export class AdminController {
     static async searchUsers(req: Request, res: Response) {
         const query = searchUsersSchema.safeParse(req.query);
-
         if (!query.success) {
             return res.status(422).json({
                 code: 'INVALID_QUERY'

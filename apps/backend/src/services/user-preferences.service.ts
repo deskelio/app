@@ -3,7 +3,7 @@ import type { UpdateUserPreferencesInput } from '../validators/user-preferences.
 import { HttpError } from '../utils/http-errors'
 import { imageExists, removeImage, storeImage } from '../utils/image'
 import { UserService } from './user.service'
-import { emitGatewayEvent } from '../wss/events'
+import { eventBus } from '../bus'
 
 type UploadedFiles = Express.Multer.File[] | Record<string, Express.Multer.File[]>;
 
@@ -69,7 +69,7 @@ export class UserPreferencesService {
             }
         }));
 
-        emitGatewayEvent({ type: 'USER_CHANGED', userId });
+        eventBus.publish({ type: 'USER_CHANGED', userId });
 
         return updated.preferences;
     }

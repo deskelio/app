@@ -14,25 +14,22 @@ import TextInput from '@/components/common/TextInput';
 import TodoDateField from '../components/TodoDateField';
 import TodoRow from '../components/TodoRow';
 import TodoDateGroup from '../components/TodoDateGroup';
+import { TodoDeleteDialog, type TodoDeleteRequest } from '../components/TodoDeleteDialog';
 import type { GatewayTodo as Todo } from '@nodus/shared';
-
-type DeleteRequest = { ids: string[] } & (
-    { kind: 'single'; title: string } | { kind: 'date'; key: string; label: string } | { kind: 'all' }
-);
 const focusClass =
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-theme-accent';
 
 function TodoWorkspace() {
     const { t, i18n } = useTranslation(['todos', 'translation']);
     const collection = useTodos();
-    const { todos, pendingIds, loading, isCreating, error } = collection;
+    const { todos, pendingIds, loading, refreshing, isCreating, error, page, total, totalPages } = collection;
     const [title, setTitle] = useState('');
     const [invalidTitle, setInvalidTitle] = useState(false);
     const [draftDate, setDraftDate] = useState<string | null>(null);
     const [invalidDraftDate, setInvalidDraftDate] = useState(false);
     const [now, setNow] = useState(() => dayjs().toDate());
     const [editingId, setEditingId] = useState<string | null>(null);
-    const [deleteRequest, setDeleteRequest] = useState<DeleteRequest | null>(null);
+    const [deleteRequest, setDeleteRequest] = useState<TodoDeleteRequest | null>(null);
     const [deleting, setDeleting] = useState(false);
     const [duplicateRequest, setDuplicateRequest] = useState<{ key: string; label: string } | null>(null);
     const [destination, setDestination] = useState('');
@@ -52,6 +49,7 @@ function TodoWorkspace() {
             a.id.localeCompare(b.id),
     );
     const sections = getTodoDateSections(sortedTodos, now);
+    const hasVisibleEdit = todos.some((todo) => todo.id === editingId);
     function fullDateLabel(date: Date) {
         const value = dayjs(date);
         return value.isValid() ? value.locale(i18n.resolvedLanguage?.split('-')[0] ?? 'en').format('LL') : '';
@@ -128,55 +126,37 @@ function TodoWorkspace() {
         }
     }
 
-    async function confirmDeletion() {
+    const confirmDeletion = async () => {
         if (!deleteRequest || deleteLock.current) return;
-        const request = deleteRequest;
-        const ids = request.ids.filter((id) =>
-            todos.some(
-                (todo) =>
-                    todo.id === id &&
-                    (request.kind !== 'date' || localDateKey(dayjs(todo.createdAt).toDate()) === request.key),
-            ),
-        );
-        if (!ids.length) {
-            setDeleteRequest(null);
-            return;
-        }
         deleteLock.current = true;
         setDeleting(true);
-        collection.dismissError();
-        const failed: string[] = [];
         try {
-            for (let index = 0; index < ids.length; index += 4) {
-                const batch = ids.slice(index, index + 4);
-                const results = await Promise.all(batch.map((id) => collection.remove(id, true)));
-                results.forEach((success, position) => {
-                    if (!success) failed.push(batch[position]);
-                });
+            const success = deleteRequest.kind === 'single'
+                ? await collection.remove(deleteRequest.id)
+                : await collection.removeScope(deleteRequest.scope);
+            if (success) {
+                setEditingId(null);
+                setDeleteRequest(null);
+                focusList();
             }
-            setEditingId((current) =>
-                current && ids.includes(current) && !failed.includes(current) ? null : current,
-            );
-            setDeleteRequest(failed.length ? { ...request, ids: failed } : null);
-            if (!failed.length) focusList();
         } finally {
             deleteLock.current = false;
             setDeleting(false);
         }
-    }
+    };
 
     return (
         <section className='h-full overflow-y-auto p-4 font-mono text-theme-text sm:p-6'>
             <div className='mx-auto flex w-full max-w-3xl flex-col gap-6 sm:gap-8'>
                 <header className='flex flex-wrap items-center justify-between gap-3 border-b border-theme-border/20 pb-5'>
                     <h1 className='text-2xl font-bold tracking-tight'>{t('todo.title')}</h1>
-                    {todos.length > 0 && (
+                    {total > 0 && (
                         <button
                             type='button'
                             disabled={deleting || loading || isCreating || pendingIds.size > 0}
                             onClick={() => {
                                 collection.dismissError();
-                                setDeleteRequest({ kind: 'all', ids: todos.map((todo) => todo.id) });
+                                setDeleteRequest({ kind: 'all', scope: { scope: 'all' } });
                             }}
                             className={cn(
                                 'flex min-h-11 cursor-pointer items-center gap-2 text-[10px] text-theme-muted hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-40',
@@ -310,13 +290,17 @@ function TodoWorkspace() {
                                                           });
                                                       }
                                             }
-                                            onDelete={() => {
+                                            onDelete={group.key === 'unknown' ? undefined : () => {
                                                 collection.dismissError();
+                                                const date = dayjs(group.key, 'YYYY-MM-DD', true);
                                                 setDeleteRequest({
                                                     kind: 'date',
-                                                    key: group.key,
                                                     label: fullDateLabel(group.date) || dateLabel(group.date),
-                                                    ids: group.todos.map((todo) => todo.id),
+                                                    scope: {
+                                                        scope: 'date',
+                                                        start: date.startOf('day').toISOString(),
+                                                        end: date.add(1, 'day').startOf('day').toISOString()
+                                                    }
                                                 });
                                             }}
                                         >
@@ -345,7 +329,7 @@ function TodoWorkspace() {
                                                         setDeleteRequest({
                                                             kind: 'single',
                                                             title: todo.title,
-                                                            ids: [todo.id],
+                                                            id: todo.id,
                                                         });
                                                     }}
                                                 />
@@ -357,6 +341,24 @@ function TodoWorkspace() {
                         </div>
                     )}
                 </div>
+                {total > 0 && (
+                    <nav aria-label={t('todo.pagination.label')} className='flex flex-wrap items-center justify-between gap-3 border-t border-theme-border/20 pt-4 text-xs text-theme-muted'>
+                        <p aria-live='polite'>{t('todo.pagination.status', { page, pages: totalPages, total })}</p>
+                        <div className='flex gap-2'>
+                            <button type='button' disabled={page <= 1 || loading || refreshing || deleting || isCreating || pendingIds.size > 0 || hasVisibleEdit}
+                                onClick={() => { collection.setPage(page - 1); focusList(); }}
+                                className={cn('min-h-11 cursor-pointer border border-theme-border/30 px-3 disabled:opacity-40', focusClass)}>
+                                {t('todo.pagination.previous')}
+                            </button>
+                            <button type='button' disabled={page >= totalPages || loading || refreshing || deleting || isCreating || pendingIds.size > 0 || hasVisibleEdit}
+                                onClick={() => { collection.setPage(page + 1); focusList(); }}
+                                className={cn('min-h-11 cursor-pointer border border-theme-border/30 px-3 disabled:opacity-40', focusClass)}>
+                                {t('todo.pagination.next')}
+                            </button>
+                        </div>
+                        {totalPages > 1 && <p className='w-full text-[10px]'>{t('todo.pagination.scopeHint')}</p>}
+                    </nav>
+                )}
                 <span role='status' aria-live='polite' className='sr-only'>
                     {isCreating || pendingIds.size > 0 ? t('translation:common.saving') : ''}
                 </span>
@@ -418,61 +420,13 @@ function TodoWorkspace() {
             )}
 
             {deleteRequest && (
-                <Dialog
-                    title={t(
-                        deleteRequest.kind === 'single'
-                            ? 'todo.deleteTitle'
-                            : deleteRequest.kind === 'all'
-                              ? 'todo.deleteAllTitle'
-                              : 'todo.deleteDateTitle',
-                    )}
+                <TodoDeleteDialog
+                    request={deleteRequest}
                     isPending={deleting}
+                    error={error}
+                    onConfirm={confirmDeletion}
                     onClose={() => setDeleteRequest(null)}
-                >
-                    <div className='flex flex-col gap-5 p-5 sm:p-6'>
-                        <p className='text-sm leading-7 text-theme-muted [overflow-wrap:anywhere]'>
-                            {deleteRequest.kind === 'single'
-                                ? t('todo.deleteConfirm', { title: deleteRequest.title })
-                                : deleteRequest.kind === 'all'
-                                  ? t('todo.deleteAllConfirm', { count: deleteRequest.ids.length })
-                                  : t('todo.deleteDateConfirm', {
-                                        count: deleteRequest.ids.length,
-                                        date: deleteRequest.label,
-                                    })}
-                        </p>
-                        {error && (
-                            <p role='alert' className='text-xs text-red-400'>
-                                {translateError(error)}
-                            </p>
-                        )}
-                        <div className='flex justify-end gap-3'>
-                            <button
-                                type='button'
-                                disabled={deleting}
-                                onClick={() => setDeleteRequest(null)}
-                                className={cn(
-                                    'min-h-11 cursor-pointer border border-theme-border/30 px-4 text-xs text-theme-muted disabled:opacity-40',
-                                    focusClass,
-                                )}
-                            >
-                                {t('translation:common.cancel')}
-                            </button>
-                            <button
-                                type='button'
-                                disabled={deleting}
-                                onClick={() => {
-                                    void confirmDeletion();
-                                }}
-                                className={cn(
-                                    'min-h-11 cursor-pointer border border-red-400/50 bg-red-500/10 px-4 text-xs text-red-400 hover:bg-red-500/20 disabled:opacity-40',
-                                    focusClass,
-                                )}
-                            >
-                                {t('translation:common.delete')}
-                            </button>
-                        </div>
-                    </div>
-                </Dialog>
+                />
             )}
         </section>
     );
@@ -480,6 +434,6 @@ function TodoWorkspace() {
 
 export default function TodoPage() {
     const { user } = useAuth();
-    useEffect(() => gateway.subscribeTopic('todos'), []);
+    useEffect(() => gateway.subscribeTopic('todo-changes'), []);
     return user ? <TodoWorkspace key={user.id} /> : null;
 }

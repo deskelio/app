@@ -1,8 +1,10 @@
 import type { Relation } from 'typeorm'
-import { Entity, Column, CreateDateColumn, PrimaryColumn, ManyToOne, JoinColumn } from 'typeorm'
+import { Entity, Column, CreateDateColumn, Index, PrimaryColumn, ManyToOne, JoinColumn } from 'typeorm'
 import { User } from './user.entity'
 
 @Entity()
+@Index('IDX_session_user_expires', ['userId', 'expiresAt'])
+@Index('IDX_session_expires', ['expiresAt'])
 export class Session {
     @PrimaryColumn({ type: 'uuid' })
     id: string;

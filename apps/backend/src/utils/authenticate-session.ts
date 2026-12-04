@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken'
+import { config } from '../config'
 import z from 'zod'
 import { AuthService } from '../services/auth.service'
 import { UserService } from '../services/user.service'
@@ -8,7 +9,7 @@ export const authenticateSession = async (token: string) => {
     let payload: string | jwt.JwtPayload;
 
     try {
-        payload = jwt.verify(token, process.env.JWT_SECRET);
+        payload = jwt.verify(token, config.JWT_SECRET);
     } catch (err) {
         throw new HttpUnauthorizedError(err instanceof jwt.TokenExpiredError ? 'SESSION_EXPIRED' : 'INVALID_TOKEN');
     }

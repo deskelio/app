@@ -18,6 +18,10 @@
     "seconds": "{{value}} s",
     "restoreDefaults": "Restore defaults"
   },
+  "appError": {
+    "title": "Something went wrong",
+    "description": "This screen could not be loaded or displayed. Reload the interface to try again."
+  },
   "connection": {
     "unavailable": "The servers are unreachable",
     "fatal": "Connection stopped (code {{code}}). Check the configuration or reload the application.",

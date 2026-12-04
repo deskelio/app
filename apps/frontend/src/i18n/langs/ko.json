@@ -18,6 +18,10 @@
     "seconds": "{{value}} s",
     "restoreDefaults": "기본값 복원"
   },
+  "appError": {
+    "title": "오류가 발생했습니다",
+    "description": "이 화면을 불러오거나 표시할 수 없습니다. 인터페이스를 새로고침한 후 다시 시도해 주세요."
+  },
   "connection": {
     "unavailable": "서버에 연결할 수 없습니다",
     "fatal": "연결이 중단되었습니다(코드 {{code}}). 설정을 확인하거나 앱을 새로고침하세요.",

@@ -21,20 +21,17 @@ const normalizeUser = (user: User | null) => {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode; }) {
-    const snapshot = useGateway();
+    const source = useGateway((state) => state.user);
 
     const [session, setSession] = useState(() => ({
-        source: snapshot,
-        user: normalizeUser(snapshot.user)
+        source,
+        user: normalizeUser(source)
     }));
 
     const userRef = useRef(session.user);
 
-    if (session.source !== snapshot) {
-        setSession({
-            source: snapshot,
-            user: normalizeUser(snapshot.user)
-        });
+    if (session.source !== source) {
+        setSession({ source, user: normalizeUser(source) });
     }
 
     useLayoutEffect(() => {

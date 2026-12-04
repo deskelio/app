@@ -11,7 +11,11 @@ import AuthPage from '@/pages/AuthPage'
 
 export default function SessionLayout() {
     const { t } = useTranslation();
-    const { user, status, initialized, issue } = useGateway();
+    const user = useGateway((state) => state.user);
+    const status = useGateway((state) => state.status);
+    const initialized = useGateway((state) => state.initialized);
+    const issue = useGateway((state) => state.issue);
+    const closeCode = useGateway((state) => state.closeCode);
     const { apps, miniAppState, clearMiniApp } = useMiniApp();
     const navigate = useNavigate();
     const { pathname } = useLocation();
@@ -55,7 +59,7 @@ export default function SessionLayout() {
         return () => api.interceptors.response.eject(id);
     }, []);
 
-    if (!connected && !(isAuthRoute && !user)) {
+    if (!connected && !user && !isAuthRoute) {
         return <AuthPage />
     }
 
@@ -73,6 +77,18 @@ export default function SessionLayout() {
     }
 
     if (initialized || (isAuthRoute && !user)) {
-        return <Outlet />
+        return <>
+            {!connected && user && (
+                <aside role='status' aria-live='polite' className='fixed inset-x-4 top-4 z-[100] mx-auto flex max-w-2xl items-center gap-3 border border-theme-accent/40 bg-theme-panel p-3 font-mono text-xs text-theme-text shadow-lg'>
+                    <p className='flex-1'>{t(status === 'fatal' ? 'connection.fatal' : status === 'connecting' ? 'connection.connecting' : 'connection.description', { code: closeCode })}</p>
+                    {status === 'fatal' && (
+                        <button type='button' onClick={() => window.location.reload()} className='min-h-10 cursor-pointer px-2 underline focus-visible:outline-2 focus-visible:outline-theme-accent'>
+                            {t('connection.reload')}
+                        </button>
+                    )}
+                </aside>
+            )}
+            <Outlet />
+        </>
     }
 }

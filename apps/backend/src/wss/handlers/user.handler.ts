@@ -3,7 +3,7 @@ import { AuthService } from '../../services/auth.service'
 import { UserService } from '../../services/user.service'
 import { UserPolicy } from '../../policies/user.policy'
 import type { User } from '../../entities/user.entity'
-import type { ServiceEvent } from '../events'
+import type { ServiceEvent } from '../../bus'
 import type { GatewaySession } from '../session'
 import type { GatewayHandler, GatewayHandlerContext, GatewaySnapshot } from './handler'
 
@@ -25,10 +25,7 @@ export class UserGatewayHandler implements GatewayHandler {
 
         const [user, authSession] = await Promise.all([
             UserService.findForAuthentication(session.userId),
-            AuthService.repo.findOneBy({
-                userId: session.userId,
-                id: session.authSessionId
-            })
+            AuthService.findSessionById(session.userId, session.authSessionId)
         ]);
 
         if (!user || user.isDisabled || !authSession || authSession.expiresAt <= new Date()) {

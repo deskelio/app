@@ -11,7 +11,7 @@ export function authorize<Resource>(policy: Policy<Resource>, resolveResource?: 
             throw new HttpUnauthorizedError();
         }
 
-        const actor = await UserService.repo.findOneBy({ id: req.userId });
+        const actor = await UserService.findForAuthentication(req.userId);
         if (!actor) {
             throw new HttpUnauthorizedError();
         }
@@ -21,7 +21,6 @@ export function authorize<Resource>(policy: Policy<Resource>, resolveResource?: 
         }
 
         const resource = resolveResource && (await resolveResource(req));
-
         if (!(await policy(actor, resource))) {
             throw new HttpForbiddenError();
         }

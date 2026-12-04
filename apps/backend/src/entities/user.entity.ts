@@ -1,4 +1,4 @@
-import { Entity, Column, CreateDateColumn, PrimaryGeneratedColumn, OneToMany } from 'typeorm'
+import { Entity, Column, CreateDateColumn, UpdateDateColumn, PrimaryGeneratedColumn, OneToMany } from 'typeorm'
 import { defaultUserPreferences, type UserPreferences } from '@nodus/shared'
 import { Session } from './session.entity'
 import { Todo } from './todo.entity'
@@ -29,15 +29,15 @@ export class User {
     @Column({ type: 'timestamptz', nullable: true, select: false })
     termsAcceptedAt: Date | null;
 
-    @CreateDateColumn({ type: 'timestamptz' })
+    @UpdateDateColumn({ type: 'timestamptz' })
     updatedAt: Date;
 
     @CreateDateColumn({ type: 'timestamptz' })
     createdAt: Date;
 
-    @OneToMany(() => Session, (session) => session)
+    @OneToMany(() => Session, (session) => session.user)
     sessions: Session[];
 
-    @OneToMany(() => Todo, (todo) => todo)
+    @OneToMany(() => Todo, (todo) => todo.user)
     todos: Todo[];
 }

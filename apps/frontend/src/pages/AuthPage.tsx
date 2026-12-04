@@ -30,7 +30,11 @@ export default function AuthPage() {
 function AuthPageContent({ pathname }: { pathname: string }) {
     const [acceptedTerms, setAcceptedTerms] = useState(false);
     const { t, i18n } = useTranslation();
-    const { status, unavailable, transition, retryAt, closeCode } = useGateway();
+    const status = useGateway((state) => state.status);
+    const unavailable = useGateway((state) => state.unavailable);
+    const transition = useGateway((state) => state.transition);
+    const retryAt = useGateway((state) => state.retryAt);
+    const closeCode = useGateway((state) => state.closeCode);
     const [now, setNow] = useState(Date.now);
 
     useEffect(() => {

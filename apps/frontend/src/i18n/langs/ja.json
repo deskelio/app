@@ -18,6 +18,10 @@
     "seconds": "{{value}} s",
     "restoreDefaults": "初期設定に戻す"
   },
+  "appError": {
+    "title": "エラーが発生しました",
+    "description": "この画面を読み込むか表示することができませんでした。再読み込みしてお試しください。"
+  },
   "connection": {
     "unavailable": "サーバーに接続できません",
     "fatal": "接続が停止しました（コード {{code}}）。設定を確認するか、アプリを再読み込みしてください。",

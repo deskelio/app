@@ -1,5 +1,12 @@
 {
   "todo": {
+    "pagination": {
+      "label": "Aufgabenseiten",
+      "status": "Seite {{page}} / {{pages}} · {{total}} Aufgaben",
+      "previous": "Zurück",
+      "next": "Weiter",
+      "scopeHint": "Gruppen und Fortschritt beziehen sich auf diese Seite. Tagesaktionen gelten für den gesamten Tag auf allen Seiten."
+    },
     "title": "Meine Aufgaben",
     "workspace": "Persönlicher Arbeitsbereich",
     "subtitle": "Eins nach dem anderen.",

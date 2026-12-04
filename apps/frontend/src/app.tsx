@@ -1,4 +1,5 @@
 import './i18n';
+import ErrorBoundary from './components/ErrorBoundary';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router';
@@ -10,12 +11,14 @@ import { MiniAppProvider } from './contexts/MiniAppContext';
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
-        <AuthProvider>
-            <ThemeProvider>
-                <MiniAppProvider>
-                    <RouterProvider router={router} />
-                </MiniAppProvider>
-            </ThemeProvider>
-        </AuthProvider>
+        <ErrorBoundary>
+            <AuthProvider>
+                <ThemeProvider>
+                    <MiniAppProvider>
+                        <RouterProvider router={router} />
+                    </MiniAppProvider>
+                </ThemeProvider>
+            </AuthProvider>
+        </ErrorBoundary>
     </StrictMode>
 );

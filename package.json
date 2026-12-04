@@ -6,6 +6,7 @@
 	"scripts": {
 		"dev": "turbo run dev",
 		"build": "turbo run build",
+		"test": "turbo run test",
 		"db:up": "pnpm --filter @nodus/backend db:up",
 		"db:down": "pnpm --filter @nodus/backend db:down",
 		"db:restart": "pnpm --filter @nodus/backend db:restart",
