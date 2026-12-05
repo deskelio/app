@@ -1,4 +1,4 @@
-import { homeAppPaths, homeWidgetsLimit, getHomeWidgetKind, normalizeHomeGrid, normalizeHomeTileId, type HomeAppPath, type HomeGridLayout, type HomeWidgetId } from './home-grid.js';
+import { homeAppPaths, homeWidgetsLimit, getHomeWidgetKind, normalizeHomeGrid, normalizeHomeTileId, type HomeAppPath, type HomeGridLayout, type HomeWidgetId } from './home-grid.js'
 
 export const themeColors = ['green', 'blue', 'purple', 'amber', 'white', 'black'] as const;
 

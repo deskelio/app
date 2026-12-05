@@ -1,14 +1,14 @@
-import { Link } from 'react-router';
-import { cn } from '@/utils/cn';
-import type { MiniApp } from '@/contexts/MiniAppContext';
-import type { HomeContentProps } from '@/components/HomeContent';
+import { Link } from 'react-router'
+import { cn } from '@/utils/cn'
+import type { MiniApp } from '@/contexts/MiniAppContext'
+import type { HomeContentProps } from '@/components/HomeContent'
 
 type Props = Pick<HomeContentProps, 'appRefs' | 'customizing' | 'onOpen'> & {
     app: MiniApp;
     hasWallpaper: boolean;
 };
 
-export default function HomeAppTile({ app, appRefs: appElementsRef, customizing, hasWallpaper, onOpen }: Props) {
+const HomeAppTile = ({ app, appRefs: appElementsRef, customizing, hasWallpaper, onOpen }: Props) => {
     const className = 'flex h-full min-h-0 flex-col items-center justify-center gap-1 text-center';
     const content = (
         <>
@@ -45,4 +45,6 @@ export default function HomeAppTile({ app, appRefs: appElementsRef, customizing,
             {content}
         </Link>
     );
-}
+};
+
+export default HomeAppTile;

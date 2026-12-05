@@ -1,6 +1,6 @@
-import type { InputHTMLAttributes, Ref } from 'react';
-import { cn } from '@/utils/cn';
-import ScrambleText from '../ScrambleText';
+import type { InputHTMLAttributes, Ref } from 'react'
+import { cn } from '@/utils/cn'
+import ScrambleText from '../ScrambleText'
 
 interface TextInputProps extends InputHTMLAttributes<HTMLInputElement> {
     label: string;

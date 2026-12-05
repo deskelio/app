@@ -2,7 +2,7 @@ import type { ApiResponse } from '@/types/api'
 import type { User } from '@/types/user'
 import { api } from '@/utils/axios'
 import { Gateway as gateway } from '@/utils/gateway'
-import type { GatewaySession } from '@nodus/shared'
+import type { GatewaySession } from '@deskelio/shared'
 
 export type UserSession = GatewaySession;
 

@@ -1,43 +1,43 @@
 name: '🔀 Pull Request'
 
 on:
-  pull_request:
-  merge_group:
+    pull_request:
+    merge_group:
 
 permissions:
-  contents: read
+    contents: read
 
 concurrency:
-  group: pr-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+    group: pr-${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
 
 jobs:
-  checks:
-    name: '🔍 Checks'
-    uses: ./.github/workflows/step-checks.yml
+    checks:
+        name: '🔍 Checks'
+        uses: ./.github/workflows/step-checks.yml
 
-  tests:
-    name: '🧪 Tests'
-    needs: checks
-    uses: ./.github/workflows/step-tests.yml
+    tests:
+        name: '🧪 Tests'
+        needs: checks
+        uses: ./.github/workflows/step-tests.yml
 
-  validation:
-    name: '✅ Validation'
-    if: ${{ always() }}
-    needs: [checks, tests]
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: '✅ Require all checks and tests to pass'
-        shell: bash
-        env:
-          CHECKS_RESULT: ${{ needs.checks.result }}
-          TESTS_RESULT: ${{ needs.tests.result }}
-        run: |
-          set -euo pipefail
-          for result in "$CHECKS_RESULT" "$TESTS_RESULT"; do
-            if [[ "$result" != 'success' ]]; then
-              echo '::error::All checks and tests must succeed. Failed, skipped or cancelled jobs block validation.'
-              exit 1
-            fi
-          done
+    validation:
+        name: '✅ Validation'
+        if: ${{ always() }}
+        needs: [checks, tests]
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - name: '✅ Require all checks and tests to pass'
+              shell: bash
+              env:
+                  CHECKS_RESULT: ${{ needs.checks.result }}
+                  TESTS_RESULT: ${{ needs.tests.result }}
+              run: |
+                  set -euo pipefail
+                  for result in "$CHECKS_RESULT" "$TESTS_RESULT"; do
+                    if [[ "$result" != 'success' ]]; then
+                      echo '::error::All checks and tests must succeed. Failed, skipped or cancelled jobs block validation.'
+                      exit 1
+                    fi
+                  done

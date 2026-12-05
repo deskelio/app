@@ -1,6 +1,6 @@
-import { createPortal } from 'react-dom';
-import { AnimatePresence, motion, useReducedMotion, type MotionValue } from 'motion/react';
-import type { HomeTileId } from '@nodus/shared';
+import { createPortal } from 'react-dom'
+import { AnimatePresence, motion, useReducedMotion, type MotionValue } from 'motion/react'
+import type { HomeTileId } from '@deskelio/shared'
 
 export type Floating = { id: HomeTileId; bounds: DOMRect; preview: HTMLElement };
 
@@ -13,7 +13,7 @@ type Props = {
     onExitComplete: () => void;
 };
 
-export default function HomeDragPreview({ floating, drop, x, y, tilt, onExitComplete }: Props) {
+const HomeDragPreview = ({ floating, drop, x, y, tilt, onExitComplete }: Props) => {
     const reduceMotion = useReducedMotion();
     return createPortal(
         <AnimatePresence custom={drop} onExitComplete={onExitComplete}>
@@ -56,4 +56,6 @@ export default function HomeDragPreview({ floating, drop, x, y, tilt, onExitComp
         </AnimatePresence>,
         document.body,
     );
-}
+};
+
+export default HomeDragPreview;

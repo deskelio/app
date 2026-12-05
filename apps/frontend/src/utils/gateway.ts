@@ -1,4 +1,4 @@
-import { GatewayOpcode as Op, GatewayCloseCode as Close, fatalGatewayCloseCodes, gatewayVersion, type GatewayDispatch, type GatewayTodo, type GatewaySession, type GatewayUserProfile, type SessionIssue } from '@nodus/shared'
+import { GatewayOpcode as Op, GatewayCloseCode as Close, fatalGatewayCloseCodes, gatewayVersion, type GatewayDispatch, type GatewaySession, type GatewayUserProfile, type SessionIssue } from '@deskelio/shared'
 import type { User } from '@/types/user'
 import { api } from '@/utils/axios'
 import { GatewaySocket } from './gateway-socket'
@@ -11,15 +11,14 @@ export interface GatewayState {
     user: User | null;
     users: Record<string, GatewayUserProfile>;
     issue: SessionIssue;
-    todos: GatewayTodo[];
-    todoRevision: number;
     sessions: GatewaySession[];
     retryAt: number | null;
     latency: number | null;
     closeCode: number | null;
 }
 
-type Topic = 'todos' | 'todo-changes';
+type Topic = string;
+type DispatchListener = (packet: GatewayDispatch<User>) => void;
 
 export class Gateway {
     private static state: GatewayState = {
@@ -30,8 +29,6 @@ export class Gateway {
         user: null,
         users: {},
         issue: null,
-        todos: [],
-        todoRevision: 0,
         sessions: [],
         retryAt: null,
         latency: null,
@@ -40,6 +37,12 @@ export class Gateway {
 
     private static readonly listeners = new Set<() => void>();
     private static readonly topics = new Map<Topic, Set<symbol>>();
+    private static readonly dispatchListeners = new Set<DispatchListener>();
+
+    static onDispatch(listener: DispatchListener) {
+        this.dispatchListeners.add(listener);
+        return () => { this.dispatchListeners.delete(listener); };
+    }
 
     private static socket: GatewaySocket | null = null;
     private static retryTimer: ReturnType<typeof setTimeout> | undefined;
@@ -104,8 +107,6 @@ export class Gateway {
                 }
 
                 this.topics.delete(topic);
-
-                if (topic === 'todos') this.update({ todos: [] });
 
                 if (this.state.status === 'ready') {
                     this.socket?.send(Op.Unsubscribe, topic);
@@ -230,7 +231,6 @@ export class Gateway {
         this.update({
             user: null,
             users: {},
-            todos: [],
             sessions: [],
             issue: code === 'LOGGED_OUT' ? null : code === 'USER_DISABLED' ? 'disabled' : 'expired'
         });
@@ -256,6 +256,8 @@ export class Gateway {
     }
 
     private static dispatch(packet: GatewayDispatch<User>) {
+        this.dispatchListeners.forEach((listener) => listener(packet));
+
         switch (packet.t) {
             case 'READY': {
                 if (packet.d.v !== gatewayVersion) {
@@ -274,7 +276,6 @@ export class Gateway {
                     user: packet.d.user,
                     users: Object.fromEntries(packet.d.users.map((user) => [user.id, user])),
                     issue: packet.d.user ? null : this.state.issue,
-                    todos: packet.d.todos,
                     sessions: packet.d.sessions
                 });
 
@@ -306,23 +307,6 @@ export class Gateway {
                         [packet.d.id]: packet.d
                     }
                 });
-            }
-
-            case 'TODO_LIST_UPDATE': {
-                if (this.topics.get('todos')?.size) {
-                    this.update({
-                        todos: packet.d
-                    });
-                }
-
-                break;
-            }
-
-            case 'TODO_LIST_INVALIDATED': {
-                if (this.topics.get('todo-changes')?.size) {
-                    this.update({ todoRevision: this.state.todoRevision + 1 });
-                }
-                break;
             }
 
             case 'SESSIONS_UPDATE': {

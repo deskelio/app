@@ -1,8 +1,8 @@
-import type { CSSProperties } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
-import type { HomeGridLayout, HomeTileId } from '@nodus/shared';
-import { isWidgetCellOccupied, type HomeCell, type HomeGridSize } from '@/utils/home-grid';
-import { cn } from '@/utils/cn';
+import type { CSSProperties } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
+import type { HomeGridLayout, HomeTileId } from '@deskelio/shared'
+import { isWidgetCellOccupied, type HomeCell, type HomeGridSize } from '@/utils/layout'
+import { cn } from '@/utils/cn'
 
 type Props = {
     index: number;
@@ -14,7 +14,7 @@ type Props = {
 
 const cellKey = ({ page, row, column }: HomeCell) => `${page}:${row}:${column}`;
 
-export default function HomeGridOverlay({ index, grid, layout, gridStyle, floatingId }: Props) {
+const HomeGridOverlay = ({ index, grid, layout, gridStyle, floatingId }: Props) => {
     const reduceMotion = useReducedMotion();
     return (
         <motion.div
@@ -48,4 +48,6 @@ export default function HomeGridOverlay({ index, grid, layout, gridStyle, floati
             })}
         </motion.div>
     );
-}
+};
+
+export default HomeGridOverlay;

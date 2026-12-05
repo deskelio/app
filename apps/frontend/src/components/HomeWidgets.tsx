@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { getHomeWidgetKind, type HomeWidget } from '@nodus/shared';
-import { getWallpaperUrl } from '@/utils/wallpaper';
-import WeatherWidget from '@/components/WeatherWidget';
-import { cn } from '@/utils/cn';
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { getHomeWidgetKind, type HomeWidget } from '@deskelio/shared'
+import { getWallpaperUrl } from '@/utils/wallpaper'
+import WeatherWidget from '@/components/WeatherWidget'
+import { cn } from '@/utils/cn'
 
 interface HomeWidgetsProps {
     widget: HomeWidget;
@@ -12,7 +12,7 @@ interface HomeWidgetsProps {
     hasWallpaper: boolean;
 }
 
-export default function HomeWidgets({ widget, compact, hasWallpaper }: HomeWidgetsProps) {
+const HomeWidgets = ({ widget, compact, hasWallpaper }: HomeWidgetsProps) => {
     const { t, i18n } = useTranslation();
     const kind = getHomeWidgetKind(widget.id);
     const [now, setNow] = useState(() => new Date());
@@ -55,4 +55,6 @@ export default function HomeWidgets({ widget, compact, hasWallpaper }: HomeWidge
                 </span>
             </time>
         </section>;
-}
+};
+
+export default HomeWidgets;

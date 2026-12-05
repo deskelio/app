@@ -12,9 +12,9 @@ COPY packages/shared/package.json ./packages/shared/package.json
 RUN pnpm install --frozen-lockfile
 COPY packages/shared ./packages/shared
 COPY apps/backend ./apps/backend
-RUN pnpm --filter @nodus/shared build \
-    && pnpm --filter @nodus/backend build \
-    && pnpm --filter @nodus/backend --prod deploy /out \
+RUN pnpm --filter @deskelio/shared build \
+    && pnpm --filter @deskelio/backend build \
+    && pnpm --filter @deskelio/backend --prod deploy /out \
     && cp -R apps/backend/build /out/build
 
 FROM node:24-bookworm-slim AS runtime

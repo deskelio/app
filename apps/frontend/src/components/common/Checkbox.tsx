@@ -1,11 +1,11 @@
-import type { InputHTMLAttributes, ReactNode } from 'react';
-import { cn } from '@/utils/cn';
+import type { InputHTMLAttributes, ReactNode } from 'react'
+import { cn } from '@/utils/cn'
 
 interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
     label?: ReactNode;
 }
 
-export default function Checkbox({ label, className, ...props }: CheckboxProps) {
+const Checkbox = ({ label, className, ...props }: CheckboxProps) => {
     return (
         <label
             className={cn(
@@ -37,4 +37,6 @@ export default function Checkbox({ label, className, ...props }: CheckboxProps) 
             {label && <span className='text-xs text-theme-text'>{label}</span>}
         </label>
     );
-}
+};
+
+export default Checkbox;

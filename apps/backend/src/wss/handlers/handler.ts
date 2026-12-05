@@ -1,4 +1,4 @@
-import type { GatewayReady } from '@nodus/shared'
+import type { GatewayReady } from '@deskelio/shared'
 import type { ServiceEvent, SessionRevocationCode } from '../../bus'
 import type { GatewaySession } from '../session'
 

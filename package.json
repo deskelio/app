@@ -1,17 +1,17 @@
 {
-	"name": "nodus",
+	"name": "deskelio",
 	"version": "0.0.0",
-	"description": "Nodus personal workspace monorepo",
+	"description": "Deskelio personal web OS monorepo",
 	"private": true,
 	"scripts": {
 		"dev": "turbo run dev",
 		"build": "turbo run build",
 		"test": "turbo run test",
-		"db:up": "pnpm --filter @nodus/backend db:up",
-		"db:down": "pnpm --filter @nodus/backend db:down",
-		"db:restart": "pnpm --filter @nodus/backend db:restart",
-		"db:logs": "pnpm --filter @nodus/backend db:logs",
-		"db:remove": "pnpm --filter @nodus/backend db:remove"
+		"db:up": "pnpm --filter @deskelio/backend db:up",
+		"db:down": "pnpm --filter @deskelio/backend db:down",
+		"db:restart": "pnpm --filter @deskelio/backend db:restart",
+		"db:logs": "pnpm --filter @deskelio/backend db:logs",
+		"db:remove": "pnpm --filter @deskelio/backend db:remove"
 	},
 	"devDependencies": {
 		"turbo": "^2.11.10"

@@ -3,7 +3,7 @@ import { mkdir, writeFile, unlink, access } from 'fs/promises'
 import { fileURLToPath } from 'url'
 import path from 'path'
 import sharp from 'sharp'
-import { getHomeWallpaperFilename } from '@nodus/shared'
+import { getHomeWallpaperFilename } from '@deskelio/shared'
 import { HttpError } from './http-errors'
 
 export const imageDirectory = fileURLToPath(new URL('../../uploads/images/', import.meta.url));

@@ -9,7 +9,7 @@ import { useMiniApp } from '@/contexts/MiniAppContext'
 import MessageDialog from '@/components/MessageDialog'
 import AuthPage from '@/pages/AuthPage'
 
-export default function SessionLayout() {
+const SessionLayout = () => {
     const { t } = useTranslation();
     const user = useGateway((state) => state.user);
     const status = useGateway((state) => state.status);
@@ -33,7 +33,7 @@ export default function SessionLayout() {
         if (!connected) return;
 
         if (i18n.resolvedLanguage !== language) {
-            void i18n.changeLanguage(language);
+            i18n.changeLanguage(language);
         }
     }, [language, connected]);
 
@@ -91,4 +91,6 @@ export default function SessionLayout() {
             <Outlet />
         </>
     }
-}
+};
+
+export default SessionLayout;

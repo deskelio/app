@@ -1,22 +1,22 @@
-import { useEffect, useRef } from 'react';
-import { createPortal } from 'react-dom';
-import { useNavigate, useOutletContext } from 'react-router';
-import type { HomeEditingOutlet } from '@/layouts/AuthLayout';
-import { AnimatePresence, motion } from 'motion/react';
-import { useWindowSize } from '@/hooks/useWindowSize';
-import { useMiniApp, type MiniApp } from '@/contexts/MiniAppContext';
-import HomeContent from '@/components/HomeContent';
-import HomeWallpaper from '@/components/HomeWallpaper';
-import { useAuth } from '@/contexts/AuthContext';
-import { defaultUserPreferences } from '@nodus/shared';
+import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
+import { useNavigate, useOutletContext } from 'react-router'
+import type { HomeEditingOutlet } from '@/layouts/AuthLayout'
+import { AnimatePresence, motion } from 'motion/react'
+import { useWindowSize } from '@/hooks/useWindowSize'
+import { useMiniApp, type MiniApp } from '@/contexts/MiniAppContext'
+import HomeContent from '@/components/HomeContent'
+import HomeWallpaper from '@/components/HomeWallpaper'
+import { useAuth } from '@/contexts/AuthContext'
+import { defaultUserPreferences } from '@deskelio/shared'
 
 export default function HomePage() {
     const navigate = useNavigate();
     const { homeEditing, setHomeEditing } = useOutletContext<HomeEditingOutlet>();
-    useEffect(() => () => setHomeEditing(false), [setHomeEditing]);
     const { apps, miniAppState, openMiniApp, clearMiniApp } = useMiniApp();
     const { centerX, centerY, widthScreen, heightScreen } = useWindowSize();
     const { user } = useAuth();
+
     const settings = user?.preferences ?? defaultUserPreferences;
     const activeWallpaper = settings.homeWallpaper;
     const appRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -27,9 +27,7 @@ export default function HomePage() {
 
         openMiniApp({
             ...app,
-            origin:
-                appRefs.current[app.path]?.getBoundingClientRect() ??
-                event.currentTarget.getBoundingClientRect(),
+            origin: (appRefs.current[app.path] ?? event.currentTarget).getBoundingClientRect()
         });
     };
 
@@ -43,11 +41,17 @@ export default function HomePage() {
         navigate(miniAppState.path);
     };
 
+    useEffect(() => () => {
+        setHomeEditing(false)
+    }, [setHomeEditing]);
+
     return (
         <section
             className='relative isolate h-full min-h-0 overflow-hidden p-3 font-mono text-theme-text sm:p-6'
             onClick={(event) => {
-                if (homeEditing && event.target === event.currentTarget) setHomeEditing(false);
+                if (homeEditing && event.target === event.currentTarget) {
+                    setHomeEditing(false);
+                }
             }}
         >
             <HomeWallpaper wallpaper={activeWallpaper} blur={settings.homeWallpaperBlur} />
@@ -73,7 +77,7 @@ export default function HomePage() {
                                 y: miniAppState?.isOpen ? miniAppState.origin?.y : centerY,
                                 width: miniAppState?.isOpen ? widthScreen : 72,
                                 height: miniAppState?.isOpen ? heightScreen : 72,
-                                transform: miniAppState?.isOpen ? 'translate(0, 0)' : 'translate(-50%, -50%)',
+                                transform: miniAppState?.isOpen ? 'translate(0, 0)' : 'translate(-50%, -50%)'
                             }}
                             animate={{
                                 left: miniAppState?.isOpen
@@ -94,15 +98,15 @@ export default function HomePage() {
                                           'translate(-50%, -50%)',
                                           'translate(-50%, -50%)',
                                           'translate(-50%, -50%)',
-                                          'translate(-50%, -50%)',
+                                          'translate(-50%, -50%)'
                                       ]
                                     : [
                                           'translate(-50%, -50%)',
                                           'translate(-50%, -50%)',
                                           'translate(-50%, -50%)',
                                           'translate(-50%, -50%)',
-                                          'translate(0, 0)',
-                                      ],
+                                          'translate(0, 0)'
+                                      ]
                             }}
                             transition={{
                                 duration: settings.transitionDuration,
@@ -117,28 +121,14 @@ export default function HomePage() {
                             <motion.div
                                 animate={{
                                     scale: miniAppState?.isOpen ? [1, 1.1, 2, 3, 6] : [6, 3, 2, 1.1, 1],
-                                    opacity: miniAppState?.isOpen ? [1, 1, 1, 1, 0] : [0, 1, 1, 1, 1],
+                                    opacity: miniAppState?.isOpen ? [1, 1, 1, 1, 0] : [0, 1, 1, 1, 1]
                                 }}
                                 transition={{
                                     duration: settings.transitionDuration,
                                     ease: miniAppState.isOpen
-                                        ? [
-                                              'backInOut',
-                                              'backInOut',
-                                              'backInOut',
-                                              'backIn',
-                                              'backIn',
-                                              'easeIn',
-                                          ]
-                                        : [
-                                              'easeIn',
-                                              'backIn',
-                                              'backIn',
-                                              'backInOut',
-                                              'backInOut',
-                                              'backInOut',
-                                          ],
-                                    times: [0, 0.3, 0.5, 0.9, 1],
+                                        ? [ 'backInOut', 'backInOut', 'backInOut', 'backIn', 'backIn', 'easeIn' ]
+                                        : [ 'easeIn', 'backIn', 'backIn', 'backInOut', 'backInOut', 'backInOut' ],
+                                    times: [0, 0.3, 0.5, 0.9, 1]
                                 }}
                             >
                                 <miniAppState.Icon size={28} />
@@ -150,4 +140,4 @@ export default function HomePage() {
             )}
         </section>
     );
-}
+};

@@ -5,7 +5,7 @@ import { SessionRepository } from '../repositories/session.repository'
 import { eventBus } from '../bus'
 import type { CreateUserInput, UpdateUserInput } from '../validators/user.schema'
 import { HttpConflictError, HttpNotFoundError } from '../utils/http-errors'
-import { normalizeUserPreferences } from '@nodus/shared'
+import { normalizeUserPreferences } from '@deskelio/shared'
 import type { UpdateUserPreferencesInput } from '../validators/user-preferences.schema'
 import type { AdminUpdateUserInput, SearchUsersInput } from '../validators/admin.schema'
 

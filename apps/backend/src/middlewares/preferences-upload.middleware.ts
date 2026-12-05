@@ -1,7 +1,7 @@
 import multer from 'multer'
 import type { RequestHandler } from 'express'
 import { maxImageBytes } from '../utils/image'
-import { homeWallpaperFields, widgetImageFields } from '@nodus/shared'
+import { homeWallpaperFields, widgetImageFields } from '@deskelio/shared'
 
 const imageFields = [...homeWallpaperFields, ...widgetImageFields];
 

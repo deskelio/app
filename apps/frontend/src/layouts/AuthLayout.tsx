@@ -9,7 +9,7 @@ import { useAuth } from '@/contexts/AuthContext'
 
 export type HomeEditingOutlet = { homeEditing: boolean; setHomeEditing: (editing: boolean) => void };
 
-export default function AuthLayout() {
+const AuthLayout = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const navigation = useNavigation();
@@ -105,4 +105,6 @@ export default function AuthLayout() {
             </motion.div>
         </main>
     );
-}
+};
+
+export default AuthLayout;

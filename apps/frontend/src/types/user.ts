@@ -1,4 +1,4 @@
-import type { UserPreferences } from '@nodus/shared';
+import type { UserPreferences } from '@deskelio/shared'
 
 export interface User {
     id: string;

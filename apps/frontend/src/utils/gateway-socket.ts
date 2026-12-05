@@ -3,8 +3,8 @@ import {
     GatewayCloseCode as Close,
     type GatewayDispatch,
     type GatewayServerPacket
-} from '@nodus/shared';
-import type { User } from '@/types/user';
+} from '@deskelio/shared'
+import type { User } from '@/types/user'
 
 interface SocketHandlers {
     hello: () => void;

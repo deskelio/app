@@ -1,5 +1,5 @@
-import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
-import { cn } from '@/utils/cn';
+import { useId, type InputHTMLAttributes, type ReactNode } from 'react'
+import { cn } from '@/utils/cn'
 
 type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'value' | 'onChange'> & {
     label: ReactNode;
@@ -8,7 +8,7 @@ type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'value' | 'onC
     onChange: (value: number) => void;
 };
 
-export default function RangeSlider({
+const RangeSlider = ({
     id,
     label,
     value,
@@ -17,7 +17,7 @@ export default function RangeSlider({
     className,
     disabled,
     ...props
-}: Props) {
+}: Props) => {
     const generatedId = useId();
     const inputId = id ?? generatedId;
 
@@ -43,4 +43,6 @@ export default function RangeSlider({
             </div>
         </div>
     );
-}
+};
+
+export default RangeSlider;

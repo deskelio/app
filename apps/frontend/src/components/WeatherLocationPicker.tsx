@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { WeatherLocation } from '@nodus/shared'
+import type { WeatherLocation } from '@deskelio/shared'
 import TextInput from '@/components/common/TextInput'
 import { searchWeatherLocations } from '@/utils/weather'
 
@@ -10,7 +10,7 @@ interface WeatherLocationPicker {
     disabled: boolean;
 }
 
-export default function WeatherLocationPicker({ value, onChange, disabled }: WeatherLocationPicker) {
+const WeatherLocationPicker = ({ value, onChange, disabled }: WeatherLocationPicker) => {
     const { t, i18n } = useTranslation();
     const inputId = useId();
 
@@ -62,7 +62,7 @@ export default function WeatherLocationPicker({ value, onChange, disabled }: Wea
                 id={inputId}
                 label={t('weather.city')}
                 value={query}
-                autoComplete="off"
+                autoComplete='off'
                 maxLength={100}
                 placeholder={t('weather.cityPlaceholder')}
                 disabled={disabled || loading}
@@ -130,4 +130,6 @@ export default function WeatherLocationPicker({ value, onChange, disabled }: Wea
             )}
         </div>
     );
-}
+};
+
+export default WeatherLocationPicker;

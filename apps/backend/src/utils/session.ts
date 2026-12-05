@@ -1,5 +1,5 @@
-import { config } from '../config';
-import type { CookieOptions, Request, Response } from 'express';
+import { config } from '../config'
+import type { CookieOptions, Request, Response } from 'express'
 
 export const SESSION_COOKIE = 'session';
 

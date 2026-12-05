@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuCloud, LuCloudLightning, LuCloudRain, LuSnowflake, LuSun } from 'react-icons/lu'
 import { getWeather, weatherCondition, weatherRefreshInterval, type WeatherData } from '@/utils/weather'
-import type { WeatherLocation } from '@nodus/shared'
+import type { WeatherLocation } from '@deskelio/shared'
 import { cn } from '@/utils/cn'
 
 interface WeatherWidgetProps {
@@ -11,14 +11,16 @@ interface WeatherWidgetProps {
     compact?: boolean;
 }
 
-export default function WeatherWidget(props: WeatherWidgetProps) {
+const WeatherWidget = (props: WeatherWidgetProps) => {
     const [revision, setRevision] = useState(0);
     return <WeatherWidgetContent {...props}
         key={JSON.stringify([props.location?.latitude, props.location?.longitude, revision])}
         onRetry={() => setRevision((value) => value + 1)} />;
-}
+};
 
-function WeatherWidgetContent({ location, className, compact = false, onRetry }: WeatherWidgetProps & { onRetry: () => void }) {
+export default WeatherWidget;
+
+const WeatherWidgetContent = ({ location, className, compact = false, onRetry }: WeatherWidgetProps & { onRetry: () => void }) => {
     const { t, i18n } = useTranslation();
 
     const [data, setData] = useState<WeatherData | null>(null);
@@ -110,17 +112,17 @@ function WeatherWidgetContent({ location, className, compact = false, onRetry }:
                 </>
             )}
             {loading && !data && (
-                <p role='status' className="text-xs text-theme-muted">
+                <p role='status' className='text-xs text-theme-muted'>
                     {t('common.loading')}
                 </p>
             )}
             {error && (
-                <div className="flex flex-col items-center gap-1">
+                <div className='flex flex-col items-center gap-1'>
                     <p role='status' className={compact ? 'sr-only' : 'text-xs text-theme-muted'}>
                         {t('weather.unavailable')}
                     </p>
                     <button
-                        type="button"
+                        type='button'
                         disabled={loading}
                         onClick={onRetry}
                         className='min-h-11 cursor-pointer text-xs text-theme-highlight underline disabled:opacity-50'
@@ -131,4 +133,4 @@ function WeatherWidgetContent({ location, className, compact = false, onRetry }:
             )}
         </section>
     );
-}
+};

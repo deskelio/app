@@ -1,6 +1,6 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
-import { useTranslation } from 'react-i18next';
-import { useMotionValue, useReducedMotion, useSpring, useTransform, useVelocity } from 'motion/react';
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useMotionValue, useReducedMotion, useSpring, useTransform, useVelocity } from 'motion/react'
 import {
     getHomeWidgetKind,
     getHomeWidgetLimit,
@@ -9,11 +9,11 @@ import {
     type HomeGridLayout,
     type HomeTileId,
     type HomeWidgetId,
-} from '@nodus/shared';
-import { useMiniApp } from '@/contexts/MiniAppContext';
-import { UserAPI } from '@/api/UserAPI';
-import { translateError } from '@/i18n';
-import { getApiErrorCode } from '@/utils/api-error';
+} from '@deskelio/shared'
+import { useMiniApp } from '@/contexts/MiniAppContext'
+import { UserAPI } from '@/api/UserAPI'
+import { translateError } from '@/i18n'
+import { getApiErrorCode } from '@/utils/api-error'
 import {
     buildHomeGrid,
     gridGap,
@@ -22,9 +22,11 @@ import {
     tileSize,
     type HomeCell,
     type HomeGridSize,
-} from '@/utils/home-grid';
-import type { HomeGridProps } from '@/components/home/HomeGrid';
-import type { Floating } from '@/components/home/HomeDragPreview';
+} from '@/utils/layout'
+import type { HomeGridProps } from '@/components/home/HomeGrid'
+import type { Floating } from '@/components/home/HomeDragPreview'
+
+type Placement = { target: HomeCell; next: HomeGridLayout };
 
 type Gesture = {
     id: HomeTileId;
@@ -36,6 +38,11 @@ type Gesture = {
     origin: DOMRect;
     gridScale: number;
     active: boolean;
+    placements: {
+        base: HomeGridLayout;
+        grid: HomeGridSize;
+        cells: Map<string, Placement | null>;
+    };
     timer: ReturnType<typeof setTimeout>;
 };
 type ResizeGesture = {
@@ -49,12 +56,20 @@ type ResizeGesture = {
     height: number;
     preferredWidth: number;
     preferredHeight: number;
+    requestedWidth: number;
+    requestedHeight: number;
     next: HomeGridLayout | null;
 };
 
 const holdDuration = 450;
 const cellKey = ({ page, row, column }: HomeCell) => `${page}:${row}:${column}`;
 const getPageCount = (layout: HomeGridLayout) => Math.max(1, ...layout.map(({ page }) => page + 1));
+const gridWithSizes = (frameGrid: HomeGridSize, slots: HomeGridLayout | null): HomeGridSize => ({
+    ...frameGrid,
+    widgets: Object.fromEntries((slots ?? [])
+        .filter(({ id }) => isHomeWidget(id))
+        .map(({ id, widgetWidth, widgetHeight }) => [id, { widgetWidth, widgetHeight }])),
+});
 
 export const useHomeGrid = ({
     apps,
@@ -73,6 +88,8 @@ export const useHomeGrid = ({
     const { updateMiniAppOrigin } = useMiniApp();
     const scroll = useRef<HTMLDivElement>(null);
     const pointerGrid = useRef<HTMLElement | null>(null);
+    const gridPointerFrame = useRef<number | null>(null);
+    const gridPointer = useRef({ x: 0, y: 0 });
     const gesture = useRef<Gesture | null>(null);
     const resizing = useRef<ResizeGesture | null>(null);
     const [resizingId, setResizingId] = useState<HomeWidgetId | null>(null);
@@ -85,6 +102,7 @@ export const useHomeGrid = ({
     const edgeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const edgeDirection = useRef(0);
     const lastPoint = useRef({ x: 0, y: 0 });
+    const previewFrame = useRef<number | null>(null);
     const suppressClickUntil = useRef(0);
     const backgroundHoldOpenedEditor = useRef(false);
     const saving = useRef(false);
@@ -107,28 +125,20 @@ export const useHomeGrid = ({
         stiffness: 300,
         damping: 25,
     });
-    const ids: HomeTileId[] = [
+    const ids = useMemo<HomeTileId[]>(() => [
         ...settings.homeWidgets.map((widget) => widget.id),
         ...apps.map((app) => app.path),
-    ];
+    ], [settings.homeWidgets, apps]);
     const saved = savedOverride?.before === settings[field] ? savedOverride.value : settings[field];
     const seed =
         homeGridFields
             .filter((key) => key !== field)
             .map((key) => settings[key])
             .find((value) => value != null) ?? null;
-    const gridWithSizes = (slots: HomeGridLayout | null): HomeGridSize => {
-        const widgets = Object.fromEntries(
-            (slots ?? [])
-                .filter(({ id }) => isHomeWidget(id))
-                .map(({ id, widgetWidth, widgetHeight }) => [id, { widgetWidth, widgetHeight }]),
-        );
-        return { ...frameGrid, widgets };
-    };
-    const baseGrid = gridWithSizes(saved ?? seed);
-    const base = buildHomeGrid(ids, baseGrid, saved, seed);
+    const baseGrid = useMemo(() => gridWithSizes(frameGrid, saved ?? seed), [frameGrid, saved, seed]);
+    const base = useMemo(() => buildHomeGrid(ids, baseGrid, saved, seed), [ids, baseGrid, saved, seed]);
     const layout = draft ?? base;
-    const grid = draft ? gridWithSizes(draft) : baseGrid;
+    const grid = useMemo(() => draft ? gridWithSizes(frameGrid, draft) : baseGrid, [draft, frameGrid, baseGrid]);
     // Keep the same real pages while dragging, even when a preview empties one.
     const pageCount = floating ? getPageCount(base) : getPageCount(layout);
     const currentPage = Math.min(page, pageCount - 1);
@@ -227,6 +237,8 @@ export const useHomeGrid = ({
                 preferred?.widgetWidth ??
                 tileSize(id, { ...baseGrid, columns: getHomeWidgetLimit(id).width }).width,
             preferredHeight: preferred?.widgetHeight ?? 2,
+            requestedWidth: preferred?.widgetWidth ?? tileSize(id, { ...baseGrid, columns: getHomeWidgetLimit(id).width }).width,
+            requestedHeight: preferred?.widgetHeight ?? 2,
             next: null,
         };
         scroll.current.setPointerCapture(event.pointerId);
@@ -257,6 +269,9 @@ export const useHomeGrid = ({
             width: grid.columns < 3 || width === resize.width ? resize.preferredWidth : width,
             height: grid.rows < 2 || height === resize.height ? resize.preferredHeight : height,
         };
+        if (requested.width === resize.requestedWidth && requested.height === resize.requestedHeight) return;
+        resize.requestedWidth = requested.width;
+        resize.requestedHeight = requested.height;
         resize.next =
             requested.width === resize.preferredWidth && requested.height === resize.preferredHeight
                 ? null
@@ -272,7 +287,7 @@ export const useHomeGrid = ({
         if (scroll.current?.hasPointerCapture(resize.pointer))
             scroll.current.releasePointerCapture(resize.pointer);
         setResizingId(null);
-        if (!cancel && resize.next) void save(resize.next);
+        if (!cancel && resize.next) save(resize.next);
         else setDraft(null);
     };
 
@@ -331,6 +346,7 @@ export const useHomeGrid = ({
             origin,
             gridScale: getGridScale(tile),
             active: false,
+            placements: { base, grid: baseGrid, cells: new Map() },
             timer: setTimeout(() => {
                 const element = scroll.current;
                 if (!element || gesture.current !== press) return;
@@ -362,6 +378,8 @@ export const useHomeGrid = ({
         const press = gesture.current;
         if (!press) return null;
         clearTimeout(press.timer);
+        if (previewFrame.current !== null) cancelAnimationFrame(previewFrame.current);
+        previewFrame.current = null;
         gesture.current = null;
         stopEdge();
         const element = scroll.current;
@@ -376,23 +394,30 @@ export const useHomeGrid = ({
     };
 
     const clearGridPointer = () => {
+        if (gridPointerFrame.current !== null) cancelAnimationFrame(gridPointerFrame.current);
+        gridPointerFrame.current = null;
         pointerGrid.current?.style.removeProperty('--grid-pointer-x');
         pointerGrid.current?.style.removeProperty('--grid-pointer-y');
         pointerGrid.current = null;
     };
 
     const updateGridPointer = (clientX: number, clientY: number) => {
-        const element = scroll.current;
-        if (!element?.clientWidth) return;
-        const page = Math.round(element.scrollLeft / element.clientWidth);
-        const surface = element.querySelector<HTMLElement>(`[data-home-page-grid='${page}']`);
-        if (!surface) return;
-        if (pointerGrid.current !== surface) clearGridPointer();
-        pointerGrid.current = surface;
-        const bounds = surface.getBoundingClientRect();
-        const scale = getGridScale(surface);
-        surface.style.setProperty('--grid-pointer-x', `${(clientX - bounds.left) / scale}px`);
-        surface.style.setProperty('--grid-pointer-y', `${(clientY - bounds.top) / scale}px`);
+        gridPointer.current = { x: clientX, y: clientY };
+        if (gridPointerFrame.current !== null) return;
+        gridPointerFrame.current = requestAnimationFrame(() => {
+            gridPointerFrame.current = null;
+            const element = scroll.current;
+            if (!element?.clientWidth) return;
+            const page = Math.round(element.scrollLeft / element.clientWidth);
+            const surface = element.querySelector<HTMLElement>(`[data-home-page-grid='${page}']`);
+            if (!surface) return;
+            if (pointerGrid.current !== surface) clearGridPointer();
+            pointerGrid.current = surface;
+            const bounds = surface.getBoundingClientRect();
+            const scale = getGridScale(surface);
+            surface.style.setProperty('--grid-pointer-x', `${(gridPointer.current.x - bounds.left) / scale}px`);
+            surface.style.setProperty('--grid-pointer-y', `${(gridPointer.current.y - bounds.top) / scale}px`);
+        });
     };
 
     const getCell = (cell: HomeCell) => {
@@ -414,7 +439,7 @@ export const useHomeGrid = ({
         const origin = getCell({ page: index, row: 0, column: 0 });
         const first = origin?.getBoundingClientRect();
         if (!first?.width || !first.height) return null;
-        const { width, height } = tileSize(press.id, grid);
+        const { width, height } = tileSize(press.id, baseGrid);
         const scale = getGridScale(origin);
         const offsetScale = scale / press.gridScale;
         const cellWidth = first.width + gridGap * scale;
@@ -422,24 +447,30 @@ export const useHomeGrid = ({
         const column = Math.max(
             0,
             Math.min(
-                grid.columns - width,
+                baseGrid.columns - width,
                 Math.round((clientX - first.left - press.offsetX * offsetScale) / cellWidth),
             ),
         );
         const row = Math.max(
             0,
             Math.min(
-                grid.rows - height,
+                baseGrid.rows - height,
                 Math.round((clientY - first.top - press.offsetY * offsetScale) / cellHeight),
             ),
         );
         const source = base.find((slot) => slot.id === press.id);
         if (source?.page === index && source.row === row && source.column === column) return null;
+        if (press.placements.base !== base || press.placements.grid !== baseGrid) {
+            press.placements = { base, grid: baseGrid, cells: new Map() };
+        }
+        const key = cellKey({ page: index, row, column });
+        const cache = press.placements.cells;
+        if (cache.has(key)) return cache.get(key) ?? null;
         const cells = [{ page: index, row, column }];
         // If the exact slot is blocked on another page, use its nearest valid cell.
         if (source?.page !== index) {
-            for (let r = 0; r <= grid.rows - height; r++) {
-                for (let c = 0; c <= grid.columns - width; c++) {
+            for (let r = 0; r <= baseGrid.rows - height; r++) {
+                for (let c = 0; c <= baseGrid.columns - width; c++) {
                     if (r !== row || c !== column) cells.push({ page: index, row: r, column: c });
                 }
             }
@@ -448,10 +479,18 @@ export const useHomeGrid = ({
                     Math.hypot(a.row - row, a.column - column) - Math.hypot(b.row - row, b.column - column),
             );
         }
+        // Share a single budget across nearby candidates, not one per cell.
+        const budget = { remaining: 10_000 };
         for (const target of cells) {
-            const next = moveHomeTile(base, press.id, target, grid);
-            if (next) return { target, next };
+            if (budget.remaining <= 0) break;
+            const next = moveHomeTile(base, press.id, target, baseGrid, budget);
+            if (next) {
+                const placement = { target, next };
+                cache.set(key, placement);
+                return placement;
+            }
         }
+        cache.set(key, null);
         return null;
     };
 
@@ -459,6 +498,15 @@ export const useHomeGrid = ({
         const placement = placementAt(clientX, clientY, press);
         setHover(placement?.target ?? null);
         setDraft(placement?.next ?? null);
+    };
+
+    const schedulePreview = () => {
+        if (previewFrame.current !== null) return;
+        previewFrame.current = requestAnimationFrame(() => {
+            previewFrame.current = null;
+            const press = gesture.current;
+            if (press?.active) previewAt(lastPoint.current.x, lastPoint.current.y, press);
+        });
     };
 
     const updateDrag = (event: PointerEvent<HTMLDivElement>) => {
@@ -475,7 +523,7 @@ export const useHomeGrid = ({
         lastPoint.current = { x: event.clientX, y: event.clientY };
         x.set(event.clientX - press.offsetX);
         y.set(event.clientY - press.offsetY);
-        previewAt(event.clientX, event.clientY, press);
+        schedulePreview();
         const element = scroll.current;
         if (!element) return;
         const { left, right } = element.getBoundingClientRect();
@@ -492,7 +540,7 @@ export const useHomeGrid = ({
             requestAnimationFrame(() => {
                 if (gesture.current === press) {
                     updateGridPointer(lastPoint.current.x, lastPoint.current.y);
-                    previewAt(lastPoint.current.x, lastPoint.current.y, press);
+                    schedulePreview();
                 }
             });
         }, 420);
@@ -523,7 +571,7 @@ export const useHomeGrid = ({
         setLanding(press.id);
         setFloating(null);
         setHover(null);
-        if (next) void save(next);
+        if (next) save(next);
         else setDraft(null);
     };
 
@@ -557,8 +605,11 @@ export const useHomeGrid = ({
             window.removeEventListener('keydown', keydown);
             element.removeEventListener('touchmove', stopSwipe);
             clearBackgroundPress();
+            clearGridPointer();
             if (gesture.current) clearTimeout(gesture.current.timer);
             if (edgeTimer.current) clearTimeout(edgeTimer.current);
+            if (previewFrame.current !== null) cancelAnimationFrame(previewFrame.current);
+            previewFrame.current = null;
             gesture.current = null;
         };
     }, []);

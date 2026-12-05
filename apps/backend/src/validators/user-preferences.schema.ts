@@ -18,7 +18,7 @@ import {
     isHomeWallpaperId,
     widgetImageFits,
     maxWallpaperBlur
-} from '@nodus/shared'
+} from '@deskelio/shared'
 
 const coordinate = z.number().int().min(0).max(homeGridLimit - 1);
 

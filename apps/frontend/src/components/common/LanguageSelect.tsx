@@ -1,7 +1,7 @@
-import { useId } from 'react';
-import { useTranslation } from 'react-i18next';
-import { supportedLanguages, type Language } from '@nodus/shared';
-import { isLanguage } from '@/i18n';
+import { useId } from 'react'
+import { useTranslation } from 'react-i18next'
+import { supportedLanguages, type Language } from '@deskelio/shared'
+import { isLanguage } from '@/i18n'
 
 const languageNames: Record<Language, string> = {
     fr: 'Français',
@@ -16,13 +16,13 @@ const languageNames: Record<Language, string> = {
     ja: '日本語',
 };
 
-export default function LanguageSelect({
+const LanguageSelect = ({
     value,
     onChange,
 }: {
     value: Language;
     onChange: (language: Language) => void;
-}) {
+}) => {
     const id = useId();
     const { t } = useTranslation();
 
@@ -47,4 +47,6 @@ export default function LanguageSelect({
             </select>
         </div>
     );
-}
+};
+
+export default LanguageSelect;

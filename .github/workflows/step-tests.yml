@@ -1,60 +1,60 @@
 name: '🧪 Tests'
 
 on:
-  workflow_call:
+    workflow_call:
 
 permissions:
-  contents: read
+    contents: read
 
 jobs:
-  backend:
-    name: '⚙️ Back-End'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: '📥 Check out repository'
-        uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-      - name: '🟢 Set up Node.js'
-        uses: actions/setup-node@v7.1.0
-        with:
-          node-version: 24
-          package-manager-cache: false
-      - name: '📦 Set up pnpm'
-        uses: pnpm/action-setup@v6.1.1
-      - name: '📦 Install dependencies'
-        run: pnpm install --frozen-lockfile
-      - name: '📥 Restore shared package'
-        uses: actions/download-artifact@v8.0.2
-        with:
-          name: shared-package
-          path: packages/shared/dist
-      - name: '🐳 Test backend'
-        run: pnpm --filter @nodus/backend test
+    backend:
+        name: '⚙️ Back-End'
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - name: '📥 Check out repository'
+              uses: actions/checkout@v7.0.1
+              with:
+                  persist-credentials: false
+            - name: '🟢 Set up Node.js'
+              uses: actions/setup-node@v7.1.0
+              with:
+                  node-version: 24
+                  package-manager-cache: false
+            - name: '📦 Set up pnpm'
+              uses: pnpm/action-setup@v6.1.1
+            - name: '📦 Install dependencies'
+              run: pnpm install --frozen-lockfile
+            - name: '📥 Restore shared package'
+              uses: actions/download-artifact@v8.0.2
+              with:
+                  name: shared-package
+                  path: packages/shared/dist
+            - name: '🐳 Test backend'
+              run: pnpm --filter @deskelio/backend test
 
-  frontend:
-    name: '🌐 Front-End'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: '📥 Check out repository'
-        uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-      - name: '🟢 Set up Node.js'
-        uses: actions/setup-node@v7.1.0
-        with:
-          node-version: 24
-          package-manager-cache: false
-      - name: '📦 Set up pnpm'
-        uses: pnpm/action-setup@v6.1.1
-      - name: '📦 Install dependencies'
-        run: pnpm install --frozen-lockfile
-      - name: '📥 Restore shared package'
-        uses: actions/download-artifact@v8.0.2
-        with:
-          name: shared-package
-          path: packages/shared/dist
-      - name: '🌐 Test frontend'
-        run: pnpm --filter @nodus/frontend test
+    frontend:
+        name: '🌐 Front-End'
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - name: '📥 Check out repository'
+              uses: actions/checkout@v7.0.1
+              with:
+                  persist-credentials: false
+            - name: '🟢 Set up Node.js'
+              uses: actions/setup-node@v7.1.0
+              with:
+                  node-version: 24
+                  package-manager-cache: false
+            - name: '📦 Set up pnpm'
+              uses: pnpm/action-setup@v6.1.1
+            - name: '📦 Install dependencies'
+              run: pnpm install --frozen-lockfile
+            - name: '📥 Restore shared package'
+              uses: actions/download-artifact@v8.0.2
+              with:
+                  name: shared-package
+                  path: packages/shared/dist
+            - name: '🌐 Test frontend'
+              run: pnpm --filter @deskelio/frontend test

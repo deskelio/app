@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { UserFlags } from '@nodus/shared'
+import { describe, expect, it } from 'vitest'
+import { UserFlags } from '@deskelio/shared'
 
 import type { User } from '../src/entities/user.entity'
 import { TodoPolicy } from '../src/policies/todo.policy'

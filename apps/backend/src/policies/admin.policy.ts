@@ -1,4 +1,4 @@
-import { hasFlag, UserFlags } from '@nodus/shared'
+import { hasFlag, UserFlags } from '@deskelio/shared'
 import type { User } from '../entities/user.entity'
 
 export class AdminPolicy {

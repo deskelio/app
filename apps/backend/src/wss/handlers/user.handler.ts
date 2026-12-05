@@ -1,4 +1,4 @@
-import { normalizeUserPreferences } from '@nodus/shared'
+import { normalizeUserPreferences } from '@deskelio/shared'
 import { AuthService } from '../../services/auth.service'
 import { UserService } from '../../services/user.service'
 import { UserPolicy } from '../../policies/user.policy'

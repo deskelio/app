@@ -12,12 +12,12 @@ COPY packages/shared/package.json ./packages/shared/package.json
 RUN pnpm install --frozen-lockfile
 COPY packages/shared ./packages/shared
 COPY apps/frontend ./apps/frontend
-RUN pnpm --filter @nodus/shared build && pnpm --filter @nodus/frontend build
+RUN pnpm --filter @deskelio/shared build \
+    && VITE_API_URL=/api pnpm --filter @deskelio/frontend build
 
-FROM nginxinc/nginx-unprivileged:stable-alpine AS runtime
+FROM nginx:stable-alpine AS runtime
 COPY apps/frontend/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /workspace/apps/frontend/dist /usr/share/nginx/html
-USER 101
 EXPOSE 8080
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
     CMD wget -q -O /dev/null http://127.0.0.1:8080/health || exit 1

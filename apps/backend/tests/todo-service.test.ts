@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { todoRepository } from '../src/repositories/todo.repository'
 import { TodoService } from '../src/services/todo.service'
 import { eventBus } from '../src/bus'

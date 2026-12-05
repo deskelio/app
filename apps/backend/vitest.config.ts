@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitest/config';
+import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
     test: {
@@ -14,7 +14,7 @@ export default defineConfig({
             DB_PORT: '5432',
             DB_USERNAME: 'test',
             DB_PASSWORD: 'test',
-            DB_DATABASE: 'nodus_test',
+            DB_DATABASE: 'deskelio_test',
             DB_AUTO_SYNC: 'false',
             PORT: '3000',
             WEB_ORIGINS: 'http://localhost:5173',

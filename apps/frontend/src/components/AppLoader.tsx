@@ -1,12 +1,12 @@
-import { Suspense } from 'react';
-import ErrorBoundary from '@/components/ErrorBoundary';
-import { Navigate, useParams } from 'react-router';
-import { getAppDefinition, canAccessApp } from '@/utils/mini-apps';
-import { useAuth } from '@/contexts/AuthContext';
-import { useTranslation } from 'react-i18next';
-import ProgressBar from '@/components/common/ProgresBar';
+import { Suspense } from 'react'
+import ErrorBoundary from '@/components/ErrorBoundary'
+import { Navigate, useParams } from 'react-router'
+import { getAppDefinition, canAccessApp } from '@/utils/mini-apps'
+import { useAuth } from '@/contexts/AuthContext'
+import { useTranslation } from 'react-i18next'
+import ProgressBar from '@/components/common/ProgresBar'
 
-function AppLoading() {
+const AppLoading = () => {
     const { t } = useTranslation();
 
     return (
@@ -16,9 +16,9 @@ function AppLoading() {
             </div>
         </div>
     );
-}
+};
 
-export default function AppLoader() {
+const AppLoader = () => {
     const { appId } = useParams();
     const { user } = useAuth();
     const app = getAppDefinition(appId);
@@ -34,4 +34,6 @@ export default function AppLoader() {
             </Suspense>
         </ErrorBoundary>
     );
-}
+};
+
+export default AppLoader;

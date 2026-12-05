@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import type { ElementType, ComponentPropsWithoutRef } from 'react';
+import { useEffect, useState } from 'react'
+import type { ElementType, ComponentPropsWithoutRef } from 'react'
 
 interface ScrambleTextOwnProps {
     text: string;
@@ -27,12 +27,12 @@ const scramble = (text: string, revealed: number) => {
         .join('');
 };
 
-function ScrambleAnimation<T extends ElementType = 'span'>({
+const ScrambleAnimation = <T extends ElementType = 'span'>({
     text,
     duration = 500,
     as,
     ...props
-}: ScrambleTextProps<T>) {
+}: ScrambleTextProps<T>) => {
     const Component = as ?? 'span';
     const [display, setDisplay] = useState(() => scramble(text, 0));
 
@@ -55,8 +55,10 @@ function ScrambleAnimation<T extends ElementType = 'span'>({
     }, [text, duration]);
 
     return <Component {...props}>{display}</Component>;
-}
+};
 
-export default function ScrambleText<T extends ElementType = 'span'>(props: ScrambleTextProps<T>) {
+const ScrambleText = <T extends ElementType = 'span'>(props: ScrambleTextProps<T>) => {
     return <ScrambleAnimation<T> {...props} key={JSON.stringify([props.text, props.duration ?? 500])} />;
-}
+};
+
+export default ScrambleText;

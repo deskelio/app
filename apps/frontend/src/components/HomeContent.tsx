@@ -1,11 +1,11 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import { getHomeGridField, getHomeGridSize } from '@/utils/home-grid';
-import { HomeSettingsForm } from '@/components/HomeSettingsForm';
-import WidgetSettingsDialog from '@/components/WidgetSettingsDialog';
-import HomeGrid from './home/HomeGrid';
-import type { MouseEvent, RefObject } from 'react';
-import type { UserPreferences } from '@nodus/shared';
-import type { MiniApp, MiniAppState } from '@/contexts/MiniAppContext';
+import { useLayoutEffect, useRef, useState } from 'react'
+import { getHomeGridField, getHomeGridSize } from '@/utils/layout'
+import { HomeSettingsForm } from '@/components/HomeSettingsForm'
+import WidgetSettingsDialog from '@/components/WidgetSettingsDialog'
+import HomeGrid from './home/HomeGrid'
+import type { MouseEvent, RefObject } from 'react'
+import type { UserPreferences } from '@deskelio/shared'
+import type { MiniApp, MiniAppState } from '@/contexts/MiniAppContext'
 
 export type HomeSettingsSection = 'wallpaper' | 'widgets';
 export type HomeContentProps = {
@@ -21,7 +21,7 @@ export type HomeContentProps = {
 
 const footerHeight = 80;
 
-export default function HomeContent(props: HomeContentProps) {
+const HomeContent = (props: HomeContentProps) => {
     const frame = useRef<HTMLDivElement>(null);
     const [size, setSize] = useState({ width: 0, height: 0 });
     const [settingsSection, setSettingsSection] = useState<HomeSettingsSection | null>(null);
@@ -64,4 +64,6 @@ export default function HomeContent(props: HomeContentProps) {
             )}
         </div>
     );
-}
+};
+
+export default HomeContent;

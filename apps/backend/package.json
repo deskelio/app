@@ -1,7 +1,7 @@
 {
-	"name": "@nodus/backend",
+	"name": "@deskelio/backend",
 	"version": "0.0.0",
-	"description": "Nodus REST API and WebSocket gateway",
+	"description": "Deskelio REST API and WebSocket gateway",
 	"private": true,
 	"license": "MIT",
 	"type": "module",
@@ -20,7 +20,7 @@
 		"test:watch": "vitest"
 	},
 	"dependencies": {
-		"@nodus/shared": "workspace:*",
+		"@deskelio/shared": "workspace:*",
 		"argon2": "^0.45.2",
 		"cookie-parser": "^1.4.7",
 		"cors": "^2.8.6",

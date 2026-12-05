@@ -1,11 +1,11 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import Checkbox from '@/components/common/Checkbox';
-import Dialog from '@/components/Dialog';
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import Checkbox from '@/components/common/Checkbox'
+import Dialog from '@/components/Dialog'
 
 type Props = { checked: boolean; onChange: (checked: boolean) => void };
 
-export default function TermsAcceptance({ checked, onChange }: Props) {
+const TermsAcceptance = ({ checked, onChange }: Props) => {
     const { t } = useTranslation();
     const [open, setOpen] = useState(false);
 
@@ -34,4 +34,6 @@ export default function TermsAcceptance({ checked, onChange }: Props) {
             )}
         </>
     );
-}
+};
+
+export default TermsAcceptance;

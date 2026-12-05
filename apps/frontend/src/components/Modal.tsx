@@ -1,5 +1,31 @@
-import { AnimatePresence, motion, type HTMLMotionProps } from 'motion/react';
-import { cn } from '@/utils/cn';
+import { AnimatePresence, motion, type HTMLMotionProps } from 'motion/react'
+import { cn } from '@/utils/cn'
+
+export const Modal = ({ children, className, ...props }: HTMLMotionProps<'div'>) => {
+    return (
+        <AnimatePresence mode='wait'>
+            <motion.div
+                {...props}
+                initial={{
+                    opacity: 0
+                }}
+                animate={{
+                    opacity: [0, 1, 1, 0, 1, 0, 1]
+                }}
+                transition={{
+                    duration: 0.27,
+                    times: [0, 0.15, 0.3, 0.45, 0.6, 0.75, 1]
+                }}
+                className={cn(
+                    'relative border overflow-hidden border-theme-border/40 bg-theme-panel/90 border-y min-h-0 overflow-y-auto',
+                    className
+                )}
+            >
+                {children}
+            </motion.div>
+        </AnimatePresence>
+    );
+};
 
 Modal.Header = ({ children, className, ...props }: React.HTMLAttributes<HTMLDivElement>) => {
     return (
@@ -33,29 +59,3 @@ Modal.Footer = ({ children, className, ...props }: React.HTMLAttributes<HTMLDivE
         </div>
     );
 };
-
-export function Modal({ children, className, ...props }: HTMLMotionProps<'div'>) {
-    return (
-        <AnimatePresence mode='wait'>
-            <motion.div
-                {...props}
-                initial={{
-                    opacity: 0
-                }}
-                animate={{
-                    opacity: [0, 1, 1, 0, 1, 0, 1]
-                }}
-                transition={{
-                    duration: 0.27,
-                    times: [0, 0.15, 0.3, 0.45, 0.6, 0.75, 1]
-                }}
-                className={cn(
-                    'relative border overflow-hidden border-theme-border/40 bg-theme-panel/90 border-y min-h-0 overflow-y-auto',
-                    className
-                )}
-            >
-                {children}
-            </motion.div>
-        </AnimatePresence>
-    );
-}

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { defaultUserPreferences, type UserPreferences } from '@nodus/shared'
+import { defaultUserPreferences, type UserPreferences } from '@deskelio/shared'
 import { useAuth } from '@/contexts/AuthContext'
 import { useGateway } from '@/hooks/useGateway'
 import { extractImagePalette, type ImagePalette } from '@/utils/image-palette'
@@ -57,7 +57,7 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
         if (!source) return;
 
         let active = true;
-        void extractImagePalette(source).then((palette) => {
+        extractImagePalette(source).then((palette) => {
             if (active) setResult({ source, palette });
         });
         return () => { active = false; };

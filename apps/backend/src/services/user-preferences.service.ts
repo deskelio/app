@@ -1,4 +1,4 @@
-import { getHomeWidgetKind, homeWallpaperFields, widgetImageFields } from '@nodus/shared'
+import { getHomeWidgetKind, homeWallpaperFields, widgetImageFields } from '@deskelio/shared'
 import type { UpdateUserPreferencesInput } from '../validators/user-preferences.schema'
 import { HttpError } from '../utils/http-errors'
 import { imageExists, removeImage, storeImage } from '../utils/image'

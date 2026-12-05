@@ -1,7 +1,7 @@
 {
-    "name": "@nodus/shared",
+    "name": "@deskelio/shared",
     "version": "0.0.0",
-    "description": "Shared types, preferences and gateway protocol for Nodus",
+    "description": "Shared types, preferences and gateway protocol for Deskelio",
     "private": true,
     "type": "module",
     "exports": {

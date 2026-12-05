@@ -1,9 +1,9 @@
-import { getHomeWallpaperFilename } from '@nodus/shared';
-import { api } from '@/utils/axios';
+import { getHomeWallpaperFilename } from '@deskelio/shared'
+import { api } from '@/utils/axios'
 
 export const maxWallpaperBytes = 10 * 1024 * 1024;
 
-export function getWallpaperUrl(id: string | null): string | null {
+export const getWallpaperUrl = (id: string | null): string | null => {
     const filename = getHomeWallpaperFilename(id);
     if (!filename) {
         return null;
@@ -12,4 +12,4 @@ export function getWallpaperUrl(id: string | null): string | null {
     const base = new URL(api.defaults.baseURL ?? '/api', window.location.href);
 
     return new URL(`/public/images/${filename}`, base.origin).href;
-}
+};

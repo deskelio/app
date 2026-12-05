@@ -1,14 +1,14 @@
-import { useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
-import { getWallpaperUrl } from '@/utils/wallpaper';
-import { useTheme } from '@/contexts/ThemeContext';
+import { useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
+import { getWallpaperUrl } from '@/utils/wallpaper'
+import { useTheme } from '@/contexts/ThemeContext'
 
 interface HomeWallpaperProps {
     wallpaper: string | null;
     blur: number;
 }
 
-export default function HomeWallpaper({ wallpaper, blur }: HomeWallpaperProps) {
+const HomeWallpaper = ({ wallpaper, blur }: HomeWallpaperProps) => {
     const [failedSource, setFailedSource] = useState<string | null>(null);
     const [loaded, setLoaded] = useState<{ source: string; blink: boolean } | null>(null);
     const { claimWallpaperReveal } = useTheme();
@@ -37,4 +37,6 @@ export default function HomeWallpaper({ wallpaper, blur }: HomeWallpaperProps) {
         </div>
         <div className='absolute inset-0 bg-black/35' />
     </motion.div>;
-}
+};
+
+export default HomeWallpaper;

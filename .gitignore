@@ -69,6 +69,7 @@ web_modules/
 .env
 .env.*
 !.env.example
+!.env.prod.example
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache
@@ -144,6 +145,9 @@ vite.config.ts.timestamp-*
 
 # Astro generated types
 .astro/
+
+# Persistent VPS uploads
+/uploads/
 
 # Uploaded wallpapers
 apps/backend/uploads/

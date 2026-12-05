@@ -1,29 +1,29 @@
-import { useRef, useState, type ChangeEvent } from 'react';
-import { useTranslation } from 'react-i18next';
-import RangeSlider from '@/components/common/RangeSlider';
-import { motion, useReducedMotion } from 'motion/react';
-import { LuImagePlus, LuTrash2, LuUndo2 } from 'react-icons/lu';
+import { useRef, useState, type ChangeEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import RangeSlider from '@/components/common/RangeSlider'
+import { motion, useReducedMotion } from 'motion/react'
+import { LuImagePlus, LuTrash2, LuUndo2 } from 'react-icons/lu'
 
 import {
     defaultUserPreferences,
     maxWallpaperBlur,
     homeWallpaperFields,
     type HomeWallpaperField,
-} from '@nodus/shared';
+} from '@deskelio/shared'
 
-import SettingsForm from '@/components/forms/SettingsForm';
-import FormActionsSection from '@/components/forms/FormActionsSection';
+import SettingsForm from '@/components/forms/SettingsForm'
+import FormActionsSection from '@/components/forms/FormActionsSection'
 
-import { useThemePreview } from '@/contexts/ThemeContext';
-import { useAuth } from '@/contexts/AuthContext';
+import { useThemePreview } from '@/contexts/ThemeContext'
+import { useAuth } from '@/contexts/AuthContext'
 
-import { maxWallpaperBytes } from '@/utils/wallpaper';
-import { useWallpaperDraft } from '@/hooks/useWallpaperDraft';
-import { UserAPI } from '@/api/UserAPI';
-import ScrambleText from '@/components/ScrambleText';
-import Dialog from '@/components/Dialog';
-import { translateError } from '@/i18n';
-import { getApiErrorCode } from '@/utils/api-error';
+import { maxWallpaperBytes } from '@/utils/wallpaper'
+import { useWallpaperDraft } from '@/hooks/useWallpaperDraft'
+import { UserAPI } from '@/api/UserAPI'
+import ScrambleText from '@/components/ScrambleText'
+import Dialog from '@/components/Dialog'
+import { translateError } from '@/i18n'
+import { getApiErrorCode } from '@/utils/api-error'
 
 const WallpaperPreviewImage = ({ source, label, blur }: { source: string; label: string; blur: number }) => {
     const [loaded, setLoaded] = useState(false);
@@ -174,7 +174,7 @@ const BlurSection = ({ blur, onChange }: BlurSectionProps) => {
     );
 };
 
-export function HomeSettingsForm({ onClose }: { onClose: () => void }) {
+export const HomeSettingsForm = ({ onClose }: { onClose: () => void }) => {
     const { user, getUser } = useAuth();
     const { t } = useTranslation();
 
@@ -298,4 +298,4 @@ export function HomeSettingsForm({ onClose }: { onClose: () => void }) {
             <div className='p-4 sm:p-6'>{form}</div>
         </Dialog>
     );
-}
+};

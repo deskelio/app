@@ -1,7 +1,8 @@
-import i18n from 'i18next';
-import { initReactI18next } from 'react-i18next';
-import { supportedLanguages, type Language } from '@nodus/shared';
-import en from './langs/en.json';
+import i18n from 'i18next'
+import { initReactI18next } from 'react-i18next'
+import { supportedLanguages, type Language } from '@deskelio/shared'
+import en from './langs/en.json'
+import { miniAppBackend } from './mini-app-backend'
 
 const languages = import.meta.glob<{ default: Record<string, unknown> }>('./langs/*.json', { eager: true });
 const resources = Object.fromEntries(Object.entries(languages).map(([file, module]) => [
@@ -9,11 +10,11 @@ const resources = Object.fromEntries(Object.entries(languages).map(([file, modul
     { translation: module.default },
 ]));
 
-export function isLanguage(value: unknown): value is Language {
+export const isLanguage = (value: unknown): value is Language => {
     return supportedLanguages.some((language) => language === value);
-}
+};
 
-export function getGuestLanguage(): Language {
+export const getGuestLanguage = (): Language => {
     try {
         const stored = localStorage.getItem('language');
 
@@ -31,20 +32,21 @@ export function getGuestLanguage(): Language {
         }
     }
     return 'en';
-}
+};
 
-export function setGuestLanguage(language: Language) {
+export const setGuestLanguage = (language: Language) => {
     try {
         localStorage.setItem('language', language);
     } catch {
         // Keep changing the current language when persistence is unavailable.
     }
 
-    void i18n.changeLanguage(language);
-}
+    i18n.changeLanguage(language);
+};
 
-void i18n.use(initReactI18next).init({
+i18n.use(miniAppBackend).use(initReactI18next).init({
     resources,
+    partialBundledLanguages: true,
     lng: getGuestLanguage(),
     fallbackLng: 'en',
     supportedLngs: [...supportedLanguages],
@@ -66,10 +68,10 @@ updateDocumentLanguage(i18n.language);
 
 i18n.on('languageChanged', updateDocumentLanguage);
 
-export function translateError(code: string): string {
+export const translateError = (code: string): string => {
     const key = Object.hasOwn(en.errors, code) ? (code as keyof typeof en.errors) : 'SERVER_ERROR';
 
     return i18n.t(`errors.${key}`);
-}
+};
 
 export default i18n;

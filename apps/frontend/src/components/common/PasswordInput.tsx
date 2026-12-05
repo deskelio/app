@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import type { InputHTMLAttributes } from 'react';
-import { cn } from '@/utils/cn';
-import ScrambleText from '../ScrambleText';
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { InputHTMLAttributes } from 'react'
+import { cn } from '@/utils/cn'
+import ScrambleText from '../ScrambleText'
 
 interface PasswordInputProps extends InputHTMLAttributes<HTMLInputElement> {
     label: string;
@@ -10,23 +10,23 @@ interface PasswordInputProps extends InputHTMLAttributes<HTMLInputElement> {
     showLabelError?: boolean;
 }
 
-export default function PasswordInput({
+const PasswordInput = ({
     id,
     label,
     error,
     showLabelError = true,
     className,
     ...props
-}: PasswordInputProps) {
+}: PasswordInputProps) => {
     const { t } = useTranslation();
     const [visible, setVisible] = useState(false);
 
     return (
-        <div className="space-y-3">
-            <label className="flex flex-col gap-2 text-xs font-bold uppercase tracking-widest text-theme-highlight">
+        <div className='space-y-3'>
+            <label className='flex flex-col gap-2 text-xs font-bold uppercase tracking-widest text-theme-highlight'>
                 <ScrambleText text={label} duration={5000} />
 
-                <div className="relative">
+                <div className='relative'>
                     <input
                         id={id}
                         type={visible ? 'text' : 'password'}
@@ -43,8 +43,8 @@ export default function PasswordInput({
                     />
 
                     <ScrambleText
-                        as="button"
-                        type="button"
+                        as='button'
+                        type='button'
                         onClick={(event) => {
                             event.preventDefault();
 
@@ -61,8 +61,10 @@ export default function PasswordInput({
             </label>
 
             {showLabelError && error && error.length > 0 && (
-                <ScrambleText as="p" className="text-red-400 text-xs mt-1.5" text={error} />
+                <ScrambleText as='p' className='text-red-400 text-xs mt-1.5' text={error} />
             )}
         </div>
     );
-}
+};
+
+export default PasswordInput;

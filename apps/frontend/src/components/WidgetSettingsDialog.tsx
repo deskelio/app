@@ -1,18 +1,18 @@
-import { useEffect, useLayoutEffect, useRef, useState, type SubmitEvent } from 'react';
-import { useTranslation } from 'react-i18next';
-import { LuClock3, LuCloudSun, LuImage, LuPlus, LuTrash2 } from 'react-icons/lu';
-import { getHomeWidgetKind, homeWidgetsLimit, widgetImageFields, widgetImageFits, type HomeWidget, type HomeWidgetId, type HomeWidgetKind, type WidgetImageFit } from '@nodus/shared';
-import { UserAPI } from '@/api/UserAPI';
-import { useAuth } from '@/contexts/AuthContext';
-import { translateError } from '@/i18n';
-import { getApiErrorCode } from '@/utils/api-error';
-import { getWallpaperUrl, maxWallpaperBytes } from '@/utils/wallpaper';
-import Button from '@/components/common/Button';
-import TextInput from '@/components/common/TextInput';
-import SettingsForm from '@/components/forms/SettingsForm';
-import FormActionsSection from '@/components/forms/FormActionsSection';
-import Dialog from './Dialog';
-import WeatherLocationPicker from './WeatherLocationPicker';
+import { useEffect, useLayoutEffect, useRef, useState, type SubmitEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { LuClock3, LuCloudSun, LuImage, LuPlus, LuTrash2 } from 'react-icons/lu'
+import { getHomeWidgetKind, homeWidgetsLimit, widgetImageFields, widgetImageFits, type HomeWidget, type HomeWidgetId, type HomeWidgetKind, type WidgetImageFit } from '@deskelio/shared'
+import { UserAPI } from '@/api/UserAPI'
+import { useAuth } from '@/contexts/AuthContext'
+import { translateError } from '@/i18n'
+import { getApiErrorCode } from '@/utils/api-error'
+import { getWallpaperUrl, maxWallpaperBytes } from '@/utils/wallpaper'
+import Button from '@/components/common/Button'
+import TextInput from '@/components/common/TextInput'
+import SettingsForm from '@/components/forms/SettingsForm'
+import FormActionsSection from '@/components/forms/FormActionsSection'
+import Dialog from './Dialog'
+import WeatherLocationPicker from './WeatherLocationPicker'
 
 const catalog = [
     { kind: 'clock', category: 'utilities', Icon: LuClock3 },
@@ -25,16 +25,16 @@ type WidgetDraft = HomeWidget & { file?: File };
 const button = 'w-auto min-h-10 border border-theme-border/40 px-3 py-1 text-xs text-theme-highlight hover:border-theme-accent focus-visible:ring-2 focus-visible:ring-theme-accent';
 const searchKey = (value: string) => value.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').trim();
 
-function newWidgetId(kind: HomeWidgetKind): HomeWidgetId {
+const newWidgetId = (kind: HomeWidgetKind): HomeWidgetId => {
     if (crypto.randomUUID) return `${kind}:${crypto.randomUUID()}`;
     const bytes = crypto.getRandomValues(new Uint8Array(16));
     bytes[6] = (bytes[6] & 15) | 64;
     bytes[8] = (bytes[8] & 63) | 128;
     const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
     return `${kind}:${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-}
+};
 
-function WidgetImagePreview({ file, image, fit, alt }: { file?: File; image: string | null; fit: WidgetImageFit; alt: string }) {
+const WidgetImagePreview = ({ file, image, fit, alt }: { file?: File; image: string | null; fit: WidgetImageFit; alt: string }) => {
     const imageRef = useRef<HTMLImageElement>(null);
     useEffect(() => {
         const element = imageRef.current;
@@ -51,9 +51,9 @@ function WidgetImagePreview({ file, image, fit, alt }: { file?: File; image: str
     }, [file, image]);
     return <img ref={imageRef} alt={alt} style={{ objectFit: fit }}
         className='h-24 w-40 max-w-full self-start border border-theme-border/30 bg-theme-surface/90' />;
-}
+};
 
-export default function WidgetSettingsDialog({ onClose }: { onClose: () => void }) {
+const WidgetSettingsDialog = ({ onClose }: { onClose: () => void }) => {
     const { t } = useTranslation();
     const { user } = useAuth();
     const [original] = useState(() => user?.preferences.homeWidgets ?? []);
@@ -81,12 +81,12 @@ export default function WidgetSettingsDialog({ onClose }: { onClose: () => void 
     const results = catalog.filter(({ kind, category: group }) => (category === 'all' || category === group) &&
         searchKey(`${t(`home.${kind}`)} ${t(`home.widgetDescriptions.${kind}`)}`).includes(searchKey(query)));
 
-    function change(id: HomeWidgetId, patch: Partial<WidgetDraft>) {
+    const change = (id: HomeWidgetId, patch: Partial<WidgetDraft>) => {
         setError(null);
         setDraft((widgets) => widgets.map((widget) => widget.id === id ? { ...widget, ...patch } : widget));
-    }
+    };
 
-    async function save(event: SubmitEvent<HTMLFormElement>) {
+    const save = async (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
         if (pending || !canSave) return;
         setPending(true);
@@ -103,7 +103,7 @@ export default function WidgetSettingsDialog({ onClose }: { onClose: () => void 
         } catch (failure) {
             setError(translateError(getApiErrorCode(failure)));
         } finally { setPending(false); }
-    }
+    };
 
     return <Dialog title={t('homeSettings.widgets')} isPending={pending} onClose={onClose}>
         <div className='p-4 sm:p-6'>
@@ -187,4 +187,6 @@ export default function WidgetSettingsDialog({ onClose }: { onClose: () => void 
             </SettingsForm>
         </div>
     </Dialog>;
-}
+};
+
+export default WidgetSettingsDialog;

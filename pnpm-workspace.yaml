@@ -7,6 +7,6 @@ allowBuilds:
   esbuild: true
 
 overrides:
-  'cross-spawn@^7.0.0': '7.1.0'
-  # Nodus uses node-vibrant/browser only.
+  'cross-spawn@^7.0.0': '7.1.1'
+  # Deskelio uses node-vibrant/browser only.
   'node-vibrant@4.0.4>@vibrant/image-node': '-'

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, type HTMLAttributes } from 'react';
-import { cn } from '@/utils/cn';
+import { useEffect, useMemo, useState, type HTMLAttributes } from 'react'
+import { cn } from '@/utils/cn'
 
 interface ProgressBarBaseProps extends Omit<HTMLAttributes<HTMLDivElement>, 'role'> {
     label?: string;
@@ -38,7 +38,7 @@ const generateInfinitePattern = (segments: number, activeSegments = 3) => {
     );
 };
 
-function ProgressBarContent({
+const ProgressBarContent = ({
     value = 0,
     max = 100,
     label,
@@ -49,7 +49,7 @@ function ProgressBarContent({
     activeSegmentsCount = 3,
     duration = 250,
     ...props
-}: ProgressBarProps | InfiniteProgressBarProps) {
+}: ProgressBarProps | InfiniteProgressBarProps) => {
     const [step, setStep] = useState(0);
     const INFINITE_PATTERN = useMemo(
         () => generateInfinitePattern(segments, activeSegmentsCount),
@@ -74,13 +74,13 @@ function ProgressBarContent({
 
     return (
         <div {...props} className={cn('flex w-full flex-col gap-2', className)}>
-            <div className="flex items-center justify-between">
-                <label className="text-sm text-theme-text">{label}</label>
+            <div className='flex items-center justify-between'>
+                <label className='text-sm text-theme-text'>{label}</label>
 
-                {!infinite && <span className="text-sm text-theme-accent">{Math.round(percentage)}%</span>}
+                {!infinite && <span className='text-sm text-theme-accent'>{Math.round(percentage)}%</span>}
             </div>
 
-            <div role="progressbar" className="flex w-full gap-1">
+            <div role='progressbar' className='flex w-full gap-1'>
                 {Array.from(
                     {
                         length: segments
@@ -101,11 +101,13 @@ function ProgressBarContent({
                 )}
             </div>
 
-            {error && <p className="text-sm text-red-500">{error}</p>}
+            {error && <p className='text-sm text-red-500'>{error}</p>}
         </div>
     );
-}
+};
 
-export default function ProgressBar(props: ProgressBarProps | InfiniteProgressBarProps) {
+const ProgressBar = (props: ProgressBarProps | InfiniteProgressBarProps) => {
     return <ProgressBarContent {...props} key={props.infinite ? 'infinite' : 'determinate'} />;
-}
+};
+
+export default ProgressBar;

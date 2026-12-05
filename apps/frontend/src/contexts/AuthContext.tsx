@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { normalizeUserPreferences } from '@nodus/shared'
+import { normalizeUserPreferences } from '@deskelio/shared'
 import type { User } from '@/types/user'
 import { useGateway } from '@/hooks/useGateway'
 
@@ -20,7 +20,7 @@ const normalizeUser = (user: User | null) => {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-export function AuthProvider({ children }: { children: ReactNode; }) {
+export const AuthProvider = ({ children }: { children: ReactNode; }) => {
     const source = useGateway((state) => state.user);
 
     const [session, setSession] = useState(() => ({
@@ -63,9 +63,9 @@ export function AuthProvider({ children }: { children: ReactNode; }) {
             {children}
         </AuthContext.Provider>
     );
-}
+};
 
-export function useAuth() {
+export const useAuth = () => {
     const context = useContext(AuthContext);
 
     if (!context) {
@@ -73,4 +73,4 @@ export function useAuth() {
     }
 
     return context;
-}
+};

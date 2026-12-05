@@ -1,20 +1,20 @@
-import { useActionState, useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router';
-import { AnimatePresence } from 'motion/react';
-import { useTranslation } from 'react-i18next';
+import { useActionState, useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router'
+import { AnimatePresence } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 
-import { isLanguage, setGuestLanguage, translateError } from '@/i18n';
-import LanguageSelect from '@/components/common/LanguageSelect';
-import TermsAcceptance from '@/components/TermsAcceptance';
-import PasswordInput from '@/components/common/PasswordInput';
-import ProgressBar from '@/components/common/ProgresBar';
-import Button from '@/components/common/Button';
-import TextInput from '@/components/common/TextInput';
-import ScrambleText from '@/components/ScrambleText';
-import { Modal } from '@/components/Modal';
-import { getApiErrorCode } from '@/utils/api-error';
-import { AuthAPI } from '@/api/AuthAPI';
-import { useGateway } from '@/hooks/useGateway';
+import { isLanguage, setGuestLanguage, translateError } from '@/i18n'
+import LanguageSelect from '@/components/common/LanguageSelect'
+import TermsAcceptance from '@/components/TermsAcceptance'
+import PasswordInput from '@/components/common/PasswordInput'
+import ProgressBar from '@/components/common/ProgresBar'
+import Button from '@/components/common/Button'
+import TextInput from '@/components/common/TextInput'
+import ScrambleText from '@/components/ScrambleText'
+import { Modal } from '@/components/Modal'
+import { getApiErrorCode } from '@/utils/api-error'
+import { AuthAPI } from '@/api/AuthAPI'
+import { useGateway } from '@/hooks/useGateway'
 
 interface AuthFormState {
     username: string;
@@ -24,10 +24,6 @@ interface AuthFormState {
 
 export default function AuthPage() {
     const { pathname } = useLocation();
-    return <AuthPageContent key={pathname} pathname={pathname} />;
-}
-
-function AuthPageContent({ pathname }: { pathname: string }) {
     const [acceptedTerms, setAcceptedTerms] = useState(false);
     const { t, i18n } = useTranslation();
     const status = useGateway((state) => state.status);
@@ -49,45 +45,40 @@ function AuthPageContent({ pathname }: { pathname: string }) {
     const type = pathname.endsWith('/register') ? 'register' : 'login';
     const isLogin = type === 'login';
 
-    const [state, submitAction, isLoading] = useActionState<AuthFormState, FormData>(
-        async (_previousState, formData) => {
-            const username = String(formData.get('username') ?? '');
-            const password = String(formData.get('password') ?? '');
+    const [state, submitAction, isLoading] = useActionState<AuthFormState, FormData>(async (_previousState, formData) => {
+        const username = String(formData.get('username') ?? '');
+        const password = String(formData.get('password') ?? '');
 
-            try {
-                if (isLogin) {
-                    await AuthAPI.login({ username, password });
-                } else {
-                    if (!acceptedTerms) throw { code: 'TERMS_REQUIRED' };
-                    const confirmation = String(formData.get('password_confirmation') ?? '');
-                    if (password !== confirmation) throw { code: 'PASSWORD_MISMATCH' };
-                    await AuthAPI.register({
-                        username,
-                        password,
-                        password_confirmation: confirmation,
-                        acceptedTerms,
-                    });
+        try {
+            if (isLogin) {
+                await AuthAPI.login({ username, password });
+            } else {
+                if (!acceptedTerms) {
+                    throw { code: 'TERMS_REQUIRED' };
                 }
 
-                return {
-                    username: '',
-                    password: '',
-                    error: null,
-                };
-            } catch (failure) {
-                return {
+                const confirmation = String(formData.get('password_confirmation') ?? '');
+                if (password !== confirmation) {
+                    throw { code: 'PASSWORD_MISMATCH' };
+                }
+
+                await AuthAPI.register({
                     username,
-                    password: isLogin ? '' : password,
-                    error: getApiErrorCode(failure),
-                };
+                    password,
+                    password_confirmation: confirmation,
+                    acceptedTerms
+                });
             }
-        },
-        {
-            username: '',
-            password: '',
-            error: null,
-        },
-    );
+
+            return { username: '', password: '', error: null };
+        } catch (failure) {
+            return {
+                username,
+                password: isLogin ? '' : password,
+                error: getApiErrorCode(failure)
+            };
+        }
+    }, { username: '', password: '', error: null });
 
     const error = state.error;
     const showProgress = isLoading || (status === 'connecting' && !unavailable);
@@ -105,10 +96,10 @@ function AuthPageContent({ pathname }: { pathname: string }) {
                                 unavailable
                                     ? 'auth.reconnectProtocol'
                                     : transition === 'logout'
-                                      ? 'auth.logoutProtocol'
-                                      : isLogin
-                                        ? 'auth.loginProtocol'
-                                        : 'auth.registerProtocol',
+                                        ? 'auth.logoutProtocol'
+                                        : isLogin
+                                            ? 'auth.loginProtocol'
+                                            : 'auth.registerProtocol',
                             )}
                             duration={850}
                         />
@@ -120,8 +111,8 @@ function AuthPageContent({ pathname }: { pathname: string }) {
                                 unavailable
                                     ? 'auth.offline'
                                     : showProgress
-                                      ? 'common.loading'
-                                      : 'auth.online',
+                                        ? 'common.loading'
+                                        : 'auth.online',
                             )}
                             duration={1250}
                         />
@@ -175,9 +166,7 @@ function AuthPageContent({ pathname }: { pathname: string }) {
                                         id='password'
                                         name='password'
                                         placeholder='********'
-                                        autoComplete={
-                                            isLogin ? 'current-password webauthn' : 'new-password webauthn'
-                                        }
+                                        autoComplete={isLogin ? 'current-password webauthn' : 'new-password webauthn'}
                                         defaultValue={state.password}
                                         minLength={isLogin || import.meta.env.DEV ? undefined : 8}
                                         maxLength={1024}
@@ -207,9 +196,7 @@ function AuthPageContent({ pathname }: { pathname: string }) {
                                         className='mt-3 h-12 border border-theme-highlight/50 bg-theme-border/15 text-xs uppercase tracking-[0.2em] text-theme-text shadow-none hover:border-theme-highlight hover:bg-theme-border/30'
                                     >
                                         <ScrambleText
-                                            text={t(
-                                                isLogin ? 'auth.initializeSession' : 'auth.createIdentity',
-                                            )}
+                                            text={t(isLogin ? 'auth.initializeSession' : 'auth.createIdentity')}
                                             duration={5000}
                                         />
                                     </Button>
@@ -254,4 +241,4 @@ function AuthPageContent({ pathname }: { pathname: string }) {
             </Modal>
         </main>
     );
-}
+};

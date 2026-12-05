@@ -1,0 +1,12 @@
+services:
+    frontend:
+        image: deskelio-frontend:${COMMIT_SHA:-dev}
+        build:
+            context: .
+            dockerfile: apps/frontend/Dockerfile
+
+    backend:
+        image: deskelio-backend:${COMMIT_SHA:-dev}
+        build:
+            context: .
+            dockerfile: apps/backend/Dockerfile

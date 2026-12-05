@@ -1,5 +1,5 @@
 import { Entity, Column, CreateDateColumn, UpdateDateColumn, PrimaryGeneratedColumn, OneToMany } from 'typeorm'
-import { defaultUserPreferences, type UserPreferences } from '@nodus/shared'
+import { defaultUserPreferences, type UserPreferences } from '@deskelio/shared'
 import { Session } from './session.entity'
 import { Todo } from './todo.entity'
 

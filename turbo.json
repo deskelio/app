@@ -5,7 +5,7 @@
 		"build": {
 			"dependsOn": [ "^build" ],
 			"outputs": [ "build/**", "dist/**" ],
-			"env": [ "NODE_ENV", "HOST", "PORT" ]
+			"env": [ "NODE_ENV", "HOST", "PORT", "VITE_API_URL" ]
 		},
 		"dev": {
 			"dependsOn": [ "^build" ],

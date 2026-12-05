@@ -1,9 +1,9 @@
-import { motion, useReducedMotion } from 'motion/react';
-import { useTranslation } from 'react-i18next';
-import { LuImage, LuLayoutGrid, LuX } from 'react-icons/lu';
-import Button from '@/components/common/Button';
-import { cn } from '@/utils/cn';
-import type { HomeSettingsSection } from '@/components/HomeContent';
+import { motion, useReducedMotion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
+import { LuImage, LuLayoutGrid, LuX } from 'react-icons/lu'
+import Button from '@/components/common/Button'
+import { cn } from '@/utils/cn'
+import type { HomeSettingsSection } from '@/components/HomeContent'
 
 const footerHeight = 80;
 const dockAction =
@@ -19,7 +19,7 @@ type Props = {
     exitCustomization: () => void;
 };
 
-export default function HomeGridControls({
+const HomeGridControls = ({
     pageCount,
     currentPage,
     disabled,
@@ -27,7 +27,7 @@ export default function HomeGridControls({
     showPage,
     onOpenSettings,
     exitCustomization,
-}: Props) {
+}: Props) => {
     const { t } = useTranslation();
     const reduceMotion = useReducedMotion();
     return (
@@ -109,4 +109,6 @@ export default function HomeGridControls({
             )}
         </div>
     );
-}
+};
+
+export default HomeGridControls;

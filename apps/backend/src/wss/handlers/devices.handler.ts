@@ -1,4 +1,4 @@
-import { type GatewaySession as DeviceSession } from '@nodus/shared'
+import { type GatewaySession as DeviceSession } from '@deskelio/shared'
 import { AuthService } from '../../services/auth.service'
 import { eventBus, type ServiceEvent } from '../../bus'
 import type { GatewaySession } from '../session'

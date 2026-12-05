@@ -1,5 +1,5 @@
-import { useTranslation } from 'react-i18next';
-import Button from '@/components/common/Button';
+import { useTranslation } from 'react-i18next'
+import Button from '@/components/common/Button'
 
 interface FormActionsSectionProps {
     isPending: boolean;

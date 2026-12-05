@@ -1,10 +1,10 @@
-import { useAuth } from '@/contexts/AuthContext';
-import { createContext, useContext, useMemo, useState } from 'react';
-import type { IconType } from 'react-icons';
-import { useTranslation } from 'react-i18next';
-import { defaultUserPreferences, type HomeAppPath } from '@nodus/shared';
-import { appDefinitions, canAccessApp } from '@/utils/mini-apps';
-import { isLanguage } from '@/i18n';
+import { useAuth } from '@/contexts/AuthContext'
+import { createContext, useContext, useMemo, useState } from 'react'
+import type { IconType } from 'react-icons'
+import { useTranslation } from 'react-i18next'
+import { defaultUserPreferences, type HomeAppPath } from '@deskelio/shared'
+import { appDefinitions, canAccessApp } from '@/utils/mini-apps'
+import { isLanguage } from '@/i18n'
 
 export interface MiniApp {
     name: string;

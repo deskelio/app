@@ -1,5 +1,5 @@
 import { QueryFailedError, type EntityManager } from 'typeorm'
-import { homeWallpaperFields, type UserPreferences } from '@nodus/shared'
+import { homeWallpaperFields, type UserPreferences } from '@deskelio/shared'
 import { AppDataSource } from '../db'
 import { User } from '../entities/user.entity'
 

@@ -2,7 +2,7 @@ import { api } from '@/utils/axios'
 import { Gateway as gateway } from '@/utils/gateway'
 import type { ApiResponse } from '@/types/api'
 import type { User } from '@/types/user'
-import { homeWallpaperFields, widgetImageFields, type HomeWallpaperField, type UserPreferences } from '@nodus/shared'
+import { homeWallpaperFields, widgetImageFields, type HomeWallpaperField, type UserPreferences } from '@deskelio/shared'
 
 export class UserAPI {
     static get api() {
