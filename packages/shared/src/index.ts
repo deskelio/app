@@ -1,4 +1,6 @@
 export { UserFlags, hasFlag } from './user-flags.js';
+export { defaultSiteStatus } from './site-status.js';
+export type { SiteStatus, SiteStatusUpdate, AnnouncementLevel } from './site-status.js';
 export { GatewayOpcode, GatewayCloseCode, fatalGatewayCloseCodes, gatewayVersion } from './gateway.js';
 export type {
     GatewayServerPacket,

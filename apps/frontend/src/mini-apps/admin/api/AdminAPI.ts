@@ -1,6 +1,8 @@
 import { api } from '@/utils/axios'
 import type { ApiResponse } from '@/types/api'
 import type { User } from '@/types/user'
+import type { SiteStatus, SiteStatusUpdate } from '@deskelio/shared'
+import { Gateway } from '@/utils/gateway'
 
 export type AdminUserUpdate = Partial<Pick<User, 'username' | 'displayName' | 'flags' | 'isDisabled'>>;
 
@@ -16,6 +18,12 @@ export interface UserSearchResponse extends ApiResponse<User[]> {
 }
 
 export class AdminAPI {
+    static async updateSite(payload: SiteStatusUpdate) {
+        const res = await api.patch<ApiResponse<SiteStatus>>('/admin/site', payload);
+        Gateway.applySiteStatus(res.data);
+        return res;
+    }
+
     static async searchUsers(q: string, page: number, status: UserStatus = 'all', signal?: AbortSignal) {
         return await api.get<UserSearchResponse>('/admin/users', {
             params: {

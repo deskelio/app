@@ -56,6 +56,12 @@ export class GatewayDispatcher {
             return initial;
         }
 
+        if (this.context.canUseApplication?.(session) === false) {
+            const users = this.handlers.find((handler) => handler instanceof UserGatewayHandler);
+            const current = await users?.snapshot(session);
+            return { ...initial, user: current?.user ?? null };
+        }
+
         return Object.assign(
             initial,
             ...(await Promise.all(this.handlers.map((handler) => handler.snapshot(session))))
@@ -68,7 +74,7 @@ export class GatewayDispatcher {
 
     async subscribe(session: GatewaySession, topic: string) {
         const subscribe = this.subscriptions.get(topic);
-        if (this.disposed || !subscribe || session.isDestroyed || !session.isReady || !session.userId) {
+        if (this.disposed || !subscribe || session.isDestroyed || !session.isReady || !session.userId || this.context.canUseApplication?.(session) === false) {
             return false;
         }
 
@@ -133,6 +139,10 @@ export class GatewayDispatcher {
             }
 
             for (const handler of handlers) {
+                // Keep identity/permission updates and revocations working during maintenance.
+                if (this.context.canUseApplication?.(session) === false
+                    && !(handler instanceof UserGatewayHandler && change.userId === session.userId)
+                    && change.type !== 'SESSION_REVOKED') continue;
                 handler.onChange(session, change);
             }
         }

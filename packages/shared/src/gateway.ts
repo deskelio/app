@@ -1,3 +1,5 @@
+import type { SiteStatus } from './site-status.js';
+
 export const GatewayOpcode = {
     Dispatch: 0,
     Heartbeat: 1,
@@ -52,6 +54,7 @@ export interface GatewayUserProfile {
 
 export interface GatewayReady<User> {
     v: number;
+    siteStatus?: SiteStatus;
     user: User | null;
     users: GatewayUserProfile[];
     todos: GatewayTodo[];
@@ -60,6 +63,7 @@ export interface GatewayReady<User> {
 
 export interface GatewayDispatchData<User = unknown> {
     READY: GatewayReady<User>;
+    SITE_STATUS_UPDATE: SiteStatus;
     CURRENT_USER_UPDATE: User;
     USER_UPDATE: GatewayUserProfile;
     TODO_LIST_UPDATE: GatewayTodo[];

@@ -8,6 +8,9 @@ import { useGateway } from '@/hooks/useGateway'
 import { useMiniApp } from '@/contexts/MiniAppContext'
 import MessageDialog from '@/components/MessageDialog'
 import AuthPage from '@/pages/AuthPage'
+import { hasFlag, UserFlags } from '@deskelio/shared'
+import MaintenancePage from '@/pages/MaintenancePage'
+import SiteShell from '@/components/SiteShell'
 
 const SessionLayout = () => {
     const { t } = useTranslation();
@@ -16,6 +19,7 @@ const SessionLayout = () => {
     const initialized = useGateway((state) => state.initialized);
     const issue = useGateway((state) => state.issue);
     const closeCode = useGateway((state) => state.closeCode);
+    const site = useGateway((state) => state.siteStatus);
     const { apps, miniAppState, clearMiniApp } = useMiniApp();
     const navigate = useNavigate();
     const { pathname } = useLocation();
@@ -48,6 +52,7 @@ const SessionLayout = () => {
 
     useEffect(() => {
         const id = api.interceptors.response.use(undefined, (error) => {
+            if (error.code === 'MAINTENANCE' && error.data) gateway.applySiteStatus(error.data);
             if (
                 !['/auth/login', '/auth/register', '/users/@me'].includes(error.requestUrl)
                 && (error.status === 401 || error.code === 'USER_DISABLED')
@@ -59,8 +64,13 @@ const SessionLayout = () => {
         return () => api.interceptors.response.eject(id);
     }, []);
 
+    const isAdmin = !!user && !user.isDisabled && hasFlag(user.flags, UserFlags.ADMIN);
+    if (site.maintenance.enabled && !isAdmin && !isAuthRoute) {
+        return <SiteShell><MaintenancePage /></SiteShell>;
+    }
+
     if (!connected && !user && !isAuthRoute) {
-        return <AuthPage />
+        return <SiteShell><AuthPage /></SiteShell>;
     }
 
     if (connected && issue) {
@@ -77,7 +87,7 @@ const SessionLayout = () => {
     }
 
     if (initialized || (isAuthRoute && !user)) {
-        return <>
+        return <SiteShell>
             {!connected && user && (
                 <aside role='status' aria-live='polite' className='fixed inset-x-4 top-4 z-[100] mx-auto flex max-w-2xl items-center gap-3 border border-theme-accent/40 bg-theme-panel p-3 font-mono text-xs text-theme-text shadow-lg'>
                     <p className='flex-1'>{t(status === 'fatal' ? 'connection.fatal' : status === 'connecting' ? 'connection.connecting' : 'connection.description', { code: closeCode })}</p>
@@ -89,7 +99,7 @@ const SessionLayout = () => {
                 </aside>
             )}
             <Outlet />
-        </>
+        </SiteShell>
     }
 };
 

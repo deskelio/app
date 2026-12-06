@@ -1,4 +1,4 @@
-import { GatewayOpcode as Op, GatewayCloseCode as Close, gatewayVersion } from '@deskelio/shared'
+import { GatewayOpcode as Op, GatewayCloseCode as Close, gatewayVersion, hasFlag, UserFlags } from '@deskelio/shared'
 import type { Server, IncomingMessage } from 'http'
 import { WebSocketServer, type WebSocket } from 'ws'
 import { allowedOrigins } from '../middlewares/csrf.middleware'
@@ -7,6 +7,8 @@ import { authenticateSession } from '../utils/authenticate-session'
 import { GatewayDispatcher } from './dispatcher'
 import { GatewaySocket } from './socket'
 import { GatewaySession } from './session'
+import { SiteStatusService } from '../services/site-status.service'
+import { UserService } from '../services/user.service'
 
 export class Gateway {
     readonly server: Server;
@@ -26,6 +28,7 @@ export class Gateway {
     }>();
 
     private disposed = false;
+    private readonly unsubscribeSiteStatus: () => void;
 
     constructor(server: Server) {
         this.server = server;
@@ -43,7 +46,15 @@ export class Gateway {
         this.dispatcher = new GatewayDispatcher({
             sessions: () => this.sessions.values(),
             invalidate: (session, code) => this.invalidate(session, code),
-            reset: (session) => this.resetSession(session)
+            reset: (session) => this.resetSession(session),
+            canUseApplication: (session) => !SiteStatusService.get().maintenance.enabled || session.isAdmin
+        });
+
+        this.unsubscribeSiteStatus = SiteStatusService.subscribe((status, maintenanceChanged) => {
+            for (const session of this.sessions.values()) {
+                session.dispatch('SITE_STATUS_UPDATE', status);
+                if (maintenanceChanged) this.resetSession(session);
+            }
         });
 
         this.maintenance = setInterval(this.maintain, 5000);
@@ -77,6 +88,7 @@ export class Gateway {
         clearInterval(this.maintenance);
 
         this.dispatcher.dispose();
+        this.unsubscribeSiteStatus();
 
         for (const connection of this.connections) {
             connection.dispose();
@@ -125,8 +137,13 @@ export class Gateway {
 
     private resetSession(session: GatewaySession) {
         session.enqueue(async () => {
+            if (session.userId) {
+                const user = await UserService.findForAuthentication(session.userId);
+                session.isAdmin = !!user && !user.isDisabled && hasFlag(user.flags, UserFlags.ADMIN);
+            }
             session.dispatch('READY', {
                 ...(await this.dispatcher.snapshot(session)),
+                siteStatus: SiteStatusService.get(),
                 v: gatewayVersion
             });
         });
@@ -169,6 +186,7 @@ export class Gateway {
                 userId: auth ? auth.user.id : null,
                 authSessionId: auth?.session.id ?? null,
                 authExpiresAt: auth?.session.expiresAt.getTime() ?? Infinity,
+                isAdmin: !!auth && hasFlag(auth.user.flags, UserFlags.ADMIN),
                 onError: (err) => this.failSession(session, err)
             });
 
@@ -185,6 +203,7 @@ export class Gateway {
 
                 session.dispatch('READY', {
                     ...snapshot,
+                    siteStatus: SiteStatusService.get(),
                     v: gatewayVersion
                 });
 

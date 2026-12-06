@@ -3,11 +3,14 @@ import { initReactI18next } from 'react-i18next'
 import { supportedLanguages, type Language } from '@deskelio/shared'
 import en from './langs/en.json'
 import { miniAppBackend } from './mini-app-backend'
+import siteEn from './site/en.json'
+import siteFr from './site/fr.json'
 
+const siteResources: Record<string, { site: typeof siteEn }> = { en: { site: siteEn }, fr: { site: siteFr } };
 const languages = import.meta.glob<{ default: Record<string, unknown> }>('./langs/*.json', { eager: true });
 const resources = Object.fromEntries(Object.entries(languages).map(([file, module]) => [
     file.split('/').pop()!.replace('.json', ''),
-    { translation: module.default },
+    { translation: module.default, ...siteResources[file.split('/').pop()!.replace('.json', '')] },
 ]));
 
 export const isLanguage = (value: unknown): value is Language => {

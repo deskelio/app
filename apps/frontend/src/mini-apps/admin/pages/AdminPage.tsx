@@ -5,6 +5,7 @@ import { hasFlag, UserFlags } from '@deskelio/shared'
 import { LuPencil, LuShieldCheck, LuTrash2, LuUser } from 'react-icons/lu'
 import { AdminAPI, type UserSearchResponse, type UserStatus } from '../api/AdminAPI'
 import UserEditor from '../components/UserEditor'
+import SiteControls from '../components/SiteControls'
 import Dialog from '@/components/Dialog'
 import Button from '@/components/common/Button'
 import TextInput from '@/components/common/TextInput'
@@ -173,6 +174,8 @@ const AdminUsers = () => {
                         {t('admin.adminOnly')}
                     </span>
                 </header>
+
+                <SiteControls />
 
                 <form
                     onSubmit={handleSearch}

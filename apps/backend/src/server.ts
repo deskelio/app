@@ -9,6 +9,7 @@ import { AppDataSource } from './db'
 import { config } from './config'
 import routes from './routes'
 import { imageDirectory } from './utils/image'
+import { maintenanceMiddleware } from './middlewares/maintenance.middleware'
 
 export const createServer = () => {
     const app = express();
@@ -40,7 +41,7 @@ export const createServer = () => {
     }));
 
     app.use(cookieParser());
-    app.use('/api', apiRateLimiter, csrfMiddleware);
+    app.use('/api', apiRateLimiter, csrfMiddleware, maintenanceMiddleware);
 
     app.use(express.json());
     app.use(routes);

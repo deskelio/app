@@ -6,6 +6,7 @@ interface SessionOptions {
     userId: string | number | null;
     authSessionId: string | null;
     authExpiresAt: number;
+    isAdmin?: boolean;
     onError: (error: Error) => void;
 }
 
@@ -14,6 +15,7 @@ export class GatewaySession {
     readonly userId: string | null;
     readonly authSessionId: string | null;
     readonly authExpiresAt: number;
+    isAdmin: boolean;
 
     private peer: GatewaySocket | null = null;
     private queue: Promise<void> = Promise.resolve();
@@ -28,6 +30,7 @@ export class GatewaySession {
         this.userId = options.userId == null ? null : String(options.userId);
         this.authSessionId = options.authSessionId;
         this.authExpiresAt = options.authExpiresAt;
+        this.isAdmin = options.isAdmin ?? false;
         this.onError = options.onError;
     }
 

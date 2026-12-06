@@ -2,12 +2,13 @@ import type { GatewayReady } from '@deskelio/shared'
 import type { ServiceEvent, SessionRevocationCode } from '../../bus'
 import type { GatewaySession } from '../session'
 
-export type GatewaySnapshot = Omit<GatewayReady<unknown>, 'v'>;
+export type GatewaySnapshot = Omit<GatewayReady<unknown>, 'v' | 'siteStatus'>;
 
 export interface GatewayHandlerContext {
     sessions: () => Iterable<GatewaySession>;
     invalidate: (session: GatewaySession, code: SessionRevocationCode) => void;
     reset: (session: GatewaySession) => void;
+    canUseApplication?: (session: GatewaySession) => boolean;
 }
 
 export interface GatewayHandler {

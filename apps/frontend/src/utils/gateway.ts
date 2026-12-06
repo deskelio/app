@@ -1,4 +1,4 @@
-import { GatewayOpcode as Op, GatewayCloseCode as Close, fatalGatewayCloseCodes, gatewayVersion, type GatewayDispatch, type GatewaySession, type GatewayUserProfile, type SessionIssue } from '@deskelio/shared'
+import { GatewayOpcode as Op, GatewayCloseCode as Close, fatalGatewayCloseCodes, gatewayVersion, defaultSiteStatus, type SiteStatus, type GatewayDispatch, type GatewaySession, type GatewayUserProfile, type SessionIssue } from '@deskelio/shared'
 import type { User } from '@/types/user'
 import { api } from '@/utils/axios'
 import { GatewaySocket } from './gateway-socket'
@@ -15,6 +15,7 @@ export interface GatewayState {
     retryAt: number | null;
     latency: number | null;
     closeCode: number | null;
+    siteStatus: SiteStatus;
 }
 
 type Topic = string;
@@ -32,7 +33,8 @@ export class Gateway {
         sessions: [],
         retryAt: null,
         latency: null,
-        closeCode: null
+        closeCode: null,
+        siteStatus: defaultSiteStatus
     };
 
     private static readonly listeners = new Set<() => void>();
@@ -113,6 +115,10 @@ export class Gateway {
                 }
             });
         };
+    }
+
+    static applySiteStatus(siteStatus: SiteStatus) {
+        this.update({ siteStatus });
     }
 
     static dismissIssue() {
@@ -276,7 +282,8 @@ export class Gateway {
                     user: packet.d.user,
                     users: Object.fromEntries(packet.d.users.map((user) => [user.id, user])),
                     issue: packet.d.user ? null : this.state.issue,
-                    sessions: packet.d.sessions
+                    sessions: packet.d.sessions,
+                    siteStatus: packet.d.siteStatus ?? this.state.siteStatus
                 });
 
                 if (packet.d.user) {
@@ -288,6 +295,10 @@ export class Gateway {
                 }
 
                 break;
+            }
+
+            case 'SITE_STATUS_UPDATE': {
+                return this.applySiteStatus(packet.d);
             }
 
             case 'CURRENT_USER_UPDATE': {

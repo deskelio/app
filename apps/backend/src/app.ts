@@ -4,12 +4,14 @@ import { Gateway } from './wss/gateway'
 import { printBanner } from './utils/banner'
 import { config } from './config'
 import { AuthService } from './services/auth.service'
+import { SiteStatusService } from './services/site-status.service'
 
 printBanner();
 
 try {
     await AppDataSource.initialize();
     console.log('Database: 🫡');
+    await SiteStatusService.load();
 
     await AuthService.removeExpiredSessions();
     setInterval(() => {

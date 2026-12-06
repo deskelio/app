@@ -1,4 +1,4 @@
-import { normalizeUserPreferences } from '@deskelio/shared'
+import { normalizeUserPreferences, hasFlag, UserFlags } from '@deskelio/shared'
 import { AuthService } from '../../services/auth.service'
 import { UserService } from '../../services/user.service'
 import { UserPolicy } from '../../policies/user.policy'
@@ -60,7 +60,10 @@ export class UserGatewayHandler implements GatewayHandler {
                         return this.context.invalidate(session, user?.isDisabled ? 'USER_DISABLED' : 'SESSION_EXPIRED');
                     }
 
+                    const wasAdmin = session.isAdmin;
+                    session.isAdmin = hasFlag(user.flags, UserFlags.ADMIN);
                     session.dispatch('CURRENT_USER_UPDATE', this.currentUser(user));
+                    if (wasAdmin !== session.isAdmin) this.context.reset(session);
                 } else if (profileAllowed) {
                     session.dispatch('USER_UPDATE', this.publicProfile(user));
                 }
