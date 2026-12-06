@@ -22,11 +22,12 @@ jobs:
                   mkdir -p ~/.ssh
                   ssh-keyscan -H -p '${{ secrets.VPS_PORT || 22 }}' '${{ secrets.VPS_HOST }}' >> ~/.ssh/known_hosts
 
+            - name: '🔗 Connexion VPS'
+              run: ssh -p '${{ secrets.VPS_PORT || 22 }}' -o BatchMode=yes -o StrictHostKeyChecking=yes '${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}'
+
             - name: '🚀 Build and start containers'
               run: |
-                  ssh -p '${{ secrets.VPS_PORT || 22 }}' \
-                      -o BatchMode=yes -o StrictHostKeyChecking=yes \
-                      '${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}' bash -se << 'DEPLOY'
+                  ssh -p '${{ secrets.VPS_PORT || 22 }}' -o BatchMode=yes -o StrictHostKeyChecking=yes '${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}' bash -se << 'DEPLOY'
                   cd '${{ secrets.VPS_APP_DIR }}'
                   git fetch origin main
                   git checkout --detach '${{ github.sha }}'
