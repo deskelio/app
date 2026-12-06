@@ -26,3 +26,9 @@ services:
             - "127.0.0.1:3000:3000"
         extra_hosts:
             - "host.docker.internal:host-gateway"
+        volumes:
+            - type: bind
+              source: /var/lib/deskelio/uploads
+              target: /app/uploads
+              bind:
+                  create_host_path: false
