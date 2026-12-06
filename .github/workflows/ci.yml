@@ -23,7 +23,7 @@ jobs:
         uses: ./.github/workflows/step-tests.yml
 
     deploy:
-        name: '🚀 Deploy production'
+        name: '🚀 Deploy'
         needs: [checks, tests]
         if: ${{ github.ref == 'refs/heads/main' }}
         uses: ./.github/workflows/step-deploy.yml
