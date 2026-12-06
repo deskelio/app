@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { LuWrench } from 'react-icons/lu'
 import { useAuth } from '@/contexts/AuthContext'
 import { useGateway } from '@/hooks/useGateway'
 import { AuthAPI } from '@/api/AuthAPI'
