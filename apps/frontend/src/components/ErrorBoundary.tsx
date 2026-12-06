@@ -14,7 +14,6 @@ export const ErrorScreen = () => {
     );
 };
 
-// React's native error-boundary API requires a class component.
 export default class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
     state = { failed: false };
 
@@ -27,7 +26,6 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, { 
     }
 
     render() {
-        // Reload also clears React.lazy's cached rejection after a failed chunk download.
         return this.state.failed ? <ErrorScreen /> : this.props.children;
     }
 }

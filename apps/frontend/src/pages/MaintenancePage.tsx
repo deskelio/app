@@ -21,6 +21,7 @@ export default function MaintenancePage() {
     const switchAccount = async () => {
         setPending(true);
         setError(null);
+
         try {
             await AuthAPI.logout();
             logout();
@@ -36,10 +37,6 @@ export default function MaintenancePage() {
         <main className='flex h-full items-center justify-center overflow-y-auto p-5 font-mono text-theme-text'>
             <section className='relative w-full max-w-xl overflow-hidden border border-theme-border/40 bg-theme-panel/90 p-8 shadow-2xl sm:p-12'>
                 <div className='pointer-events-none absolute inset-x-0 top-0 h-px bg-theme-accent' />
-                <div className='mb-8 flex items-center justify-between gap-4 text-xs uppercase tracking-[0.2em] text-theme-muted'>
-                    <span>Deskelio</span>
-                    <span className='flex items-center gap-2 text-theme-accent'><LuWrench aria-hidden='true' />{t('maintenanceLabel')}</span>
-                </div>
                 <ScrambleText as='h1' text={t('maintenanceTitle')} className='text-2xl font-bold tracking-tight sm:text-3xl' />
                 <p className='mt-3 text-sm text-theme-muted'>{t('maintenanceSubtitle')}</p>
                 <p role='status' className='mt-8 whitespace-pre-wrap border-l-2 border-theme-accent/60 pl-4 text-sm leading-relaxed'>
