@@ -32,5 +32,6 @@ jobs:
                   git fetch origin main
                   git checkout --detach '${{ github.sha }}'
                   COMMIT_SHA='${{ github.sha }}' docker compose -f docker-compose.yml -f docker-compose.prod.yml build --pull
+                  COMMIT_SHA='${{ github.sha }}' docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm --no-deps --pull never backend node node_modules/typeorm/cli.js migration:run -d build/db.js
                   COMMIT_SHA='${{ github.sha }}' docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --no-build --pull never --remove-orphans --wait --wait-timeout 120
                   DEPLOY
