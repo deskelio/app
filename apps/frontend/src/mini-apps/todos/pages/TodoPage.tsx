@@ -37,7 +37,7 @@ const TodoWorkspace = () => {
                                 setDeleteRequest({ kind: 'all', scope: { scope: 'all' } });
                             }}
                             className={cn(
-                                'flex min-h-11 cursor-pointer items-center gap-2 text-[10px] text-theme-muted hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-40',
+                                'flex min-h-11 cursor-pointer items-center gap-2 text-2xs text-theme-muted hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-40',
                                 focusClass,
                             )}
                         >
@@ -100,9 +100,8 @@ const TodoWorkspace = () => {
                                     <h3
                                         id={`todo-section-${section.key}`}
                                         className={cn(
-                                            'text-[10px] font-bold uppercase tracking-[0.15em]',
-                                            (section.key === 'today' || section.key === 'tomorrow') &&
-                                                'sr-only',
+                                            'text-2xs font-bold uppercase tracking-[0.15em]',
+                                            (section.key === 'today' || section.key === 'tomorrow') && 'sr-only',
                                             section.key === 'overdue' ? 'text-red-400' : 'text-theme-dim',
                                         )}
                                     >
