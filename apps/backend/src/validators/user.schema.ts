@@ -1,11 +1,11 @@
 import z from 'zod'
+import { usernameRegex } from '@deskelio/shared'
 import { config } from '../config'
 
 export const usernameSchema = z
     .string()
-    .regex(/^(?!.*\.\.)(?!.*\.$)[^\W][\w.]*$/, { error: 'INVALID_USERNAME' })
-    .min(2)
-    .max(22);
+    .toLowerCase()
+    .regex(usernameRegex, { error: 'INVALID_USERNAME' });
 
 export const passwordSchema = z.string().max(1024);
 export const newPasswordSchema = config.NODE_ENV === 'DEV' ? passwordSchema : passwordSchema.min(8);

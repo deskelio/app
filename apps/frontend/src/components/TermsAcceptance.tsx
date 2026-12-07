@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Checkbox from '@/components/common/Checkbox'
 import Dialog from '@/components/Dialog'
+import TermsContent from '@/components/TermsContent'
 
 type Props = { checked: boolean; onChange: (checked: boolean) => void };
 
@@ -29,7 +30,7 @@ const TermsAcceptance = ({ checked, onChange }: Props) => {
             </div>
             {open && (
                 <Dialog title={t('auth.terms')} isPending={false} onClose={() => setOpen(false)}>
-                    <div className='min-h-48' />
+                    <TermsContent />
                 </Dialog>
             )}
         </>

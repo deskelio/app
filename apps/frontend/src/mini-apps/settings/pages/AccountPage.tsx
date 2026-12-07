@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import { normalizeUsername, usernameMinLength, usernameMaxLength, usernamePattern } from '@deskelio/shared'
 import { LuTrash2 } from 'react-icons/lu'
 import { UserAPI } from '@/api/UserAPI'
 import Button from '@/components/common/Button'
@@ -24,7 +25,7 @@ const getAccountValues = (user: User) => ({
 });
 
 const normalizeAccountValues = (values: AccountValues) => ({
-    username: values.username.trim(),
+    username: normalizeUsername(values.username.trim()),
     displayName: values.displayName.trim() || null,
 });
 
@@ -46,8 +47,13 @@ const AccountIdentitySection = ({ control }: AccountIdentitySectionProps) => {
                         id='account-username'
                         label={t('translation:common.username')}
                         autoComplete='username'
-                        minLength={2}
-                        maxLength={22}
+                        autoCapitalize='none'
+                        autoCorrect='off'
+                        spellCheck={false}
+                        onChange={(event) => field.onChange(normalizeUsername(event.currentTarget.value))}
+                        pattern={usernamePattern}
+                        minLength={usernameMinLength}
+                        maxLength={usernameMaxLength}
                         required
                     />
                 )}

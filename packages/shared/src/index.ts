@@ -1,4 +1,5 @@
 export { UserFlags, hasFlag } from './user-flags.js';
+export { usernameMinLength, usernameMaxLength, usernamePattern, usernameRegex, normalizeUsername } from './username.js';
 export { defaultSiteStatus } from './site-status.js';
 export type { SiteStatus, SiteStatusUpdate, AnnouncementLevel } from './site-status.js';
 export { GatewayOpcode, GatewayCloseCode, fatalGatewayCloseCodes, gatewayVersion } from './gateway.js';

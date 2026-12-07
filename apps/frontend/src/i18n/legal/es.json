@@ -1,0 +1,40 @@
+{
+	"notice": "Borrador pendiente de completar la identificación legal del editor y de implementar los sistemas de conservación y control de edad. El inglés es el texto fuente; las demás versiones son traducciones generadas por IA. Estas condiciones no limitan las normas imperativas ni los derechos legales del consumidor.",
+	"sections": [{
+			"title": "1. Editor y servicio",
+			"paragraphs": ["Deskelio es un escritorio web personal gratuito con tareas, widgets, tiempo meteorológico, imágenes y un juego de ritmo. Editor y responsable del tratamiento: 0x27, establecido en Francia. Soporte y privacidad: lenny.lqs.pro@gmail.com. Alojamiento: Hostinger, servidor de la aplicación en Francia. La identificación legal completa y los datos de contacto legalmente exigidos del editor deben completarse antes de publicar. La ubicación del servidor no determina por sí sola la de todos los tratamientos o copias de seguridad."]
+		},
+		{
+			"title": "2. Cuenta y requisitos",
+			"paragraphs": ["El registro requiere nombre de usuario, contraseña y aceptación de las condiciones; el nombre visible es opcional. Se registra la fecha de aceptación. Sin los datos obligatorios no puede crearse una cuenta. Proteja sus credenciales y comunique accesos sospechosos. Puede consultar y revocar sesiones activas.", "La edad mínima es la legalmente exigida para este servicio en el país donde se crea la cuenta, respetando las normas imperativas aplicables. Las cuentas por debajo de esa edad pueden desactivarse. El control de edad todavía no está implementado: no se garantiza una verificación automática actual. Aceptar las condiciones no es un consentimiento general al tratamiento de datos."]
+		},
+		{
+			"title": "3. Uso y contenidos",
+			"paragraphs": ["Se prohíben contenidos ilícitos, vulnerar derechos ajenos, suplantar identidades, acceder a otras cuentas, eludir la seguridad o perturbar el servicio. Conserva sus derechos sobre el contenido y autoriza únicamente el tratamiento técnico necesario para las funciones solicitadas. Debe disponer de derechos sobre imágenes y audios importados.", "Las imágenes son accesibles sin autenticación para quien conozca su URL: no son almacenamiento confidencial. No importe documentos privados ni imágenes sensibles; evite datos sensibles en las tareas. El audio del juego se procesa localmente en el navegador, sin enviarse al servidor mediante esa función."]
+		},
+		{
+			"title": "4. Disponibilidad y cierre",
+			"paragraphs": ["El mantenimiento, incidentes o cambios pueden interrumpir el servicio. El tiempo meteorológico procede de un tercero y es orientativo. Conserve copias de información importante; el servicio no está destinado a usos críticos. La responsabilidad de cada parte se rige por la ley, sin excluir garantías o responsabilidades imperativas.", "Pueden suspenderse cuentas de forma proporcionada por seguridad o incumplimientos, informando cuando sea posible. Desactivar no es eliminar. Solicite el cierre al soporte. Los cambios sustanciales deben notificarse antes de aplicarse y requerir nueva aceptación cuando corresponda. Se mantienen las normas imperativas y los recursos legales."]
+		},
+		{
+			"title": "5. RGPD — Datos y finalidades",
+			"paragraphs": ["Cuenta: ID interno, usuario, nombre visible opcional, hash Argon2 de contraseña (no texto claro), fechas de creación y modificación, aceptación, permisos y estado desactivado. Tareas: título, estado completado, IDs y fechas. Preferencias: idioma, tema, animaciones, disposición, widgets, imágenes y referencias, nombres y coordenadas de lugares meteorológicos elegidos.", "Sesiones: ID, referencia de cuenta, hash del token, IP, información de navegador/dispositivo (User-Agent), fechas de creación y caducidad. Cuenta, tareas y personalización solicitada: ejecución del contrato (artículo 6.1.b del RGPD). Seguridad y prevención de abusos: interés legítimo en proteger el servicio; registro de aceptación: interés legítimo en acreditar la relación contractual (artículo 6.1.f).", "La aplicación no recoge correo electrónico, teléfono ni datos de pago como campos de cuenta. No se han añadido publicidad, analítica de audiencia ni herramientas de seguimiento. No se han identificado perfiles ni decisiones automatizadas con efectos jurídicos o significativos similares en las funciones revisadas. Esto no excluye el tratamiento técnico necesario del alojamiento."]
+		},
+		{
+			"title": "6. RGPD — Destinatarios y meteorología",
+			"paragraphs": ["Acceden el editor, administradores autorizados y proveedores técnicos necesarios dentro de sus funciones, incluido Hostinger. Deben verificarse contratos, ubicaciones de copias y tratamientos fuera del EEE con sus garantías; no se garantiza aquí un tratamiento exclusivamente europeo.", "El navegador consulta directamente Open-Meteo (geocoding-api.open-meteo.com y api.open-meteo.com), que recibe IP y datos técnicos, además del texto buscado e idioma o las coordenadas elegidas. No se envían cookies de sesión Deskelio ni página de referencia. Los lugares son elegidos por usted, sin geolocalización automática del navegador. Información: https://open-meteo.com/en/terms."]
+		},
+		{
+			"title": "7. RGPD — Conservación y eliminación",
+			"paragraphs": ["La política prevista limita los datos de cuenta, tareas, preferencias e imágenes a dos años desde la última actividad de la cuenta, tras lo cual se eliminan, sin impedir solicitudes anteriores. El seguimiento automático de inactividad y la purga completa no están terminados: es una política pendiente de implementar, no una garantía operativa. La desactivación por edad insuficiente no debe reiniciar el plazo.", "Sesiones y cookie caducan a los siete días. Las sesiones vencidas se purgan al arrancar y cada hora mientras funciona el servidor; cerrar sesión o revocarla elimina la correspondiente. Eliminar la cuenta en base de datos elimina sus tareas y sesiones, pero todavía no todos los archivos de imagen. Quitar un widget de imagen tampoco garantiza borrarlo. Las imágenes permiten actualmente un año de caché, por lo que pueden persistir copias tras el borrado en origen.", "El límite de dos años de inactividad también debe aplicarse a las copias de datos personales. Deben concretarse con el alojamiento los registros, copias, plazos más cortos según finalidad y purgas. El límite no justifica guardar datos más de lo necesario. Toda excepción legal obligatoria exige base y duración documentadas. No se afirma que exista un sistema completo de borrado de copias."]
+		},
+		{
+			"title": "8. Cookies y almacenamiento",
+			"paragraphs": ["La cookie de sesión mantiene la conexión hasta siete días: HttpOnly, SameSite=Lax y Secure fuera de desarrollo. El almacenamiento local recuerda el idioma hasta borrarlo; el de sesión recuerda avisos cerrados durante la sesión del navegador. Son finalidades funcionales, no publicitarias; solo están exentas de consentimiento si son estrictamente necesarias para el servicio solicitado. Futuros rastreadores no esenciales requieren información y consentimiento separado cuando corresponda. Borrar almacenamiento puede cerrar sesión o reiniciar preferencias."]
+		},
+		{
+			"title": "9. RGPD — Derechos y seguridad",
+			"paragraphs": ["Conforme al RGPD, puede solicitar acceso, rectificación, supresión, limitación, portabilidad y oponerse a tratamientos por interés legítimo. Si se introduce un tratamiento por consentimiento, podrá retirarlo sin afectar la licitud anterior. Contacto: lenny.lqs.pro@gmail.com; actualmente no hay exportación automática. En caso de duda razonable puede pedirse una verificación proporcional de identidad, no un documento sistemático.", "Respuesta en un mes, ampliable dos meses por complejidad o número de solicitudes, informando en el primero. Puede reclamar ante la CNIL (https://www.cnil.fr) o su autoridad competente. Se usan hashes de contraseñas/tokens, controles de acceso y revocación de sesiones, sin garantía de seguridad absoluta. Las URL públicas de imágenes siguen siendo una limitación."]
+		}
+	]
+}

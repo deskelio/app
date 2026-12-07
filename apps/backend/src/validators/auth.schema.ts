@@ -1,8 +1,9 @@
 import z from 'zod'
-import { passwordSchema, usernameSchema } from './user.schema'
+import { usernameMaxLength } from '@deskelio/shared'
+import { passwordSchema } from './user.schema'
 
 export const loginSchema = z.object({
-    username: usernameSchema,
+    username: z.string().regex(/^(?!.*\.\.)(?!.*\.$)[^\W][\w.]*$/, { error: 'INVALID_USERNAME' }).min(1).max(usernameMaxLength),
     password: passwordSchema
 });
 

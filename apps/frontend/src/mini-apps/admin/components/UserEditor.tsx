@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { hasFlag, UserFlags } from '@deskelio/shared'
+import { hasFlag, UserFlags, normalizeUsername, usernameMinLength, usernameMaxLength, usernamePattern } from '@deskelio/shared'
 import { AdminAPI, type AdminUserUpdate } from '../api/AdminAPI'
 import Button from '@/components/common/Button'
 import Checkbox from '@/components/common/Checkbox'
@@ -50,7 +50,7 @@ const UserEditor = ({
         const payload: AdminUserUpdate = {};
 
         if (username.trim() !== user.username) {
-            payload.username = username.trim();
+            payload.username = normalizeUsername(username.trim());
         }
 
         if (normalizedDisplayName !== user.displayName) {
@@ -98,12 +98,16 @@ const UserEditor = ({
                         label={t('translation:common.username')}
                         value={username}
                         onChange={(event) => {
-                            setUsername(event.target.value);
+                            setUsername(normalizeUsername(event.target.value));
 
                             setError(null);
                         }}
-                        minLength={2}
-                        maxLength={22}
+                        minLength={usernameMinLength}
+                        maxLength={usernameMaxLength}
+                        pattern={usernamePattern}
+                        autoCapitalize='none'
+                        autoCorrect='off'
+                        spellCheck={false}
                         autoComplete='off'
                         required
                     />

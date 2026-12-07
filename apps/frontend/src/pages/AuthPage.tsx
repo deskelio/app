@@ -2,6 +2,7 @@ import { useActionState, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { AnimatePresence } from 'motion/react'
 import { useTranslation } from 'react-i18next'
+import { normalizeUsername, usernameMinLength, usernameMaxLength, usernamePattern } from '@deskelio/shared'
 
 import { isLanguage, setGuestLanguage, translateError } from '@/i18n'
 import LanguageSelect from '@/components/common/LanguageSelect'
@@ -46,7 +47,8 @@ export default function AuthPage() {
     const isLogin = type === 'login';
 
     const [state, submitAction, isLoading] = useActionState<AuthFormState, FormData>(async (_previousState, formData) => {
-        const username = String(formData.get('username') ?? '');
+        const rawUsername = String(formData.get('username') ?? '');
+        const username = isLogin ? rawUsername : normalizeUsername(rawUsername);
         const password = String(formData.get('password') ?? '');
 
         try {
@@ -155,6 +157,15 @@ export default function AuthPage() {
                                         name='username'
                                         placeholder={t('auth.usernamePlaceholder')}
                                         autoComplete='username webauthn'
+                                        autoCapitalize='none'
+                                        autoCorrect='off'
+                                        spellCheck={false}
+                                        minLength={isLogin ? undefined : usernameMinLength}
+                                        maxLength={isLogin ? undefined : usernameMaxLength}
+                                        pattern={isLogin ? undefined : usernamePattern}
+                                        onChange={(event) => {
+                                            if (!isLogin) event.currentTarget.value = normalizeUsername(event.currentTarget.value);
+                                        }}
                                         defaultValue={state.username}
                                         required
                                         error={error ? translateError(error) : null}
