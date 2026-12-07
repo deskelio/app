@@ -8,7 +8,7 @@ import { HttpError } from './http-errors'
 
 export const imageDirectory = fileURLToPath(new URL('../../uploads/images/', import.meta.url));
 
-export const maxImageBytes = 10 * 1024 * 1024;
+export const maxImageBytes = 800 * 1024 * 1024;
 const maxGifFrames = 240;
 const maxGifPixels = 64_000_000;
 

@@ -102,7 +102,7 @@
     "changeWallpaper": "画像を変更",
     "uploadImage": "画像をアップロード",
     "removeWallpaper": "削除",
-    "uploadHelp": "JPEG、PNG、WebP、アニメーションGIF、最大10 MB。GIFのアニメーションは維持されます。画像を選択して保存すると設定と一緒にアップロードされます。リンクを知っている人は誰でも画像にアクセスできます。",
+    "uploadHelp": "JPEG、PNG、WebP、アニメーションGIF、最大800 MB。GIFのアニメーションは維持されます。画像を選択して保存すると設定と一緒にアップロードされます。リンクを知っている人は誰でも画像にアクセスできます。",
     "blur": "壁紙のぼかし",
     "widgets": "ウィジェット",
     "showClock": "日時を表示",
@@ -156,7 +156,7 @@
   "errors": {
     "INVALID_PREFERENCES": "設定が無効です。",
     "INVALID_WALLPAPER": "画像が無効、または複雑すぎます。対応形式：JPEG、PNG、WebP、GIF。",
-    "WALLPAPER_TOO_LARGE": "画像が10 MBの制限を超えています。",
+    "WALLPAPER_TOO_LARGE": "画像が800 MBの制限を超えています。",
     "USER_DISABLED": "このアカウントは無効です。",
     "SESSION_NOT_FOUND": "このセッションは存在しません。一覧を更新してください。",
     "INVALID_QUERY": "検索またはページ指定が無効です。",
