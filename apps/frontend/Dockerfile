@@ -3,7 +3,7 @@ FROM node:24-bookworm-slim AS build
 COPY --from=ghcr.io/pnpm/pnpm:12.15.0 /opt/pnpm /opt/pnpm
 
 RUN ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm
-RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /workspace
 
@@ -27,5 +27,5 @@ COPY --from=build /workspace/apps/frontend/dist /usr/share/nginx/html
 
 EXPOSE 8080
 
-HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3
+HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
 CMD wget -q -O /dev/null http://127.0.0.1:8080/health || exit 1
