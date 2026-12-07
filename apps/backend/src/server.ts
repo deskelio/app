@@ -13,8 +13,9 @@ import { maintenanceMiddleware } from './middlewares/maintenance.middleware'
 
 export const createServer = () => {
     const app = express();
-    const trustedProxies = config.TRUST_PROXY;
+    app.disable('x-powered-by');
 
+    const trustedProxies = config.TRUST_PROXY;
     if (trustedProxies.length) {
         app.set('trust proxy', trustedProxies);
     }
