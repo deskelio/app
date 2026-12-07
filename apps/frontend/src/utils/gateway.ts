@@ -193,12 +193,12 @@ export class Gateway {
                         this.dispatch(packet);
                     }
                 },
-                close: (code, reason) => finishAttempt(() => this.onClose(code, reason)),
-                reconnect: () => finishAttempt(() => this.schedule(0)),
+                close: (code, reason) => this.onClose(code, reason),
+                reconnect: () => this.schedule(0),
                 latency: (latency) => this.update({ latency })
             });
         } catch {
-            finishAttempt(() => this.schedule());
+            this.schedule();
         }
     }
 
