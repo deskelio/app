@@ -27,6 +27,9 @@ export class Session {
     @CreateDateColumn({ type: 'timestamptz' })
     createdAt: Date;
 
+    @Column({ type: 'timestamptz', nullable: true, default: () => 'CURRENT_TIMESTAMP' })
+    lastActiveAt: Date | null;
+
     @ManyToOne(() => User, (user) => user.sessions, { onDelete: 'CASCADE' })
     @JoinColumn({ name: 'userId' })
     user: Relation<User>;

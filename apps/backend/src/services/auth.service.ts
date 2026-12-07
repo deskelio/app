@@ -24,12 +24,12 @@ export class AuthService {
         await AppDataSource.transaction(async (manager) => {
             const users = new UserRepository(manager);
             const sessions = new SessionRepository(manager);
-            // Serialize session issuance with account disabling and password changes.
-            const user = await users.findByIdWithPasswordForUpdate(userId);
 
+            const user = await users.findByIdWithPasswordForUpdate(userId);
             if (!user || expectedPasswordHash !== undefined && user.password !== expectedPasswordHash) {
                 throw new HttpUnauthorizedError('INVALID_CREDENTIALS');
             }
+
             if (user.isDisabled) {
                 throw new HttpForbiddenError('USER_DISABLED');
             }
@@ -98,8 +98,13 @@ export class AuthService {
             id: session.id,
             userAgent: session.userAgent,
             ipAddress: session.ipAddress,
+            lastActiveAt: session.lastActiveAt?.toISOString() ?? null,
             isCurrent: session.id === currentSessionId
         }));
+    }
+
+    static recordSessionActivity(ids: string[], at = new Date()) {
+        return sessionRepository.recordActivity(ids, at);
     }
 
     static removeExpiredSessions() {

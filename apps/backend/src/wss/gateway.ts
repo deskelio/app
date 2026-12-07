@@ -9,6 +9,8 @@ import { GatewaySocket } from './socket'
 import { GatewaySession } from './session'
 import { SiteStatusService } from '../services/site-status.service'
 import { UserService } from '../services/user.service'
+import { AuthService } from '../services/auth.service'
+import { PresenceService } from '../services/presence.service'
 
 export class Gateway {
     readonly server: Server;
@@ -28,10 +30,13 @@ export class Gateway {
     }>();
 
     private disposed = false;
+    private lastActivityCheckpoint = 0;
     private readonly unsubscribeSiteStatus: () => void;
+    private readonly unregisterPresence: () => void;
 
     constructor(server: Server) {
         this.server = server;
+        this.unregisterPresence = PresenceService.register(() => this.sessions.values());
 
         this.sockets = new WebSocketServer({
             server,
@@ -89,6 +94,7 @@ export class Gateway {
 
         this.dispatcher.dispose();
         this.unsubscribeSiteStatus();
+        this.unregisterPresence();
 
         for (const connection of this.connections) {
             connection.dispose();
@@ -320,6 +326,16 @@ export class Gateway {
 
                 connection.close(Close.SessionTimedOut, 'Heartbeat timed out');
             }
+        }
+
+        // Persist presence once a minute, including for unexpected server shutdowns.
+        if (now - this.lastActivityCheckpoint >= 60000) {
+            this.lastActivityCheckpoint = now;
+            const ids = [...new Set([...this.sessions.values()]
+                .filter((session) => session.isConnected && session.authSessionId)
+                .map((session) => session.authSessionId!))];
+            void AuthService.recordSessionActivity(ids, new Date(now))
+                .catch((error) => console.error('Session activity checkpoint:', error));
         }
     };
 

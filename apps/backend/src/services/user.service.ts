@@ -8,13 +8,20 @@ import { HttpConflictError, HttpNotFoundError } from '../utils/http-errors'
 import { normalizeUserPreferences } from '@deskelio/shared'
 import type { UpdateUserPreferencesInput } from '../validators/user-preferences.schema'
 import type { AdminUpdateUserInput, SearchUsersInput } from '../validators/admin.schema'
+import { PresenceService } from './presence.service'
 
 export class UserService {
     static async search({ q, status, page, limit }: SearchUsersInput) {
         const [users, total] = await userRepository.search({ q, status, page, limit });
 
+        const online = PresenceService.onlineUserIds();
+
         return {
-            data: users,
+            data: users.map((user) => ({
+                ...user,
+                lastActiveAt: user.lastActiveAt?.toISOString() ?? null,
+                isOnline: online.has(String(user.id))
+            })),
             meta: {
                 page,
                 limit,

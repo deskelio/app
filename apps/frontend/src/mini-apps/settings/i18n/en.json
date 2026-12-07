@@ -61,6 +61,7 @@
   "devices": {
     "online": "Online",
     "offline": "Offline",
+    "lastActive": "Last online {{time}}",
     "title": "Devices",
     "description": "Sessions and online presence update in real time. Each entry represents a login, not necessarily a different physical device. Device names are inferred from the client information.",
     "current": "This session",

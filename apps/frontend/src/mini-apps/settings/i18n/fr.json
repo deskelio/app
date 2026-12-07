@@ -61,6 +61,7 @@
   "devices": {
     "online": "En ligne",
     "offline": "Hors ligne",
+    "lastActive": "En ligne {{time}}",
     "title": "Appareils",
     "description": "Vos sessions et leur présence sont actualisées en temps réel. Chaque entrée représente une connexion, pas forcément un appareil physique différent. Le nom de l’appareil est déduit des informations du client.",
     "current": "Cette session",

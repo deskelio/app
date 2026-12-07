@@ -61,6 +61,7 @@
   "devices": {
     "online": "Online",
     "offline": "Offline",
+    "lastActive": "Online {{time}}",
     "title": "Dispositivi",
     "description": "Sessioni e presenza online si aggiornano in tempo reale. Ogni voce rappresenta un accesso, non necessariamente un dispositivo diverso. I nomi sono dedotti dalle informazioni del client.",
     "current": "Questa sessione",

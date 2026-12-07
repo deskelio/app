@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { LuMonitor, LuSmartphone } from 'react-icons/lu'
@@ -8,6 +8,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useMiniApp } from '@/contexts/MiniAppContext'
 import { useGateway } from '@/hooks/useGateway'
 import { cn } from '@/utils/cn'
+import { formatSessionActivity } from '@/utils/sessionActivity'
 
 const describeDevice = (userAgent: string | null) => {
     if (!userAgent) return null;
@@ -97,6 +98,7 @@ const RevokeSection = ({
 
 interface SessionCardProps {
     session: UserSession;
+    now: number;
     isPending: boolean;
     isConfirming: boolean;
     onRevoke: (session: UserSession) => void;
@@ -106,6 +108,7 @@ interface SessionCardProps {
 
 const SessionCard = ({
     session,
+    now,
     isPending,
     isConfirming,
     onRevoke,
@@ -113,6 +116,8 @@ const SessionCard = ({
     onCancel,
 }: SessionCardProps) => {
     const { t } = useTranslation(['settings', 'translation']);
+    const { i18n } = useTranslation();
+    const lastActivity = formatSessionActivity(session.lastActiveAt, i18n.resolvedLanguage ?? i18n.language, now);
     const Icon = /Android|iPhone|iPad|iPod|Mobile/i.test(session.userAgent ?? '') ? LuSmartphone : LuMonitor;
 
     const isLocalhost = session.ipAddress === '::1' || session.ipAddress === '127.0.0.1';
@@ -143,7 +148,11 @@ const SessionCard = ({
                         session.onlineConnections && 'text-emerald-500',
                     )}
                 >
-                    {t(session.onlineConnections ? 'devices.online' : 'devices.offline')}
+                    {session.onlineConnections
+                        ? t('devices.online')
+                        : lastActivity
+                          ? t('devices.lastActive', { time: lastActivity })
+                          : t('devices.offline')}
                 </span>
 
                 {!isLocalhost && <p className='text-xs text-theme-muted'>IP: {ipAddress}</p>}
@@ -216,6 +225,12 @@ const SessionsSection = ({
     onCancel,
 }: SessionsSectionProps) => {
     const { t } = useTranslation(['settings', 'translation']);
+    const [now, setNow] = useState(Date.now);
+    useEffect(() => {
+        const timer = window.setInterval(() => setNow(Date.now()), 15000);
+        return () => window.clearInterval(timer);
+    }, []);
+
     const sortedSessions = [...sessions].sort(
         (left, right) => Number(right.isCurrent) - Number(left.isCurrent),
     );
@@ -229,6 +244,7 @@ const SessionsSection = ({
                     <SessionCard
                         key={session.id}
                         session={session}
+                        now={now}
                         isPending={isPending}
                         isConfirming={target !== null && target !== 'all' && target.id === session.id}
                         onRevoke={onRevoke}

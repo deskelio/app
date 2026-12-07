@@ -16,9 +16,16 @@ import { useAuth } from '@/contexts/AuthContext'
 import type { User } from '@/types/user'
 import { getApiErrorCode } from '@/utils/api-error'
 import { cn } from '@/utils/cn'
+import { formatSessionActivity } from '@/utils/sessionActivity'
 
 const AdminUsers = () => {
-    const { t } = useTranslation(['admin', 'translation']);
+    const { t, i18n } = useTranslation(['admin', 'translation']);
+    const [now, setNow] = useState(Date.now);
+
+    useEffect(() => {
+        const timer = window.setInterval(() => setNow(Date.now()), 15000);
+        return () => window.clearInterval(timer);
+    }, []);
     const { getUser, logout } = useAuth();
     const navigate = useNavigate();
     const { clearMiniApp } = useMiniApp();
@@ -53,7 +60,7 @@ const AdminUsers = () => {
     useEffect(() => {
         const controller = new AbortController();
 
-        (async () => {
+        const loadUsers = async () => {
             try {
                 const response = await AdminAPI.searchUsers(query, page, status, controller.signal);
 
@@ -74,9 +81,14 @@ const AdminUsers = () => {
                     setRequestState({ key: requestKey, error: getApiErrorCode(failure) });
                 }
             }
-        })();
+        };
 
-        return () => controller.abort();
+        void loadUsers();
+        const timer = window.setInterval(() => { void loadUsers(); }, 30000);
+        return () => {
+            controller.abort();
+            window.clearInterval(timer);
+        };
     }, [query, page, status, revision, requestKey]);
 
     const handleSearch = (event: FormEvent<HTMLFormElement>) => {
@@ -350,6 +362,9 @@ const AdminUsers = () => {
                             {result.data.map((user) => {
                                 const isAdmin = hasFlag(user.flags, UserFlags.ADMIN);
                                 const Icon = isAdmin ? LuShieldCheck : LuUser;
+                                const lastActivity = formatSessionActivity(
+                                    user.lastActiveAt, i18n.resolvedLanguage ?? i18n.language, now,
+                                );
 
                                 return (
                                     <article
@@ -377,6 +392,13 @@ const AdminUsers = () => {
                                                 </p>
                                             </div>
                                         </div>
+                                        <p className={cn('text-xs text-theme-muted', user.isOnline && 'text-emerald-500')}>
+                                            {user.isOnline
+                                                ? t('admin.online')
+                                                : lastActivity
+                                                  ? t('admin.lastActive', { time: lastActivity })
+                                                  : t('admin.activityUnknown')}
+                                        </p>
                                         <div className='flex flex-wrap items-center gap-2'>
                                             <span className='border border-theme-border/30 px-2 py-1 text-xs text-theme-muted'>
                                                 {t(isAdmin ? 'admin.flags.ADMIN' : 'admin.member')}

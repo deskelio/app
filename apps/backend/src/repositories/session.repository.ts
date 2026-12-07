@@ -1,6 +1,7 @@
 import { LessThanOrEqual, MoreThan, type EntityManager } from 'typeorm'
 import { AppDataSource } from '../db'
 import { Session } from '../entities/session.entity'
+import { User } from '../entities/user.entity'
 
 type CreateSessionData = Pick<Session, 'id' | 'userId' | 'tokenHash' | 'expiresAt' | 'userAgent' | 'ipAddress'>;
 
@@ -31,8 +32,28 @@ export class SessionRepository {
     findActiveByUserId(userId: string) {
         return this.repo.find({
             where: { userId, expiresAt: MoreThan(new Date()) },
-            select: { id: true, userAgent: true, ipAddress: true },
+            select: { id: true, userAgent: true, ipAddress: true, lastActiveAt: true },
             order: { createdAt: 'DESC' }
+        });
+    }
+
+    async recordActivity(ids: string[], at: Date) {
+        if (!ids.length) return;
+
+        await this.manager.transaction(async (manager) => {
+            await manager.getRepository(User).createQueryBuilder()
+                .update()
+                .set({ lastActiveAt: at })
+                .where('CAST(id AS TEXT) IN (SELECT "userId" FROM "session" WHERE id IN (:...ids))', { ids })
+                .andWhere('("lastActiveAt" IS NULL OR "lastActiveAt" < :at)', { at })
+                .execute();
+
+            await manager.getRepository(Session).createQueryBuilder()
+                .update()
+                .set({ lastActiveAt: at })
+                .where('id IN (:...ids)', { ids })
+                .andWhere('("lastActiveAt" IS NULL OR "lastActiveAt" < :at)', { at })
+                .execute();
         });
     }
 

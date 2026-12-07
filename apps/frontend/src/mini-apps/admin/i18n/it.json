@@ -3,6 +3,9 @@
     "title": "Amministrazione utenti",
     "adminOnly": "Solo amministratori",
     "users": "Utenti",
+    "online": "Online",
+    "lastActive": "Online {{time}}",
+    "activityUnknown": "Ultima attività sconosciuta",
     "statusLabel": "Stato dell’account",
     "status": {
       "all": "Tutti gli account",

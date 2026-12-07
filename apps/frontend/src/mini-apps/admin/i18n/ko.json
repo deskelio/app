@@ -3,6 +3,9 @@
     "title": "사용자 관리",
     "adminOnly": "관리자 전용",
     "users": "사용자",
+    "online": "온라인",
+    "lastActive": "마지막 접속: {{time}}",
+    "activityUnknown": "마지막 활동 알 수 없음",
     "statusLabel": "계정 상태",
     "status": {
       "all": "모든 계정",

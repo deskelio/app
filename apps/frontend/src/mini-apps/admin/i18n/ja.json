@@ -3,6 +3,9 @@
     "title": "ユーザー管理",
     "adminOnly": "管理者専用",
     "users": "ユーザー",
+    "online": "オンライン",
+    "lastActive": "最終オンライン: {{time}}",
+    "activityUnknown": "最終アクティビティ不明",
     "statusLabel": "アカウントの状態",
     "status": {
       "all": "すべてのアカウント",

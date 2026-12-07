@@ -29,6 +29,9 @@ export class User {
     @Column({ type: 'timestamptz', nullable: true, select: false })
     termsAcceptedAt: Date | null;
 
+    @Column({ type: 'timestamptz', nullable: true, select: false })
+    lastActiveAt: Date | null;
+
     @UpdateDateColumn({ type: 'timestamptz' })
     updatedAt: Date;
 

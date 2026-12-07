@@ -8,7 +8,12 @@ export type AdminUserUpdate = Partial<Pick<User, 'username' | 'displayName' | 'f
 
 export type UserStatus = 'all' | 'active' | 'disabled';
 
-export interface UserSearchResponse extends ApiResponse<User[]> {
+export interface AdminUser extends User {
+    lastActiveAt: string | null;
+    isOnline: boolean;
+}
+
+export interface UserSearchResponse extends ApiResponse<AdminUser[]> {
     meta: {
         page: number;
         limit: number;

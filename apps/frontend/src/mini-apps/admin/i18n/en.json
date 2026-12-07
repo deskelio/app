@@ -3,6 +3,9 @@
     "title": "User administration",
     "adminOnly": "Administrators only",
     "users": "Users",
+    "online": "Online",
+    "lastActive": "Last online {{time}}",
+    "activityUnknown": "Last activity unknown",
     "statusLabel": "Account status",
     "status": {
       "all": "All accounts",

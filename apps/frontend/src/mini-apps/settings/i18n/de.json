@@ -61,6 +61,7 @@
   "devices": {
     "online": "Online",
     "offline": "Offline",
+    "lastActive": "Zuletzt online: {{time}}",
     "title": "Geräte",
     "description": "Sitzungen und Online-Status werden in Echtzeit aktualisiert. Jeder Eintrag steht für eine Anmeldung, nicht zwingend für ein anderes Gerät. Gerätenamen werden aus den Clientinformationen abgeleitet.",
     "current": "Diese Sitzung",

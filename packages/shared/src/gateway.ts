@@ -43,6 +43,7 @@ export interface GatewaySession {
     ipAddress: string | null;
     isCurrent: boolean;
     onlineConnections?: number;
+    lastActiveAt?: string | null;
 }
 
 export interface GatewayUserProfile {

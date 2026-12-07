@@ -21,7 +21,7 @@ export class UserRepository {
     }
 
     search({ q, status, page, limit }: SearchUsersOptions) {
-        const query = this.repo.createQueryBuilder('user');
+        const query = this.repo.createQueryBuilder('user').addSelect('user.lastActiveAt');
 
         if (status === 'active' || status === 'disabled') {
             query.andWhere('user.isDisabled = :disabled', { disabled: status === 'disabled' });

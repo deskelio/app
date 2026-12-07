@@ -33,11 +33,19 @@ export class DevicesGatewayHandler implements GatewayHandler {
     }
 
     onConnected(session: GatewaySession) {
-        this.presenceChanged(session);
+        this.recordPresence(session);
     }
 
     onDisconnected(session: GatewaySession) {
-        this.presenceChanged(session);
+        this.recordPresence(session);
+    }
+
+    private recordPresence(session: GatewaySession) {
+        if (!session.authSessionId) return;
+
+        void AuthService.recordSessionActivity([session.authSessionId])
+            .catch((error) => console.error('Session activity:', error))
+            .finally(() => this.presenceChanged(session));
     }
 
     private presenceChanged(session: GatewaySession) {
