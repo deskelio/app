@@ -1,7 +1,7 @@
 import { Router } from 'express'
 
 import { validateBody } from '../middlewares/validate.middleware'
-import { authRateLimiter } from '../middlewares/rate-limit.middleware'
+import { accountLoginRateLimiter, authRateLimiter, registrationRateLimiter } from '../middlewares/rate-limit.middleware'
 import { authMiddleware } from '../middlewares/auth.middleware'
 
 import { registerSchema, changePasswordSchema } from '../validators/account-auth.schema'
@@ -15,8 +15,8 @@ router.use((_req, res, next) => {
     next();
 });
 
-router.post('/register', authRateLimiter, validateBody(registerSchema), AuthController.register);
-router.post('/login', authRateLimiter, validateBody(loginSchema), AuthController.login);
+router.post('/register', registrationRateLimiter, authRateLimiter, validateBody(registerSchema), AuthController.register);
+router.post('/login', authRateLimiter, validateBody(loginSchema), accountLoginRateLimiter, AuthController.login);
 router.patch('/password', authMiddleware, authRateLimiter, validateBody(changePasswordSchema), AuthController.changePassword);
 router.post('/logout', authMiddleware, AuthController.logout);
 router.get('/sessions', authMiddleware, AuthController.listSessions);

@@ -11,6 +11,7 @@ import { SiteStatusService } from '../services/site-status.service'
 import { UserService } from '../services/user.service'
 import { AuthService } from '../services/auth.service'
 import { PresenceService } from '../services/presence.service'
+import { clientIpKey } from '../utils/client-ip'
 
 export class Gateway {
     readonly server: Server;
@@ -353,7 +354,7 @@ export class Gateway {
             return done(false, 403, 'Forbidden');
         }
 
-        const ip = request.socket.remoteAddress ?? 'unknown';
+        const ip = clientIpKey(request);
         const now = Date.now();
         const previous = this.attempts.get(ip);
         const attempt =

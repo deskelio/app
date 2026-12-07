@@ -102,7 +102,7 @@
     "changeWallpaper": "Bild ändern",
     "uploadImage": "Bild hochladen",
     "removeWallpaper": "Entfernen",
-    "uploadHelp": "JPEG, PNG, WebP oder animiertes GIF, bis zu 800 MB. GIF-Animationen bleiben erhalten. Wähle ein Bild und speichere, um es mit deinen Einstellungen hochzuladen. Jeder mit dem Link kann das Bild aufrufen.",
+    "uploadHelp": "JPEG, PNG, WebP oder animiertes GIF, bis zu 20 MB pro Bild (40 MB pro Upload). GIF-Animationen bleiben erhalten. Wähle ein Bild und speichere, um es mit deinen Einstellungen hochzuladen. Jeder mit dem Link kann das Bild aufrufen.",
     "blur": "Hintergrundunschärfe",
     "widgets": "Widgets",
     "showClock": "Datum und Uhrzeit anzeigen",
@@ -156,7 +156,7 @@
   "errors": {
     "INVALID_PREFERENCES": "Ungültige Einstellungen.",
     "INVALID_WALLPAPER": "Ungültiges oder zu komplexes Bild. Erlaubte Formate: JPEG, PNG, WebP und GIF.",
-    "WALLPAPER_TOO_LARGE": "Das Bild überschreitet das Limit von 800 MB.",
+    "WALLPAPER_TOO_LARGE": "Das Bild überschreitet 20 MB oder der Upload überschreitet 40 MB.",
     "USER_DISABLED": "Dieses Konto ist deaktiviert.",
     "SESSION_NOT_FOUND": "Diese Sitzung existiert nicht mehr. Aktualisiere die Liste.",
     "INVALID_QUERY": "Ungültige Such- oder Seitenparameter.",

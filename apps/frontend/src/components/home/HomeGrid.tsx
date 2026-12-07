@@ -123,7 +123,7 @@ const HomeGrid = (props: HomeGridProps) => {
                             aria-label={t('home.page', { page: index + 1, total: pageCount })}
                             className='min-w-0 shrink-0 basis-full snap-start snap-always'
                         >
-                            <div data-home-page-grid={index} className='relative grid h-full min-w-0 content-start justify-center' style={gridStyle}>
+                            <div data-home-page-grid={index} className='relative grid h-full min-w-0 content-center justify-center' style={gridStyle}>
                                 {(customizing || floating) && (
                                     <HomeGridOverlay index={index} grid={grid} layout={layout} gridStyle={gridStyle} floatingId={floating?.id} />
                                 )}

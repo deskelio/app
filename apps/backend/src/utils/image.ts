@@ -8,13 +8,15 @@ import { HttpError } from './http-errors'
 
 export const imageDirectory = fileURLToPath(new URL('../../uploads/images/', import.meta.url));
 
-export const maxImageBytes = 800 * 1024 * 1024;
+export const maxImageBytes = 20 * 1024 * 1024;
+export const maxUploadBytes = 40 * 1024 * 1024;
+let activeEncodings = 0;
 const maxGifFrames = 240;
 const maxGifPixels = 64_000_000;
 
 const imageError = (code: string, statusCode: number) => new HttpError(statusCode, code, 'Error');
 
-export const encodeImage = async (buffer: Buffer) => {
+const encodeImageBuffer = async (buffer: Buffer) => {
     if (buffer.length > maxImageBytes) {
         throw imageError('WALLPAPER_TOO_LARGE', 413);
     }
@@ -64,6 +66,20 @@ export const encodeImage = async (buffer: Buffer) => {
     }
 
     return { image, format };
+};
+
+export const encodeImage = async (buffer: Buffer) => {
+    if (activeEncodings >= 2) {
+        throw imageError('UPLOAD_BUSY', 429);
+    }
+
+    activeEncodings++;
+
+    try {
+        return await encodeImageBuffer(buffer);
+    } finally {
+        activeEncodings--;
+    }
 };
 
 export const storeImage = async (buffer: Buffer) => {

@@ -102,7 +102,7 @@
     "changeWallpaper": "更换图片",
     "uploadImage": "上传图片",
     "removeWallpaper": "移除",
-    "uploadHelp": "支持 JPEG、PNG、WebP 或 GIF 动图，最大 800 MB。GIF 将保留动画。选择图片并保存偏好设置后即可上传。任何拥有链接的人都可以访问该图片。",
+    "uploadHelp": "支持 JPEG、PNG、WebP 或 GIF 动图，每张图片最大 20 MB（每次上传 40 MB）。GIF 将保留动画。选择图片并保存偏好设置后即可上传。任何拥有链接的人都可以访问该图片。",
     "blur": "壁纸模糊程度",
     "widgets": "小组件",
     "showClock": "显示日期和时间",
@@ -156,7 +156,7 @@
   "errors": {
     "INVALID_PREFERENCES": "偏好设置无效。",
     "INVALID_WALLPAPER": "图片无效或过于复杂。支持的格式：JPEG、PNG、WebP 和 GIF。",
-    "WALLPAPER_TOO_LARGE": "图片超过 800 MB 的大小限制。",
+    "WALLPAPER_TOO_LARGE": "图片超过 20 MB 或上传内容超过 40 MB 的大小限制。",
     "USER_DISABLED": "此账户已被停用。",
     "SESSION_NOT_FOUND": "此会话已不存在，请刷新列表。",
     "INVALID_QUERY": "搜索或分页参数无效。",

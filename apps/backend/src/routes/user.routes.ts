@@ -1,7 +1,7 @@
 import { Router } from 'express'
 
 import { preferencesUploadLimiter } from '../middlewares/rate-limit.middleware'
-import { parsePreferencesUpload } from '../middlewares/preferences-upload.middleware'
+import { limitPreferencesUpload, parsePreferencesUpload } from '../middlewares/preferences-upload.middleware'
 import { resolveMe } from '../middlewares/resolve-me.middleware'
 import { authorize } from '../middlewares/authorize.middleware'
 import { validateBody } from '../middlewares/validate.middleware'
@@ -36,6 +36,7 @@ router.delete('/:userId', [
 router.patch('/:userId/preferences', [
     authorize(UserPolicy.updatePreferences, (req) => UserService.findById(String(req.params.userId))),
     preferencesUploadLimiter,
+    limitPreferencesUpload,
     parsePreferencesUpload,
     validateBody(updateUserPreferencesSchema)
 ], UserController.updatePreferences);

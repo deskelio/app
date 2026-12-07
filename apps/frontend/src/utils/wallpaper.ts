@@ -1,7 +1,7 @@
 import { getHomeWallpaperFilename } from '@deskelio/shared'
 import { api } from '@/utils/axios'
 
-export const maxWallpaperBytes = 800 * 1024 * 1024;
+export const maxWallpaperBytes = 20 * 1024 * 1024;
 
 export const getWallpaperUrl = (id: string | null): string | null => {
     const filename = getHomeWallpaperFilename(id);

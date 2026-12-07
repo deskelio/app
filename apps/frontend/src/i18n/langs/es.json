@@ -102,7 +102,7 @@
     "changeWallpaper": "Cambiar imagen",
     "uploadImage": "Subir una imagen",
     "removeWallpaper": "Quitar",
-    "uploadHelp": "JPEG, PNG, WebP o GIF animado, hasta 800 MB. Los GIF mantienen su animación. Selecciona una imagen y guarda para subirla con tus preferencias. Cualquier persona que tenga el enlace puede acceder a la imagen.",
+    "uploadHelp": "JPEG, PNG, WebP o GIF animado, hasta 20 MB por imagen (40 MB por envío). Los GIF mantienen su animación. Selecciona una imagen y guarda para subirla con tus preferencias. Cualquier persona que tenga el enlace puede acceder a la imagen.",
     "blur": "Desenfoque del fondo de pantalla",
     "widgets": "Widgets",
     "showClock": "Mostrar fecha y hora",
@@ -156,7 +156,7 @@
   "errors": {
     "INVALID_PREFERENCES": "Preferencias no válidas.",
     "INVALID_WALLPAPER": "Imagen no válida o demasiado compleja. Formatos admitidos: JPEG, PNG, WebP y GIF.",
-    "WALLPAPER_TOO_LARGE": "La imagen supera el límite de 800 MB.",
+    "WALLPAPER_TOO_LARGE": "La imagen supera 20 MB o el envío supera 40 MB.",
     "USER_DISABLED": "Esta cuenta está deshabilitada.",
     "SESSION_NOT_FOUND": "Esta sesión ya no existe. Actualiza la lista.",
     "INVALID_QUERY": "Parámetros de búsqueda o paginación no válidos.",

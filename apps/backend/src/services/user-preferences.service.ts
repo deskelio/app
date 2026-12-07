@@ -56,10 +56,13 @@ export class UserPreferencesService {
             throw error;
         }
 
-        const replacedImages = new Set(homeWallpaperFields.flatMap((field) => {
-            const previous = updated.previous[field];
-            return previous && previous !== updated.preferences[field] ? [previous] : [];
-        }));
+        const imageIds = (preferences: typeof updated.preferences) => new Set([
+            ...homeWallpaperFields.flatMap((field) => preferences[field] ? [preferences[field]] : []),
+            ...preferences.homeWidgets.flatMap((widget) => widget.image ? [widget.image] : [])
+        ]);
+        
+        const currentImages = imageIds(updated.preferences);
+        const replacedImages = [...imageIds(updated.previous)].filter((id) => !currentImages.has(id));
 
         await Promise.all([...replacedImages].map(async (id) => {
             try {

@@ -19,7 +19,7 @@ const HomeGridOverlay = ({ index, grid, layout, gridStyle, floatingId }: Props) 
     return (
         <motion.div
             aria-hidden
-            className='pointer-events-none absolute inset-0 grid content-start justify-center'
+            className='pointer-events-none absolute inset-0 grid content-center justify-center'
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: reduceMotion ? 0 : 0.18 }}

@@ -6,19 +6,18 @@ import { apiRateLimiter } from './middlewares/rate-limit.middleware'
 import { errorMiddleware } from './middlewares/error-handler.middleware'
 import { allowedOrigins, csrfMiddleware } from './middlewares/csrf.middleware'
 import { AppDataSource } from './db'
-import { config } from './config'
 import routes from './routes'
 import { imageDirectory } from './utils/image'
 import { maintenanceMiddleware } from './middlewares/maintenance.middleware'
+import { securityHeaders } from './middlewares/security-headers.middleware'
+import { trustProxy } from './utils/client-ip'
 
 export const createServer = () => {
     const app = express();
     app.disable('x-powered-by');
 
-    const trustedProxies = config.TRUST_PROXY;
-    if (trustedProxies.length) {
-        app.set('trust proxy', trustedProxies);
-    }
+    app.set('trust proxy', trustProxy);
+    app.use(securityHeaders);
 
     app.get('/health', (_req, res) => {
         res.status(AppDataSource.isInitialized ? 200 : 503).json({
@@ -48,5 +47,11 @@ export const createServer = () => {
     app.use(routes);
     app.use(errorMiddleware);
 
-    return createHttpServer(app);
+    const server = createHttpServer(app);
+    
+    server.headersTimeout = 15000;
+    server.requestTimeout = 60000;
+    server.keepAliveTimeout = 5000;
+
+    return server;
 };
