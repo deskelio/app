@@ -39,8 +39,6 @@ export default defineConfig({
             output: {
                 codeSplitting: {
                     groups: [
-                        // Cache Three's core separately from the lazy WebGL scene.
-                        // Neither chunk is needed by the shell or other mini-apps.
                         { name: 'three-core', test: /[/\\]three[/\\]build[/\\]three\.core\.js$/ }
                     ]
                 }

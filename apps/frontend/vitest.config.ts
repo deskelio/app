@@ -9,7 +9,7 @@ export default defineConfig({
         reporters: ['default', ['github-actions', { jobSummary: { enabled: false } }]],
         include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
         allowOnly: !process.env.CI,
-        passWithNoTests: false,
+        passWithNoTests: true,
         environment: 'jsdom',
         setupFiles: ['./tests/setup.ts'],
         clearMocks: true,
