@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken'
-import { randomUUID } from 'crypto'
-import * as argon2 from 'argon2'
+import { hasFlag, UserFlags } from '@deskelio/shared'
+import { createHash, randomUUID, timingSafeEqual } from 'crypto'
+import { verifyPassword } from '../utils/password'
 import { SessionRepository, sessionRepository } from '../repositories/session.repository'
 import { UserRepository } from '../repositories/user.repository'
 import { AppDataSource } from '../db'
@@ -20,7 +21,8 @@ export class AuthService {
 
         const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
         const token = jwt.sign({ userId }, config.JWT_SECRET, { expiresIn: '7d', jwtid: id });
-        const tokenHash = await argon2.hash(token);
+        const tokenHash = createHash('sha256').update(token).digest('hex');
+        
         await AppDataSource.transaction(async (manager) => {
             const users = new UserRepository(manager);
             const sessions = new SessionRepository(manager);
@@ -30,7 +32,7 @@ export class AuthService {
                 throw new HttpUnauthorizedError('INVALID_CREDENTIALS');
             }
 
-            if (user.isDisabled) {
+            if (hasFlag(user.flags, UserFlags.DISABLED)) {
                 throw new HttpForbiddenError('USER_DISABLED');
             }
 
@@ -45,6 +47,7 @@ export class AuthService {
     static async register(data: CreateUserInput, userAgent: string | null, ipAddress: string | null) {
         const user = await UserService.create({
             username: data.username,
+            email: data.email,
             password: data.password,
             displayName: data.displayName
         }, new Date());
@@ -63,12 +66,12 @@ export class AuthService {
             throw new HttpUnauthorizedError('INVALID_CREDENTIALS');
         }
 
-        const passwordValid = await argon2.verify(user.password, password).catch(() => false);
+        const passwordValid = await verifyPassword(user.password, password);
         if (!passwordValid) {
             throw new HttpUnauthorizedError('INVALID_CREDENTIALS');
         }
 
-        if (user.isDisabled) {
+        if (hasFlag(user.flags, UserFlags.DISABLED)) {
             throw new HttpForbiddenError('USER_DISABLED');
         }
 
@@ -83,8 +86,12 @@ export class AuthService {
 
     static async findSession(userId: string, id: string, token: string) {
         const session = await sessionRepository.findByIdWithTokenHash(userId, id);
+        if (!session || !/^[a-f0-9]{64}$/.test(session.tokenHash)) {
+            return null;
+        }
 
-        if (!session || !(await argon2.verify(session.tokenHash, token).catch(() => false))) {
+        const tokenHash = createHash('sha256').update(token).digest();
+        if (!timingSafeEqual(Buffer.from(session.tokenHash, 'hex'), tokenHash)) {
             return null;
         }
 

@@ -23,6 +23,12 @@ export const todoScopeSchema = z.discriminatedUnion('scope', [
 
 export type TodoScopeInput = z.infer<typeof todoScopeSchema>;
 
+export const todayTodoQuerySchema = z.strictObject({ start: timestamp, end: timestamp })
+    .refine(({ start, end }) => {
+        const duration = end.getTime() - start.getTime();
+        return duration > 0 && duration <= 26 * 60 * 60 * 1000;
+    }, { path: ['end'] });
+
 export const createTodoSchema = z.object({
     title: z.string().trim().min(3).max(200),
     createdAt: timestamp.optional()
@@ -33,6 +39,14 @@ export const updateTodoSchema = z.object({
     title: z.string().trim().min(3).max(200).optional(),
     createdAt: timestamp.optional()
 });
+
+export const reorderTodoSchema = z.strictObject({
+    id: z.uuid(),
+    targetId: z.uuid(),
+    placement: z.enum(['before', 'after'])
+}).refine(({ id, targetId }) => id !== targetId, { path: ['targetId'] });
+
+export type ReorderTodoInput = z.infer<typeof reorderTodoSchema>;
 
 export const duplicateTodoDateSchema = z.object({
     sourceStart: timestamp,

@@ -8,6 +8,12 @@
       "scopeHint": "グループと進捗はこのページ内の内容です。日付ごとの操作は、すべてのページのその日のタスクに適用されます。"
     },
     "title": "自分のタスク",
+    "actions": "操作",
+    "moveUp": "上へ移動",
+    "moveDown": "下へ移動",
+    "reorderTask": "移動：{{title}}",
+    "loadMore": "さらに読み込む",
+    "loadedTasks": "読み込んだタスク",
     "workspace": "個人用ワークスペース",
     "subtitle": "一つずつ、着実に。",
     "titleLabel": "タスク名",

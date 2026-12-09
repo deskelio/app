@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken'
+import { hasFlag, UserFlags } from '@deskelio/shared'
 import { config } from '../config'
 import z from 'zod'
 import { AuthService } from '../services/auth.service'
@@ -31,7 +32,7 @@ export const authenticateSession = async (token: string) => {
         throw new HttpUnauthorizedError('SESSION_EXPIRED');
     }
 
-    if (user.isDisabled) {
+    if (hasFlag(user.flags, UserFlags.DISABLED)) {
         throw new HttpForbiddenError('USER_DISABLED');
     }
 

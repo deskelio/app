@@ -151,6 +151,7 @@ vite.config.ts.timestamp-*
 
 # Uploaded wallpapers
 apps/backend/uploads/
+apps/backend/data/
 
 # Turbo Repo
 .turbo

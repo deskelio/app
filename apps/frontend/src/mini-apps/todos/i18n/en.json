@@ -8,6 +8,12 @@
       "scopeHint": "Groups and progress describe this page. Day actions affect the whole day, across all pages."
     },
     "title": "My tasks",
+    "actions": "Actions",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "reorderTask": "Move: {{title}}",
+    "loadMore": "Load more",
+    "loadedTasks": "Loaded tasks",
     "workspace": "Personal workspace",
     "subtitle": "One thing at a time.",
     "titleLabel": "Task title",

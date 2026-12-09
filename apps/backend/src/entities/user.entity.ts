@@ -1,27 +1,45 @@
-import { Entity, Column, CreateDateColumn, UpdateDateColumn, PrimaryGeneratedColumn, OneToMany } from 'typeorm'
+import { Entity, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Unique, Index } from 'typeorm'
+import { SnowflakePrimaryColumn } from '../decorators/snowflake.decorator'
 import { defaultUserPreferences, type UserPreferences } from '@deskelio/shared'
 import { Session } from './session.entity'
 import { Todo } from './todo.entity'
 
 @Entity()
 export class User {
-    @PrimaryGeneratedColumn()
+    @SnowflakePrimaryColumn()
     id: string;
 
     @Column({ type: 'varchar', nullable: true, default: null })
     displayName: string | null;
 
+    @Column({ type: 'varchar', length: 40, nullable: true, default: null })
+    avatar: string | null;
+
+    @Column({ type: 'varchar', length: 40, nullable: true, default: null })
+    banner: string | null;
+
+    @Column({ type: 'varchar', length: 7, default: '#5865f2' })
+    primaryColor: string;
+
+    @Column({ type: 'varchar', length: 500, nullable: true, default: null })
+    bio: string | null;
+
+    @Column({ type: 'varchar', length: 40, nullable: true, default: null })
+    pronouns: string | null;
+
+    @Index()
     @Column({ type: 'varchar', unique: true })
     username: string;
+
+    @Index()
+    @Column({ type: 'varchar', length: 254, nullable: true, select: false })
+    email: string | null;
 
     @Column({ type: 'varchar', select: false })
     password: string;
 
     @Column({ type: 'integer', default: 0 })
     flags: number;
-
-    @Column({ type: 'boolean', default: false })
-    isDisabled: boolean;
 
     @Column({ type: 'jsonb', default: () => `'${JSON.stringify(defaultUserPreferences)}'::jsonb` })
     preferences: UserPreferences;

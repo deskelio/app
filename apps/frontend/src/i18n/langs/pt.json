@@ -1,5 +1,6 @@
 {
   "common": {
+    "email": "Endereço de e-mail",
     "saveChanges": "Guardar alterações",
     "cancel": "Cancelar",
     "close": "Fechar",
@@ -154,6 +155,8 @@
     "reconnect": "Iniciar sessão novamente"
   },
   "errors": {
+    "INVALID_EMAIL": "Endereço de e-mail inválido.",
+    "EMAIL_ALREADY_EXISTS": "Este endereço de e-mail já está em uso.",
     "INVALID_PREFERENCES": "Preferências inválidas.",
     "INVALID_WALLPAPER": "Imagem inválida ou demasiado complexa. Formatos aceites: JPEG, PNG, WebP e GIF.",
     "WALLPAPER_TOO_LARGE": "A imagem excede 20 MB ou o envio excede 40 MB.",

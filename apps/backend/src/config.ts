@@ -37,6 +37,8 @@ const validProxy = (value: string) => {
 const configSchema = z.object({
     NODE_ENV: z.enum(['DEV', 'development', 'production', 'test']).default('production'),
     PORT: port.default(3000),
+    SNOWFLAKE_WORKER_ID: z.coerce.number().int().min(0).max(31).default(0),
+    SNOWFLAKE_PROCESS_ID: z.coerce.number().int().min(0).max(31).default(0),
     JWT_SECRET: z.string().min(32).refine((value) => value.trim().length >= 32),
     WEB_ORIGINS: z.string().optional(),
     TRUST_PROXY: z.string().default('').transform(list).refine((values) => values.every(validProxy)),
@@ -45,6 +47,18 @@ const configSchema = z.object({
     DB_USERNAME: z.string().trim().min(1),
     DB_PASSWORD: z.string().min(1),
     DB_DATABASE: z.string().trim().min(1),
+    MAIL_TYPE: z.preprocess(
+        (value) => value === '' ? undefined : value,
+        z.enum(['SMTP', 'LOG']).default('LOG')
+    ),
+    APP_URL: z.string().refine(validOrigin),
+    SMTP_HOST: z.string().optional(),
+    SMTP_PORT: port.default(587),
+    SMTP_SECURE: booleanFlag,
+    SMTP_USER: z.string().optional(),
+    SMTP_PASSWORD: z.string().optional(),
+    SMTP_FROM: z.string().optional(),
+    SITE_STATE_FILE: z.string().trim().min(1).optional(),
     DB_AUTO_SYNC: booleanFlag
 }).transform((value) => ({
     ...value,
@@ -58,6 +72,18 @@ const configSchema = z.object({
             path: ['WEB_ORIGINS'],
             message: 'Expected exact HTTP(S) origins without paths or trailing slashes'
         });
+    }
+
+    if (value.MAIL_TYPE === 'SMTP') {
+        for (const field of ['SMTP_HOST', 'SMTP_FROM'] as const) {
+            if (!value[field]?.trim()) {
+                context.addIssue({
+                    code: 'custom',
+                    path: [field],
+                    message: 'Required when MAIL_TYPE=SMTP'
+                });
+            }
+        }
     }
 
     if (value.DB_AUTO_SYNC && value.NODE_ENV !== 'DEV') {

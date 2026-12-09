@@ -3,12 +3,13 @@ import { Entity, Column, CreateDateColumn, UpdateDateColumn, Index, ManyToOne, J
 import { User } from './user.entity'
 
 @Entity()
-@Index('IDX_todo_user_created', ['userId', 'createdAt'])
+@Index(['userId', 'createdAt'])
+@Index('IDX_todo_user_position', ['userId', 'position', 'id'])
 export class Todo {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
-    @Column({ type: 'varchar' })
+    @Column({ type: 'bigint' })
     userId: string;
 
     @Column({ type: 'bool', default: false })
@@ -16,6 +17,9 @@ export class Todo {
 
     @Column({ type: 'varchar' })
     title: string;
+
+    @Column({ type: 'double precision', default: 0 })
+    position: number;
 
     @UpdateDateColumn({ type: 'timestamptz' })
     updatedAt: Date;

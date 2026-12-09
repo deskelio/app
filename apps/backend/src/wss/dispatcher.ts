@@ -4,6 +4,7 @@ import type { GatewayHandler, GatewayHandlerContext, GatewaySnapshot } from './h
 import { UserGatewayHandler } from './handlers/user.handler'
 import { TodoGatewayHandler } from './handlers/todo.handler'
 import { DevicesGatewayHandler } from './handlers/devices.handler'
+import { NotificationGatewayHandler } from './handlers/notification.handler'
 
 export class GatewayDispatcher {
     private readonly handlers: GatewayHandler[];
@@ -18,7 +19,8 @@ export class GatewayDispatcher {
     constructor(context: GatewayHandlerContext, handlers: GatewayHandler[] = [
         new UserGatewayHandler(context),
         new TodoGatewayHandler(),
-        new DevicesGatewayHandler(context)
+        new DevicesGatewayHandler(context),
+        new NotificationGatewayHandler()
     ]) {
         this.context = context;
         this.handlers = handlers;

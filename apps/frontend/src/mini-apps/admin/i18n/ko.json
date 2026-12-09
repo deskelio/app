@@ -1,6 +1,11 @@
 {
   "admin": {
-    "title": "사용자 관리",
+    "title": "관리",
+    "sections": "관리 섹션",
+    "site": "사이트",
+    "notificationCategory": "알림",
+    "maintenance": "유지보수",
+    "maintenanceActive": "유지보수 중",
     "adminOnly": "관리자 전용",
     "users": "사용자",
     "online": "온라인",

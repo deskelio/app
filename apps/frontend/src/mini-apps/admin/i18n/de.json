@@ -1,6 +1,11 @@
 {
   "admin": {
-    "title": "Benutzerverwaltung",
+    "title": "Verwaltung",
+    "sections": "Verwaltungsbereiche",
+    "site": "Website",
+    "notificationCategory": "Benachrichtigungen",
+    "maintenance": "Wartung",
+    "maintenanceActive": "Wartung aktiv",
     "adminOnly": "Nur Administratoren",
     "users": "Benutzer",
     "online": "Online",

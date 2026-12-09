@@ -23,7 +23,7 @@ const HomeDragPreview = ({ floating, drop, x, y, tilt, onExitComplete }: Props) 
                     aria-hidden
                     inert
                     initial={{ scale: 1 }}
-                    animate={{ scale: reduceMotion ? 1 : 1.12 }}
+                    animate={{ scale: reduceMotion ? 1 : 1.04 }}
                     exit='drop'
                     custom={drop}
                     variants={{
@@ -32,10 +32,10 @@ const HomeDragPreview = ({ floating, drop, x, y, tilt, onExitComplete }: Props) 
                             rotate: 0,
                             transition: reduceMotion
                                 ? { duration: 0 }
-                                : { type: 'spring', stiffness: 450, damping: 30 },
+                                : { duration: 0.16, ease: 'easeOut' },
                         }),
                     }}
-                    transition={{ type: 'spring', stiffness: 450, damping: 25 }}
+                    transition={{ duration: reduceMotion ? 0 : 0.1, ease: 'easeOut' }}
                     style={{
                         x,
                         y,
@@ -43,7 +43,7 @@ const HomeDragPreview = ({ floating, drop, x, y, tilt, onExitComplete }: Props) 
                         width: floating.bounds.width,
                         height: floating.bounds.height,
                     }}
-                    className='pointer-events-none fixed left-0 top-0 z-200 font-mono text-theme-text drop-shadow-lg'
+                    className='pointer-events-none fixed left-0 top-0 z-200 font-mono text-theme-text shadow-lg will-change-transform [contain:layout_paint]'
                 >
                     <div
                         className='h-full'

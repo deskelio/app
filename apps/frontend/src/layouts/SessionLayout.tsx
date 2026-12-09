@@ -62,6 +62,16 @@ const SessionLayout = () => {
         return () => api.interceptors.response.eject(id);
     }, []);
 
+    // Account links must remain usable without a session or gateway connection.
+    if (pathname.startsWith('/account/')) {
+        return <SiteShell><Outlet /></SiteShell>;
+    }
+
+    const isAdmin = !!user && !hasFlag(user.flags, UserFlags.DISABLED) && hasFlag(user.flags, UserFlags.ADMIN);
+    if (site.maintenance.enabled && !isAdmin && !isAuthRoute) {
+        return <SiteShell><MaintenancePage /></SiteShell>;
+    }
+
     // Unmount every application route while the gateway is unavailable.
     // Keep the session cookie: READY will validate it before restoring access.
     if (!connected) {
@@ -69,11 +79,6 @@ const SessionLayout = () => {
             {!isAuthRoute && <Navigate to='/auth/login' replace />}
             <AuthPage />
         </SiteShell>;
-    }
-
-    const isAdmin = !!user && !user.isDisabled && hasFlag(user.flags, UserFlags.ADMIN);
-    if (site.maintenance.enabled && !isAdmin && !isAuthRoute) {
-        return <SiteShell><MaintenancePage /></SiteShell>;
     }
 
     if (connected && issue) {

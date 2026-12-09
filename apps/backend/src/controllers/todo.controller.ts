@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express'
-import { CreateTodoInput, DuplicateTodoDateInput, UpdateTodoInput, TodoScopeInput, listTodoQuerySchema, todoScopeSchema } from '../validators/todo.schema'
+import { CreateTodoInput, DuplicateTodoDateInput, UpdateTodoInput, TodoScopeInput, ReorderTodoInput, listTodoQuerySchema, todoScopeSchema, todayTodoQuerySchema } from '../validators/todo.schema'
 import { TodoService } from '../services/todo.service'
 
 export class TodoController {
@@ -18,6 +18,12 @@ export class TodoController {
         });
     }
 
+    static async today(req: Request, res: Response) {
+        const range = todayTodoQuerySchema.safeParse(req.query);
+        if (!range.success) return res.status(422).json({ code: 'INVALID_QUERY' });
+        return res.status(200).json({ data: await TodoService.today(req.userId, range.data.start, range.data.end) });
+    }
+
     static async create(req: Request<{ userId: string; }, {}, CreateTodoInput>, res: Response) {
         return res.status(201).json({
             data: await TodoService.create(req.params.userId, req.body)
@@ -34,6 +40,10 @@ export class TodoController {
         return res.status(200).json({
             data: await TodoService.update(req.params.userId, req.params.todoId, req.body)
         });
+    }
+
+    static async reorder(req: Request<{ userId: string }, {}, ReorderTodoInput>, res: Response) {
+        return res.status(200).json({ data: await TodoService.reorder(req.params.userId, req.body) });
     }
 
     static async count(req: Request, res: Response) {

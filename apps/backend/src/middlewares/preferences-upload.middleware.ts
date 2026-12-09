@@ -61,6 +61,8 @@ export const parsePreferencesUpload: RequestHandler = (req, res, next) => {
 
     return upload(req, res, (err) => {
         if (err) {
+            console.error(err)
+            
             return res.status(err.code === 'LIMIT_FILE_SIZE' ? 413 : 422).json({
                 code: err.code === 'LIMIT_FILE_SIZE' ? 'WALLPAPER_TOO_LARGE' : 'INVALID_WALLPAPER'
             });

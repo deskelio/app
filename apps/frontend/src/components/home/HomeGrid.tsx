@@ -1,3 +1,4 @@
+import { useImperativeHandle, type Ref } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { tileSize } from '@/utils/layout'
 import HomeGridControls from './HomeGridControls'
@@ -5,9 +6,12 @@ import HomeDragPreview from './HomeDragPreview'
 import HomeGridTile from './HomeGridTile'
 import HomeGridOverlay from './HomeGridOverlay'
 import { useHomeGrid } from '@/hooks/useHomeGrid'
-import type { HomeGridField } from '@deskelio/shared'
+import type { HomeGridField, HomeWidgetId, HomeWidgetKind } from '@deskelio/shared'
 import type { HomeGridSize } from '@/utils/layout'
 import type { HomeContentProps, HomeSettingsSection } from '@/components/HomeContent'
+import { widgetDragType, type WidgetAddition } from '@/utils/widgets'
+
+export type HomeGridHandle = { addWidget: (kind: HomeWidgetKind) => void; clearCatalogPreview: () => void };
 
 export type HomeGridProps = HomeContentProps & {
     field: HomeGridField;
@@ -15,29 +19,36 @@ export type HomeGridProps = HomeContentProps & {
     height: number;
     dialogOpen: boolean;
     onOpenSettings: (section: HomeSettingsSection) => void;
+    onEditWidget: (id: HomeWidgetId) => void;
+    onConfigureWidget: (addition: WidgetAddition) => void;
+    catalogOpen: boolean;
+    catalogDragKind: HomeWidgetKind | null;
+    onEndCatalogDrag: () => void;
+    ref?: Ref<HomeGridHandle>;
 };
 
 const footerHeight = 80;
 
-const HomeGrid = (props: HomeGridProps) => {
-    const { miniAppState, customizing, setCustomizing, dialogOpen, onOpenSettings } = props;
+const HomeGrid = ({ ref, ...props }: HomeGridProps) => {
+    const { miniAppState, customizing, setCustomizing, dialogOpen, onOpenSettings, catalogDragKind } = props;
     const controller = useHomeGrid(props);
+    useImperativeHandle(ref, () => ({ addWidget: (kind) => { void controller.addWidget(kind); }, clearCatalogPreview: controller.clearCatalogPreview }));
+    const catalogWidgetId: HomeWidgetId | null = catalogDragKind ? `${catalogDragKind}:00000000-0000-4000-8000-000000000000` : null;
+    const activeWidgetId = controller.floating?.id ?? catalogWidgetId;
     const {
-        t, scroll, gesture, resizing, backgroundPress,
-        backgroundHoldOpenedEditor: backgroundHoldOpenedEditorRef,
-        suppressClickUntil, floating, drop, pending, error, hover, savedFeedback,
+        t, scroll, gesture, resizing, backgroundPress, startBackgroundPress, clearBackgroundPress,
+        suppressClickUntil, floating, drop, pending, error, hover, dragCell, savedFeedback,
         resizingId, x, y, tilt, grid, layout, pageCount, currentPage, gridStyle,
-        tileName, updateGridPointer, updateResize, clearBackgroundPress, updateDrag,
-        endResize, finishDrag, startBackgroundPress, clearGridPointer, release,
+        tileName, updateResize, updateDrag,
+        endResize, finishDrag, release,
         showPage, exitCustomization, setPage, setLanding,
     } = controller;
 
     return (
         <div
             className='flex h-full min-h-0 flex-col'
-            onPointerDownCapture={() => { backgroundHoldOpenedEditorRef.current = false; }}
             onClick={(event) => {
-                if (!customizing || dialogOpen || backgroundHoldOpenedEditorRef.current ||
+                if (!customizing || dialogOpen ||
                     gesture.current || resizing.current || floating || Date.now() < suppressClickUntil.current ||
                     !(event.target instanceof Element) || event.target.closest('[data-home-tile], [data-home-controls]')) return;
                 exitCustomization();
@@ -56,40 +67,57 @@ const HomeGrid = (props: HomeGridProps) => {
                 aria-describedby='home-grid-help'
                 aria-busy={pending}
                 tabIndex={0}
+                onDragOver={(event) => {
+                    if (!catalogDragKind || !event.dataTransfer.types.includes(widgetDragType)) return;
+                    event.preventDefault();
+                    event.dataTransfer.dropEffect = 'copy';
+                    controller.previewCatalogWidget(catalogDragKind, { x: event.clientX, y: event.clientY });
+                }}
+                onDragLeave={(event) => {
+                    if (catalogDragKind && (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget))) controller.clearCatalogPreview();
+                }}
+                onDrop={(event) => {
+                    if (!catalogDragKind) return;
+                    event.preventDefault();
+                    const kind = event.dataTransfer.getData(widgetDragType);
+                    props.onEndCatalogDrag();
+                    if (kind === catalogDragKind) void controller.addWidget(catalogDragKind, { x: event.clientX, y: event.clientY });
+                }}
                 onPointerDown={startBackgroundPress}
                 onPointerMove={(event) => {
-                    if (customizing) updateGridPointer(event.clientX, event.clientY);
-                    if (resizing.current) return updateResize(event);
                     const press = backgroundPress.current;
-                    if (press?.pointer === event.pointerId && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 10)
-                        clearBackgroundPress();
+                    if (press?.pointer === event.pointerId && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 8) clearBackgroundPress();
+                    if (resizing.current) return updateResize(event);
                     updateDrag(event);
                 }}
                 onPointerUp={(event) => {
+                    clearBackgroundPress(event.pointerId);
                     if (resizing.current?.pointer === event.pointerId) {
                         updateResize(event);
                         endResize();
                         return;
                     }
-                    clearBackgroundPress(event.pointerId);
                     finishDrag(event);
                 }}
                 onPointerCancel={(event) => {
-                    if (resizing.current?.pointer === event.pointerId) endResize(true);
                     clearBackgroundPress(event.pointerId);
+                    if (resizing.current?.pointer === event.pointerId) endResize(true);
                     finishDrag(event, true);
                 }}
                 onLostPointerCapture={(event) => {
                     if (event.target !== event.currentTarget) return;
+                    clearBackgroundPress(event.pointerId);
                     if (resizing.current?.pointer === event.pointerId) endResize(true);
                     finishDrag(event, true);
                 }}
                 onPointerLeave={() => {
-                    clearGridPointer();
                     clearBackgroundPress();
                     if (!gesture.current?.active) release();
                 }}
-                onContextMenu={(event) => event.preventDefault()}
+                onContextMenu={(event) => {
+                    event.preventDefault();
+                    if (!dialogOpen && !miniAppState && !floating) setCustomizing(true);
+                }}
                 onClickCapture={(event) => {
                     if (event.detail && Date.now() < suppressClickUntil.current) {
                         event.preventDefault();
@@ -124,9 +152,11 @@ const HomeGrid = (props: HomeGridProps) => {
                             className='min-w-0 shrink-0 basis-full snap-start snap-always'
                         >
                             <div data-home-page-grid={index} className='relative grid h-full min-w-0 content-center justify-center' style={gridStyle}>
-                                {(customizing || floating) && (
-                                    <HomeGridOverlay index={index} grid={grid} layout={layout} gridStyle={gridStyle} floatingId={floating?.id} />
-                                )}
+                                <AnimatePresence>
+                                    {activeWidgetId && dragCell?.page === index && (
+                                        <HomeGridOverlay key='nearby-cells' anchor={dragCell} grid={grid} layout={layout} gridStyle={gridStyle} floatingId={activeWidgetId} />
+                                    )}
+                                </AnimatePresence>
                                 {hover?.page === index && floating && (
                                     <div
                                         aria-hidden

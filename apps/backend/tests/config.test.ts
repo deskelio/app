@@ -3,6 +3,7 @@ import { parseConfig } from '../src/config'
 
 const environment = (overrides: NodeJS.ProcessEnv = {}) => ({
     NODE_ENV: 'DEV',
+    APP_URL: 'http://localhost:5173',
     JWT_SECRET: 'test-secret-with-at-least-thirty-two-characters',
     DB_USERNAME: 'test',
     DB_PASSWORD: 'test',

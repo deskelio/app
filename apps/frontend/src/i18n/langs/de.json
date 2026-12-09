@@ -1,5 +1,6 @@
 {
   "common": {
+    "email": "E-Mail-Adresse",
     "saveChanges": "Änderungen speichern",
     "cancel": "Abbrechen",
     "close": "Schließen",
@@ -154,6 +155,8 @@
     "reconnect": "Erneut anmelden"
   },
   "errors": {
+    "INVALID_EMAIL": "Ungültige E-Mail-Adresse.",
+    "EMAIL_ALREADY_EXISTS": "Diese E-Mail-Adresse wird bereits verwendet.",
     "INVALID_PREFERENCES": "Ungültige Einstellungen.",
     "INVALID_WALLPAPER": "Ungültiges oder zu komplexes Bild. Erlaubte Formate: JPEG, PNG, WebP und GIF.",
     "WALLPAPER_TOO_LARGE": "Das Bild überschreitet 20 MB oder der Upload überschreitet 40 MB.",

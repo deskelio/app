@@ -1,5 +1,6 @@
 {
   "common": {
+    "email": "이메일 주소",
     "saveChanges": "변경 사항 저장",
     "cancel": "취소",
     "close": "닫기",
@@ -154,6 +155,8 @@
     "reconnect": "다시 로그인"
   },
   "errors": {
+    "INVALID_EMAIL": "유효하지 않은 이메일 주소입니다.",
+    "EMAIL_ALREADY_EXISTS": "이미 사용 중인 이메일 주소입니다.",
     "INVALID_PREFERENCES": "잘못된 환경설정입니다.",
     "INVALID_WALLPAPER": "이미지가 잘못되었거나 너무 복잡합니다. 지원 형식: JPEG, PNG, WebP, GIF.",
     "WALLPAPER_TOO_LARGE": "이미지가 20MB 또는 업로드가 40MB 제한을 초과합니다.",

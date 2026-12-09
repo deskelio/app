@@ -18,6 +18,12 @@ export class TodoAPI {
         return api.get<TodoPage>('/users/@me/todos', { signal, params: { page, limit: 50 } });
     }
 
+    static today(start: string, end: string, signal?: AbortSignal) {
+        return api.get<ApiResponse<{ items: Todo[]; total: number; remaining: number }>>('/users/@me/todos/today', {
+            params: { start, end }, signal
+        });
+    }
+
     static count(scope: TodoScope, signal?: AbortSignal) {
         return api.get<ApiResponse<{ count: number }>>('/users/@me/todos/count', { params: scope, signal });
     }
@@ -36,6 +42,10 @@ export class TodoAPI {
 
     static async update(todoId: string, payload: Partial<Todo>) {
         return await api.patch<ApiResponse<Todo>>(`/users/@me/todos/${todoId}`, payload);
+    }
+
+    static reorder(id: string, targetId: string, placement: 'before' | 'after') {
+        return api.patch<ApiResponse<Todo>>('/users/@me/todos/order', { id, targetId, placement });
     }
 
     static async delete(todoId: string) {

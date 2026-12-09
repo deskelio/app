@@ -1,27 +1,43 @@
-import { Navigate, Outlet, useLocation, useNavigate, useNavigation } from 'react-router'
-import { LuChevronLeft } from 'react-icons/lu'
-import { useCallback, useEffect, useState } from 'react'
+import { Navigate, Outlet, useLocation, useNavigate, useNavigation, useNavigationType } from 'react-router'
+import { LuChevronLeft, LuMenu } from 'react-icons/lu'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { useMiniApp } from '@/contexts/MiniAppContext'
 import { Modal } from '@/components/Modal'
 import ScrambleText from '@/components/ScrambleText'
 import { useAuth } from '@/contexts/AuthContext'
+import { useUnsavedChangesGuard } from '@/contexts/UnsavedChangesContext'
+import { AppNavigationProvider, useAppNavigation } from '@/contexts/AppNavigationContext'
+import Button from '@/components/common/Button'
 
 export type HomeEditingOutlet = { homeEditing: boolean; setHomeEditing: (editing: boolean) => void };
 
-const AuthLayout = () => {
+const AuthWorkspace = () => {
     const location = useLocation();
     const navigate = useNavigate();
+    const { requestLeave } = useUnsavedChangesGuard();
     const navigation = useNavigation();
-    const { apps, miniAppState, openMiniApp, closeMiniApp } = useMiniApp();
+    const { apps, miniAppState, openMiniApp, closeMiniApp, clearMiniApp } = useMiniApp();
+    const navigationType = useNavigationType();
+    const previousLocation = useRef(location.key);
+    const homeViewport = useRef<HTMLDivElement>(null);
+    const reduceMotion = useReducedMotion();
     const { user } = useAuth();
+    const { menu, open: navigationOpen, toggle: toggleNavigation } = useAppNavigation();
     
     const [isExpanded, setIsExpanded] = useState(false);
     const [showContent, setShowContent] = useState(false);
     const [homeEditing, setHomeEditing] = useState(false);
-    const reduceMotion = useReducedMotion();
-
     const isHome = location.pathname === '/';
+
+    useLayoutEffect(() => {
+        const changed = previousLocation.current !== location.key;
+        previousLocation.current = location.key;
+        if (!changed || !miniAppState) return;
+        // A browser Back/Forward must not replay the app-opening animation on Home.
+        const matchesApp = location.pathname === miniAppState.path || location.pathname.startsWith(`${miniAppState.path}/`);
+        if ((navigationType === 'POP' && (isHome || !miniAppState.isOpen)) || (!isHome && !matchesApp)) clearMiniApp();
+    }, [location.key, location.pathname, navigationType, isHome, miniAppState, clearMiniApp]);
 
     useEffect(() => {
         if (miniAppState || navigation.state !== 'idle') return;
@@ -33,15 +49,17 @@ const AuthLayout = () => {
     }, [location.pathname, navigation.state, apps, miniAppState, openMiniApp]);
 
     const handleCloseApp = useCallback(() => {
-        navigate('/');
-        closeMiniApp();
-    }, [navigate, closeMiniApp]);
+        requestLeave(() => {
+            navigate('/');
+            closeMiniApp();
+        });
+    }, [navigate, closeMiniApp, requestLeave]);
 
     useEffect(() => {
         if (!miniAppState?.isOpen) return;
 
         const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key !== 'Escape' || event.defaultPrevented || event.repeat) return;
+            if (event.key !== 'Escape' || event.defaultPrevented || event.repeat || document.querySelector('dialog[open]')) return;
 
             event.preventDefault();
             handleCloseApp();
@@ -67,9 +85,12 @@ const AuthLayout = () => {
                 onAnimationComplete={() => setShowContent(isExpanded)}
                 className='flex items-center justify-center overflow-hidden'
             >
-                <motion.div data-home-viewport className='h-full w-full' initial={false}
+                <motion.div ref={homeViewport} data-home-viewport className='h-full w-full' initial={false}
                     animate={{ scale: isHome && homeEditing && !reduceMotion ? 0.93 : 1 }}
-                    transition={{ duration: reduceMotion ? 0 : 0.24, ease: 'easeInOut' }}>
+                    transition={{ duration: reduceMotion ? 0 : 0.2, ease: 'easeInOut' }}
+                    onUpdate={(latest) => {
+                        if (homeViewport.current) homeViewport.current.dataset.homeScale = String(latest.scale ?? 1);
+                    }}>
                 <Modal
                     className='flex h-full w-full flex-col overflow-hidden'
                     onAnimationComplete={() => setIsExpanded(true)}
@@ -92,6 +113,11 @@ const AuthLayout = () => {
                                             />
                                         </span>
                                     </div>
+                                    {menu && <Button type='button' onClick={toggleNavigation} aria-label={menu.label} title={menu.label}
+                                        aria-controls={`${menu.id}-drawer`} aria-expanded={navigationOpen} aria-haspopup='dialog'
+                                        className='size-8 w-8 shrink-0 border border-theme-border/30 bg-transparent p-0 text-theme-muted hover:border-theme-accent md:hidden'>
+                                        <LuMenu aria-hidden size={18} />
+                                    </Button>}
                                 </Modal.Header>
                             )}
 
@@ -107,4 +133,6 @@ const AuthLayout = () => {
     );
 };
 
-export default AuthLayout;
+export default function AuthLayout() {
+    return <AppNavigationProvider><AuthWorkspace /></AppNavigationProvider>;
+}

@@ -8,6 +8,12 @@
       "scopeHint": "I gruppi e i progressi si riferiscono a questa pagina. Le azioni per data riguardano l’intera giornata, su tutte le pagine."
     },
     "title": "Le mie attività",
+    "actions": "Azioni",
+    "moveUp": "Sposta su",
+    "moveDown": "Sposta giù",
+    "reorderTask": "Sposta: {{title}}",
+    "loadMore": "Carica altre",
+    "loadedTasks": "Attività caricate",
     "workspace": "Spazio personale",
     "subtitle": "Una cosa alla volta.",
     "titleLabel": "Titolo dell’attività",

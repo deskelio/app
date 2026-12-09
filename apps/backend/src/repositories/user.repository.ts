@@ -1,9 +1,9 @@
 import { QueryFailedError, type EntityManager } from 'typeorm'
-import { homeWallpaperFields, type UserPreferences } from '@deskelio/shared'
+import { homeWallpaperFields, UserFlags, type UserPreferences } from '@deskelio/shared'
 import { AppDataSource } from '../db'
 import { User } from '../entities/user.entity'
 
-type CreateUserData = Pick<User, 'username' | 'password' | 'termsAcceptedAt'> & Partial<Pick<User, 'displayName'>>;
+type CreateUserData = Pick<User, 'username' | 'email' | 'password' | 'termsAcceptedAt'> & Partial<Pick<User, 'displayName'>>;
 type SearchUsersOptions = {
     q?: string;
     status?: string;
@@ -24,7 +24,7 @@ export class UserRepository {
         const query = this.repo.createQueryBuilder('user').addSelect('user.lastActiveAt');
 
         if (status === 'active' || status === 'disabled') {
-            query.andWhere('user.isDisabled = :disabled', { disabled: status === 'disabled' });
+            query.andWhere(`(user.flags & :disabledFlag) ${status === 'disabled' ? '<>' : '='} 0`, { disabledFlag: UserFlags.DISABLED });
         }
 
         if (q) {
@@ -37,33 +37,51 @@ export class UserRepository {
         return query.orderBy('user.id', 'DESC').skip((page - 1) * limit).take(limit).getManyAndCount();
     }
 
-    isUsernameConflict(error: unknown) {
+    private isColumnConflict(error: unknown, column: string) {
         if (!(error instanceof QueryFailedError) || error.driverError.code !== '23505') return false;
 
         return this.repo.metadata.uniques.some((constraint) =>
             constraint.name === error.driverError.constraint
             && constraint.columns.length === 1
-            && constraint.columns[0].propertyName === 'username'
+            && constraint.columns[0].propertyName === column
         );
     }
 
-    findById(id: string) {
-        return this.repo.findOneBy({ id });
+    isUsernameConflict(error: unknown) {
+        return this.isColumnConflict(error, 'username');
+    }
+
+    isEmailConflict(error: unknown) {
+        return this.isColumnConflict(error, 'email');
+    }
+
+    findById(id: string, includeEmail = false) {
+        const query = this.repo.createQueryBuilder('user').where('user.id = :id', { id });
+        if (includeEmail) query.addSelect('user.email');
+        return query.getOne();
     }
 
     findByUsername(username: string) {
         return this.repo.findOneBy({ username });
     }
 
+    findByEmail(email: string) {
+        return this.repo.findOneBy({ email });
+    }
+
     findByUsernameWithPassword(username: string) {
         return this.repo.createQueryBuilder('user')
-            .addSelect('user.password')
+            .addSelect(['user.password', 'user.email'])
             .where('user.username = :username', { username })
             .getOne();
     }
 
     findByIdForUpdate(id: string) {
-        return this.repo.findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
+        return this.repo.createQueryBuilder('user')
+            .addSelect('user.email')
+            .where('user.id = :id', { id })
+            .setLock('pessimistic_write')
+            .getOne();
     }
 
     findByIdWithPasswordForUpdate(id: string) {
@@ -104,6 +122,8 @@ export class UserRepository {
         return this.repo.createQueryBuilder('user')
             .where(`(${wallpaperReferences.join(' OR ')})`, { imageId })
             .orWhere(`user.preferences -> 'homeWidgets' @> CAST(:widgetReference AS jsonb)`, { widgetReference: JSON.stringify([{ image: imageId }]) })
+            .orWhere('user.avatar = :imageId', { imageId })
+            .orWhere('user.banner = :imageId', { imageId })
             .getExists();
     }
 

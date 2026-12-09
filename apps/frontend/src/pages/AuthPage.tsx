@@ -10,6 +10,7 @@ import TermsAcceptance from '@/components/TermsAcceptance'
 import PasswordInput from '@/components/common/PasswordInput'
 import ProgressBar from '@/components/common/ProgresBar'
 import Button from '@/components/common/Button'
+import BuildVersion from '@/components/common/BuildVersion'
 import TextInput from '@/components/common/TextInput'
 import ScrambleText from '@/components/ScrambleText'
 import { Modal } from '@/components/Modal'
@@ -19,6 +20,7 @@ import { useGateway } from '@/hooks/useGateway'
 
 interface AuthFormState {
     username: string;
+    email: string;
     password: string;
     error: string | null;
 }
@@ -50,6 +52,7 @@ export default function AuthPage() {
         const rawUsername = String(formData.get('username') ?? '');
         const username = isLogin ? rawUsername : normalizeUsername(rawUsername);
         const password = String(formData.get('password') ?? '');
+        const email = String(formData.get('email') ?? '').trim().toLowerCase();
 
         try {
             if (isLogin) {
@@ -66,21 +69,23 @@ export default function AuthPage() {
 
                 await AuthAPI.register({
                     username,
+                    email,
                     password,
                     password_confirmation: confirmation,
                     acceptedTerms
                 });
             }
 
-            return { username: '', password: '', error: null };
+            return { username: '', email: '', password: '', error: null };
         } catch (failure) {
             return {
                 username,
+                email,
                 password: isLogin ? '' : password,
                 error: getApiErrorCode(failure)
             };
         }
-    }, { username: '', password: '', error: null });
+    }, { username: '', email: '', password: '', error: null });
 
     const error = state.error;
     const showProgress = isLoading || (status === 'connecting' && !unavailable);
@@ -172,11 +177,27 @@ export default function AuthPage() {
                                         showLabelError={false}
                                     />
 
+                                    {!isLogin && (
+                                        <TextInput
+                                            label={t('common.email')}
+                                            id='email'
+                                            name='email'
+                                            type='email'
+                                            autoComplete='email'
+                                            autoCapitalize='none'
+                                            placeholder='email'
+                                            spellCheck={false}
+                                            maxLength={254}
+                                            defaultValue={state.email}
+                                            required
+                                        />
+                                    )}
+
                                     <PasswordInput
                                         label={t('common.password')}
                                         id='password'
                                         name='password'
-                                        placeholder='********'
+                                        placeholder='***'
                                         autoComplete={isLogin ? 'current-password webauthn' : 'new-password webauthn'}
                                         defaultValue={state.password}
                                         minLength={isLogin || import.meta.env.DEV ? undefined : 8}
@@ -213,6 +234,8 @@ export default function AuthPage() {
                                     </Button>
                                 </form>
 
+                                {isLogin && <Link to='/account/forgot' className='mt-4 block text-center text-xs text-theme-highlight'>{t('accountLinks.forgot')}</Link>}
+
                                 <div className='my-6 flex items-center gap-3'>
                                     <div className='h-px flex-1 bg-theme-border/30' />
 
@@ -247,6 +270,7 @@ export default function AuthPage() {
                             value={isLanguage(i18n.resolvedLanguage) ? i18n.resolvedLanguage : 'fr'}
                             onChange={setGuestLanguage}
                         />
+                        <BuildVersion />
                     </Modal.Footer>
                 )}
             </Modal>

@@ -4,6 +4,7 @@ export type SessionRevocationCode = 'SESSION_EXPIRED' | 'USER_DISABLED' | 'LOGGE
 
 export type ServiceEvent =
     | { type: 'TODOS_CHANGED'; userId: string }
+    | { type: 'NOTIFICATIONS_CHANGED'; userId: string }
     | { type: 'SESSIONS_CHANGED'; userId: string }
     | { type: 'USER_CHANGED'; userId: string }
     | { type: 'PROFILE_PERMISSIONS_CHANGED'; userId: string }

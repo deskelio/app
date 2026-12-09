@@ -23,7 +23,7 @@ WORKDIR /app
 COPY --from=build --chown=node:node /out/package.json ./package.json
 COPY --from=build --chown=node:node /out/node_modules ./node_modules
 COPY --from=build --chown=node:node /out/build ./build
-RUN mkdir -p uploads/images && chown -R node:node uploads
+RUN mkdir -p uploads/images data && chown -R node:node uploads data
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \

@@ -51,6 +51,10 @@ export interface GatewayUserProfile {
     username: string;
     displayName: string | null;
     avatar: string | null;
+    banner: string | null;
+    primaryColor: string;
+    bio: string | null;
+    pronouns: string | null;
 }
 
 export interface GatewayReady<User> {
@@ -69,6 +73,7 @@ export interface GatewayDispatchData<User = unknown> {
     USER_UPDATE: GatewayUserProfile;
     TODO_LIST_UPDATE: GatewayTodo[];
     TODO_LIST_INVALIDATED: null;
+    NOTIFICATIONS_INVALIDATED: null;
     SESSIONS_UPDATE: GatewaySession[];
     SESSION_REVOKED: {
         code: 'SESSION_EXPIRED' | 'USER_DISABLED' | 'LOGGED_OUT';

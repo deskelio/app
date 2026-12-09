@@ -1,6 +1,11 @@
 {
   "admin": {
-    "title": "Amministrazione utenti",
+    "title": "Amministrazione",
+    "sections": "Sezioni di amministrazione",
+    "site": "Sito",
+    "notificationCategory": "Notifiche",
+    "maintenance": "Manutenzione",
+    "maintenanceActive": "Manutenzione attiva",
     "adminOnly": "Solo amministratori",
     "users": "Utenti",
     "online": "Online",

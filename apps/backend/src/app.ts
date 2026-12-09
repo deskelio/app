@@ -9,9 +9,9 @@ import { SiteStatusService } from './services/site-status.service'
 printBanner();
 
 try {
+    await SiteStatusService.load();
     await AppDataSource.initialize();
     console.log('Database: 🫡');
-    await SiteStatusService.load();
 
     await AuthService.removeExpiredSessions();
     setInterval(() => {
@@ -20,6 +20,7 @@ try {
 
     const port = config.PORT;
     const server = createServer();
+    server.once('close', () => SiteStatusService.dispose());
     new Gateway(server);
 
     server.on('error', (error) => {

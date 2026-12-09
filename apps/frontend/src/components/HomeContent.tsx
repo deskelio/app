@@ -2,9 +2,11 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { getHomeGridField, getHomeGridSize } from '@/utils/layout'
 import { HomeSettingsForm } from '@/components/HomeSettingsForm'
 import WidgetSettingsDialog from '@/components/WidgetSettingsDialog'
-import HomeGrid from './home/HomeGrid'
+import HomeGrid, { type HomeGridHandle } from './home/HomeGrid'
+import WidgetCatalog from './WidgetCatalog'
+import type { WidgetAddition } from '@/utils/widgets'
 import type { MouseEvent, RefObject } from 'react'
-import type { UserPreferences } from '@deskelio/shared'
+import type { HomeWidgetId, HomeWidgetKind, UserPreferences } from '@deskelio/shared'
 import type { MiniApp, MiniAppState } from '@/contexts/MiniAppContext'
 
 export type HomeSettingsSection = 'wallpaper' | 'widgets';
@@ -23,8 +25,15 @@ const footerHeight = 80;
 
 const HomeContent = (props: HomeContentProps) => {
     const frame = useRef<HTMLDivElement>(null);
+    const gridActions = useRef<HomeGridHandle>(null);
     const [size, setSize] = useState({ width: 0, height: 0 });
     const [settingsSection, setSettingsSection] = useState<HomeSettingsSection | null>(null);
+    const [editingWidget, setEditingWidget] = useState<HomeWidgetId | null>(null);
+    const [addition, setAddition] = useState<WidgetAddition | null>(null);
+    const [catalogDragKind, setCatalogDragKind] = useState<HomeWidgetKind | null>(null);
+    const catalogOpen = settingsSection === 'widgets' && editingWidget === null;
+    const endCatalogDrag = () => { setCatalogDragKind(null); gridActions.current?.clearCatalogPreview(); };
+    const closeWidgets = () => { setSettingsSection(null); setEditingWidget(null); setAddition(null); endCatalogDrag(); };
     useLayoutEffect(() => {
         const element = frame.current;
         if (!element) return;
@@ -51,16 +60,25 @@ const HomeContent = (props: HomeContentProps) => {
                 <HomeGrid
                     key={`${field}:${grid.columns}:${grid.rows}:${grid.clockSize}:${grid.weatherSize}`}
                     {...props}
+                    ref={gridActions}
                     field={field}
                     grid={grid}
                     height={height}
-                    dialogOpen={settingsSection !== null}
-                    onOpenSettings={setSettingsSection}
+                    dialogOpen={settingsSection === 'wallpaper' || editingWidget !== null}
+                    catalogOpen={catalogOpen}
+                    catalogDragKind={catalogDragKind}
+                    onEndCatalogDrag={endCatalogDrag}
+                    onConfigureWidget={(request) => { setAddition(request); setEditingWidget(request.widget.id); setSettingsSection('widgets'); }}
+                    onOpenSettings={(section) => { setAddition(null); setEditingWidget(null); setSettingsSection(section); }}
+                    onEditWidget={(id) => { setAddition(null); setEditingWidget(id); setSettingsSection('widgets'); }}
                 />
             )}
             {settingsSection === 'wallpaper' && <HomeSettingsForm onClose={() => setSettingsSection(null)} />}
-            {settingsSection === 'widgets' && (
-                <WidgetSettingsDialog onClose={() => setSettingsSection(null)} />
+            {catalogOpen && <WidgetCatalog widgets={props.settings.homeWidgets} onClose={closeWidgets}
+                onAdd={(kind) => gridActions.current?.addWidget(kind)}
+                onDragStart={(kind) => { props.setCustomizing(true); setCatalogDragKind(kind); }} onDragEnd={endCatalogDrag} />}
+            {settingsSection === 'widgets' && editingWidget && (
+                <WidgetSettingsDialog key={editingWidget} initialWidgetId={editingWidget} addition={addition} onClose={closeWidgets} />
             )}
         </div>
     );

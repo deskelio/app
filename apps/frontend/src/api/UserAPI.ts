@@ -49,6 +49,17 @@ export class UserAPI {
         return await api.patch<ApiResponse<UserPreferences>>('/users/@me/preferences', payload);
     }
 
+    static async updateProfile(payload: { username?: string; displayName: string | null; bio?: string | null; pronouns?: string | null; primaryColor?: string; removeAvatar?: boolean; removeBanner?: boolean }, avatar?: File, banner?: File) {
+        if (!avatar && !banner) return api.patch<ApiResponse<User>>('/users/@me/profile', payload);
+        const formData = new FormData();
+        formData.set('profile', JSON.stringify(payload));
+        if (avatar) formData.set('avatar', avatar);
+        if (banner) formData.set('banner', banner);
+        return api.patch<ApiResponse<User>>('/users/@me/profile', formData, {
+            headers: { 'Content-Type': undefined }, timeout: 60000
+        });
+    }
+
     static async update(userId: string, payload: Partial<User>) {
         return await api.patch<ApiResponse<User>>(`/users/${userId}`, payload);
     }

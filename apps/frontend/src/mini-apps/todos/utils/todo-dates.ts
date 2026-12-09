@@ -38,7 +38,7 @@ export const getTodoDateSections = (todos: Todo[], now: Date) => {
     sections.overdue.sort(byDate);
     sections.past.sort((a, b) => byDate(b, a));
     sections.upcoming.sort(byDate);
-    return (['overdue', 'tomorrow', 'today', 'upcoming', 'past', 'undated'] as const)
+    return (['today', 'overdue', 'tomorrow', 'upcoming', 'past', 'undated'] as const)
         .filter((key) => sections[key].length > 0)
         .map((key) => ({ key, groups: sections[key] }));
 };

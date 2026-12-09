@@ -1,5 +1,6 @@
 {
   "common": {
+    "email": "メールアドレス",
     "saveChanges": "変更を保存",
     "cancel": "キャンセル",
     "close": "閉じる",
@@ -154,6 +155,8 @@
     "reconnect": "再度ログイン"
   },
   "errors": {
+    "INVALID_EMAIL": "メールアドレスが無効です。",
+    "EMAIL_ALREADY_EXISTS": "このメールアドレスは既に使用されています。",
     "INVALID_PREFERENCES": "設定が無効です。",
     "INVALID_WALLPAPER": "画像が無効、または複雑すぎます。対応形式：JPEG、PNG、WebP、GIF。",
     "WALLPAPER_TOO_LARGE": "画像が20 MB、または送信データが40 MBの制限を超えています。",

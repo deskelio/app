@@ -1,5 +1,65 @@
 {
+  "userProfile": {
+    "banner": "Banner",
+    "aboutMe": "About me",
+    "memberSince": "Member since"
+  },
+  "userBadges": {
+    "title": "Account badges",
+    "administrator": "Administrator"
+  },
+  "unsavedChanges": {
+    "message": "You have unsaved changes. Are you sure you want to leave without saving?"
+  },
+  "colorPicker": {
+    "saturationBrightness": "Saturation and brightness",
+    "colorValue": "Saturation {{saturation}}%, brightness {{brightness}}%",
+    "hue": "Hue",
+    "hex": "Hex color",
+    "choose": "Choose {{color}}"
+  },
+  "widgets": {
+    "catalogTitle": "Add widgets",
+    "catalogHelp": "Drag a preview onto your home screen to choose its position, or use Add.",
+    "system": "Essentials",
+    "dropHelp": "Drop the widget where you want it",
+    "limitReached": "The limit for this widget type or the home screen has been reached.",
+    "noSpace": "This widget cannot fit here. Try another position.",
+    "loadFailed": "Unable to load this widget.",
+    "todayTitle": "To do today",
+    "todayEmpty": "No tasks to do today.",
+    "openTasks": "Open my tasks",
+    "completeTask": "Complete: {{title}}",
+    "remainingTasks": "{{count}} to do",
+    "completedTasks": "Completed",
+    "reopenTask": "Reopen: {{title}}",
+    "updateFailed": "Unable to update this task. Please try again.",
+    "retry": "Unable to load. Retry.",
+    "sampleTaskOne": "Plan the day",
+    "sampleTaskTwo": "Finish a task"
+  },
+  "accountLinks": {
+    "forgot": "Forgot password?",
+    "sendReset": "Send a password reset link",
+    "reset": "Reset password",
+    "verify": "Verify my email address",
+    "showEmail": "Show email address",
+    "hideEmail": "Hide email address",
+    "imagesRestricted": "Verify your email address to use wallpapers, image widgets and upload a profile photo.",
+    "verifyToUnlock": "Verification required",
+    "verified": "Email address verified",
+    "unverified": "Your email address is not verified",
+    "verificationRequired": "Please verify your email address to confirm it belongs to you. Click below to receive a verification link, then open it to confirm your address.",
+    "addEmail": "Add and save an email address in your account information before verifying it.",
+    "sent": "If your account is eligible, a link has been sent. Please also check your spam folder.",
+    "resetDone": "Password reset. You can now sign in again.",
+    "verifyDone": "Your email is verified. Your account now has the verified flag.",
+    "invalid": "This link is invalid, expired or already used. Please request a new link.",
+    "failed": "Unable to process the request. Please try again later.",
+    "back": "Back to home"
+  },
   "common": {
+    "email": "Email address",
     "saveChanges": "Save changes",
     "cancel": "Cancel",
     "close": "Close",
@@ -69,7 +129,14 @@
       "media": "Media"
     },
     "widgetNoResults": "No widgets match your search.",
-    "widgetInstalled": "On your home screen",
+    "widgetInstalled": "Configure my widgets",
+    "widgetSettingsHelp": "Add up to 2 clocks, 2 weather widgets and 3 images. Configure each widget independently below.",
+    "widgetCount": "{{count}} / {{max}} installed",
+    "widgetLimitReached": "Limit reached",
+    "widgetEmpty": "No widgets yet. Add one above.",
+    "widgetTimeZone": "Time zone",
+    "widgetInvalidTimeZone": "Choose a valid time zone, for example Europe/Paris.",
+    "widgetLocalTimeZone": "Leave empty to use this device’s time zone ({{zone}}). Type a city or choose a time zone from the list.",
     "widgetChooseImage": "Choose an image",
     "widgetImageFit": "Image fit",
     "widgetImageFits": {
@@ -84,12 +151,13 @@
     "widgetRemoveAction": "Remove",
     "addWidget": "Add the {{name}} widget",
     "removeWidget": "Remove the {{name}} widget",
+    "editWidget": "Edit the {{name}} widget",
     "customize": "Customize home screen",
     "finishCustomization": "Exit editing mode",
     "exit": "Exit",
     "resizeWidget": "Resize {{name}} ({{width}} × {{height}})",
     "resizeHelp": "Drag the handle or use the arrow keys to resize.",
-    "dragHelp": "Hold the background to customize the home screen, or hold an app or widget to move it. Keyboard: Shift + F10 to customize, Alt + arrow keys to move.",
+    "dragHelp": "Hold an app or widget for 100 ms to pick it up, then drag it. Hold the background for 500 ms to enter editing mode. Click the background to exit, or a widget to edit it. Keyboard: Enter to edit a widget, Shift + F10 to customize, Alt + arrow keys to move.",
     "moving": "Moving {{name}}. Release to save, Escape to cancel.",
     "layoutSaved": "Layout saved.",
     "pagination": "Home screen pages",
@@ -125,6 +193,7 @@
     "configure": "Choose a city in settings",
     "city": "Weather city",
     "cityPlaceholder": "Paris, France…",
+    "changeCityHelp": "Search for a city, then select a result to apply it to this widget. You can change cities without removing the widget.",
     "search": "Search for a city",
     "selectedCity": "Selected city: {{name}}",
     "cityResults": "Matching cities",
@@ -154,6 +223,10 @@
     "reconnect": "Log in again"
   },
   "errors": {
+    "EMAIL_VERIFICATION_REQUIRED": "Verify your email address to use image features.",
+    "INVALID_PROFILE": "Please check your profile information.",
+    "INVALID_EMAIL": "Invalid email address.",
+    "EMAIL_ALREADY_EXISTS": "This email address is already in use.",
     "INVALID_PREFERENCES": "Invalid preferences.",
     "INVALID_WALLPAPER": "Invalid or overly complex image. Accepted formats: JPEG, PNG, WebP and GIF.",
     "WALLPAPER_TOO_LARGE": "The image exceeds 20 MB or the upload exceeds 40 MB.",

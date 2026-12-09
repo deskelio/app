@@ -14,7 +14,7 @@ export const ErrorScreen = () => {
     );
 };
 
-export default class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+export default class ErrorBoundary extends Component<{ children: ReactNode; fallback?: ReactNode }, { failed: boolean }> {
     state = { failed: false };
 
     static getDerivedStateFromError() {
@@ -26,6 +26,6 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, { 
     }
 
     render() {
-        return this.state.failed ? <ErrorScreen /> : this.props.children;
+        return this.state.failed ? (this.props.fallback ?? <ErrorScreen />) : this.props.children;
     }
 }

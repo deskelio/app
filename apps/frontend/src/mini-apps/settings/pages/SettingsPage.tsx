@@ -1,49 +1,21 @@
-import { useRef, useState, type RefObject } from 'react'
+import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import {
     LuLanguages,
     LuLogOut,
-    LuMenu,
     LuMonitor,
     LuPalette,
     LuUser,
-    LuX,
 } from 'react-icons/lu'
 import { AuthAPI } from '@/api/AuthAPI'
 import Button from '@/components/common/Button'
 import { useAuth } from '@/contexts/AuthContext'
 import { useMiniApp } from '@/contexts/MiniAppContext'
 import { cn } from '@/utils/cn'
-
-interface SettingsHeaderSectionProps {
-    isMenuOpen: boolean;
-    menuButtonRef: RefObject<HTMLButtonElement | null>;
-    onToggleMenu: () => void;
-}
-
-const SettingsHeaderSection = ({ isMenuOpen, menuButtonRef, onToggleMenu }: SettingsHeaderSectionProps) => {
-    const { t } = useTranslation(['settings', 'translation']);
-
-    return (
-        <header className='border-b border-theme-border/20 pb-5'>
-            <div className='flex items-center justify-between gap-4'>
-                <h1 className='text-2xl font-bold tracking-tight'>{t('settings.title')}</h1>
-                <button
-                    ref={menuButtonRef}
-                    type='button'
-                    aria-label={t('settings.categories')}
-                    aria-expanded={isMenuOpen}
-                    aria-controls='settings-category-menu'
-                    onClick={onToggleMenu}
-                    className='flex size-11 shrink-0 cursor-pointer items-center justify-center border border-theme-border/30 text-theme-muted hover:border-theme-accent hover:text-theme-highlight focus-visible:outline-2 focus-visible:outline-theme-accent md:hidden'
-                >
-                    {isMenuOpen ? <LuX aria-hidden size={22} /> : <LuMenu aria-hidden size={22} />}
-                </button>
-            </div>
-        </header>
-    );
-};
+import { useUnsavedChangesGuard } from '@/contexts/UnsavedChangesContext'
+import { useAppNavigation } from '@/contexts/AppNavigationContext'
+import AppSidebar from '@/components/AppSidebar'
 
 const CategoriesSection = ({ onNavigate }: { onNavigate: () => void }) => {
     const { t } = useTranslation(['settings', 'translation']);
@@ -56,7 +28,7 @@ const CategoriesSection = ({ onNavigate }: { onNavigate: () => void }) => {
     ] as const;
 
     return (
-        <nav aria-label={t('settings.categories')} className='grid gap-2 sm:grid-cols-2 md:grid-cols-1'>
+        <nav aria-label={t('settings.categories')} className='flex flex-col gap-2'>
             {categories.map(({ path, label, Icon }) => (
                 <NavLink
                     key={path}
@@ -133,25 +105,28 @@ const LogoutSection = ({ isPending, isConfirming, onAsk, onConfirm }: LogoutSect
 };
 
 const SettingsPage = () => {
+    const { t } = useTranslation('settings');
     const { logout } = useAuth();
+    const { confirmDiscard, withoutPrompt } = useUnsavedChangesGuard();
     const { clearMiniApp } = useMiniApp();
     const navigate = useNavigate();
 
     const [isConfirmingLogout, setIsConfirmingLogout] = useState(false);
-    const menuButtonRef = useRef<HTMLButtonElement>(null);
-    const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const { close: closeNavigation } = useAppNavigation();
     const [isPending, setIsPending] = useState(false);
 
     const handleConfirm = async () => {
-        if (!isConfirmingLogout || isPending) return;
+        if (!isConfirmingLogout || isPending || !confirmDiscard()) return;
 
         setIsPending(true);
 
         try {
             await AuthAPI.logout();
-            logout();
-            clearMiniApp();
-            navigate('/auth/login', { replace: true });
+            withoutPrompt(() => {
+                logout();
+                clearMiniApp();
+                navigate('/auth/login', { replace: true });
+            });
         } catch (failure) {
             console.error('Failed to log out', failure);
         } finally {
@@ -159,35 +134,16 @@ const SettingsPage = () => {
         }
     };
 
-    const closeMenu = () => {
-        setIsMenuOpen(false);
-        menuButtonRef.current?.focus();
-    };
-
     const handleNavigate = () => {
         setIsConfirmingLogout(false);
-        if (isMenuOpen) {
-            closeMenu();
-        }
+        closeNavigation();
     };
 
     return (
         <section className='h-full overflow-y-auto p-4 font-mono text-theme-text sm:p-6'>
-            <div className='mx-auto flex w-full max-w-6xl flex-col gap-8'>
-                <SettingsHeaderSection
-                    isMenuOpen={isMenuOpen}
-                    menuButtonRef={menuButtonRef}
-                    onToggleMenu={() => setIsMenuOpen((current) => !current)}
-                />
-
-                <div className='grid items-start gap-8 md:grid-cols-[250px_minmax(0,1fr)]'>
-                    <aside
-                        id='settings-category-menu'
-                        className={cn(
-                            isMenuOpen ? 'flex' : 'hidden',
-                            'flex-col gap-5 md:sticky md:top-0 md:flex',
-                        )}
-                    >
+            <div className='flex w-full flex-col gap-5'>
+                <div className='grid items-start gap-4 md:grid-cols-[200px_minmax(0,1fr)] lg:grid-cols-[230px_minmax(0,1fr)] lg:pl-12 xl:pl-20 2xl:pl-32'>
+                    <AppSidebar label={t('settings.categories')} className='gap-5 md:sticky md:top-0'>
                         <CategoriesSection onNavigate={handleNavigate} />
                         <LogoutSection
                             isPending={isPending}
@@ -195,9 +151,9 @@ const SettingsPage = () => {
                             onAsk={setIsConfirmingLogout}
                             onConfirm={handleConfirm}
                         />
-                    </aside>
+                    </AppSidebar>
 
-                    <div className='min-w-0 border border-theme-border/20 bg-theme-surface/40 p-4 sm:p-6'>
+                    <div className='w-full min-w-0 max-w-5xl justify-self-start border border-theme-border/20 bg-theme-surface/40 p-4 sm:p-6'>
                         <Outlet />
                     </div>
                 </div>

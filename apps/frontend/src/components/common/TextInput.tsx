@@ -1,19 +1,23 @@
-import type { InputHTMLAttributes, Ref } from 'react'
+import type { InputHTMLAttributes, ReactNode, Ref } from 'react'
 import { cn } from '@/utils/cn'
 import ScrambleText from '../ScrambleText'
 
 interface TextInputProps extends InputHTMLAttributes<HTMLInputElement> {
     label: string;
+    labelSuffix?: ReactNode;
     ref?: Ref<HTMLInputElement>;
     error?: string | null;
     showLabelError?: boolean;
 }
 
-const TextInput = ({ id, label, error, showLabelError = true, className, ...props }: TextInputProps) => {
+const TextInput = ({ id, label, labelSuffix, error, showLabelError = true, className, ...props }: TextInputProps) => {
     return (
         <div className='space-y-3'>
             <label className='flex flex-col gap-2 text-xs font-bold uppercase tracking-widest text-theme-highlight'>
-                <ScrambleText text={label} duration={500} />
+                <span className='flex items-center gap-2'>
+                    <ScrambleText text={label} duration={500} />
+                    {labelSuffix}
+                </span>
 
                 <input
                     id={id}

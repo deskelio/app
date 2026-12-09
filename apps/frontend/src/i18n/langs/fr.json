@@ -1,5 +1,65 @@
 {
+  "userProfile": {
+    "banner": "Bannière",
+    "aboutMe": "À propos de moi",
+    "memberSince": "Membre depuis"
+  },
+  "userBadges": {
+    "title": "Badges du compte",
+    "administrator": "Administrateur"
+  },
+  "unsavedChanges": {
+    "message": "Vous avez des modifications non enregistrées. Voulez-vous vraiment quitter sans les enregistrer ?"
+  },
+  "colorPicker": {
+    "saturationBrightness": "Saturation et luminosité",
+    "colorValue": "Saturation {{saturation}} %, luminosité {{brightness}} %",
+    "hue": "Teinte",
+    "hex": "Couleur hexadécimale",
+    "choose": "Choisir {{color}}"
+  },
+  "widgets": {
+    "catalogTitle": "Ajouter des widgets",
+    "catalogHelp": "Glissez un aperçu sur l’accueil pour choisir sa position, ou utilisez Ajouter.",
+    "system": "Essentiels",
+    "dropHelp": "Déposez le widget à l’emplacement souhaité",
+    "limitReached": "La limite de widgets est atteinte pour ce type ou pour l’accueil.",
+    "noSpace": "Impossible de placer ce widget ici. Essayez un autre emplacement.",
+    "loadFailed": "Impossible de charger ce widget.",
+    "todayTitle": "À faire aujourd’hui",
+    "todayEmpty": "Aucune tâche à faire aujourd’hui.",
+    "openTasks": "Ouvrir mes tâches",
+    "completeTask": "Terminer : {{title}}",
+    "remainingTasks": "{{count}} à faire",
+    "completedTasks": "Terminées",
+    "reopenTask": "Rouvrir : {{title}}",
+    "updateFailed": "La tâche n’a pas pu être mise à jour. Réessayez.",
+    "retry": "Chargement impossible. Réessayer.",
+    "sampleTaskOne": "Planifier la journée",
+    "sampleTaskTwo": "Terminer une tâche"
+  },
+  "accountLinks": {
+    "forgot": "Mot de passe oublié ?",
+    "sendReset": "Envoyer un lien de réinitialisation",
+    "reset": "Réinitialiser le mot de passe",
+    "verify": "Vérifier mon adresse e-mail",
+    "showEmail": "Afficher l’adresse e-mail",
+    "hideEmail": "Masquer l’adresse e-mail",
+    "imagesRestricted": "Vérifiez votre adresse e-mail pour utiliser les fonds d’écran, les widgets image et importer une photo de profil.",
+    "verifyToUnlock": "Vérification requise",
+    "verified": "Adresse e-mail vérifiée",
+    "unverified": "Votre adresse e-mail n’est pas vérifiée",
+    "verificationRequired": "Veuillez vérifier votre adresse e-mail pour confirmer qu’elle vous appartient. Cliquez ci-dessous pour recevoir un lien de vérification, puis ouvrez-le pour confirmer votre adresse.",
+    "addEmail": "Ajoutez et enregistrez une adresse e-mail dans les informations de votre compte pour pouvoir la vérifier.",
+    "sent": "Si votre compte est éligible, un lien vous a été envoyé. Vérifiez aussi vos courriers indésirables.",
+    "resetDone": "Mot de passe réinitialisé. Vous pouvez vous reconnecter.",
+    "verifyDone": "Votre adresse e-mail est vérifiée : votre compte possède maintenant le flag verified.",
+    "invalid": "Ce lien est invalide, expiré ou déjà utilisé. Demandez un nouveau lien.",
+    "failed": "Impossible de traiter la demande. Réessayez plus tard.",
+    "back": "Retour à l’accueil"
+  },
   "common": {
+    "email": "Adresse e-mail",
     "saveChanges": "Enregistrer",
     "cancel": "Annuler",
     "close": "Fermer",
@@ -69,7 +129,14 @@
       "media": "Médias"
     },
     "widgetNoResults": "Aucun widget ne correspond à ta recherche.",
-    "widgetInstalled": "Sur ton accueil",
+    "widgetInstalled": "Configurer mes widgets",
+    "widgetSettingsHelp": "Ajoutez jusqu’à 2 horloges, 2 widgets météo et 3 images. Chaque widget se règle indépendamment ci-dessous.",
+    "widgetCount": "{{count}} / {{max}} installés",
+    "widgetLimitReached": "Limite atteinte",
+    "widgetEmpty": "Aucun widget pour le moment. Ajoutez-en un ci-dessus.",
+    "widgetTimeZone": "Fuseau horaire",
+    "widgetInvalidTimeZone": "Choisissez un fuseau horaire valide, par exemple Europe/Paris.",
+    "widgetLocalTimeZone": "Laissez vide pour utiliser le fuseau de cet appareil ({{zone}}). Saisissez une ville ou choisissez un fuseau dans la liste.",
     "widgetChooseImage": "Choisir une image",
     "widgetImageFit": "Ajustement de l’image",
     "widgetImageFits": {
@@ -84,12 +151,13 @@
     "widgetRemoveAction": "Retirer",
     "addWidget": "Ajouter le widget {{name}}",
     "removeWidget": "Retirer le widget {{name}}",
+    "editWidget": "Modifier le widget {{name}}",
     "customize": "Personnaliser l’accueil",
     "finishCustomization": "Quitter le mode édition",
     "exit": "Quitter",
     "resizeWidget": "Redimensionner {{name}} ({{width}} × {{height}})",
     "resizeHelp": "Glissez la poignée ou utilisez les flèches pour redimensionner.",
-    "dragHelp": "Maintenez le fond appuyé pour personnaliser l’accueil, ou maintenez une appli ou un widget pour le déplacer. Au clavier : Maj + F10 pour personnaliser, Alt + flèches pour déplacer.",
+    "dragHelp": "Maintenez une appli ou un widget pendant 100 ms pour le saisir, puis glissez-le. Maintenez le fond pendant 500 ms pour activer le mode édition. Cliquez sur le fond pour le fermer, ou sur un widget pour le modifier. Au clavier : Entrée pour modifier un widget, Maj + F10 pour personnaliser, Alt + flèches pour déplacer.",
     "moving": "Déplacement de {{name}}. Relâchez pour enregistrer, Échap pour annuler.",
     "layoutSaved": "Disposition enregistrée.",
     "pagination": "Pages de l’accueil",
@@ -125,6 +193,7 @@
     "configure": "Choisir une ville dans les paramètres",
     "city": "Ville pour la météo",
     "cityPlaceholder": "Paris, France..",
+    "changeCityHelp": "Recherchez une ville puis sélectionnez un résultat pour appliquer ce lieu au widget. Vous pouvez changer de ville sans supprimer le widget.",
     "search": "Rechercher une ville",
     "selectedCity": "Ville sélectionnée : {{name}}",
     "cityResults": "Villes trouvées",
@@ -154,6 +223,10 @@
     "reconnect": "Se reconnecter"
   },
   "errors": {
+    "EMAIL_VERIFICATION_REQUIRED": "Vérifiez votre adresse e-mail pour utiliser les fonctionnalités d’image.",
+    "INVALID_PROFILE": "Vérifiez les informations de votre profil.",
+    "INVALID_EMAIL": "Adresse e-mail invalide.",
+    "EMAIL_ALREADY_EXISTS": "Cette adresse e-mail est déjà utilisée.",
     "INVALID_PREFERENCES": "Préférences invalides.",
     "INVALID_WALLPAPER": "Image invalide ou trop complexe. Formats acceptés : JPEG, PNG, WebP et GIF.",
     "WALLPAPER_TOO_LARGE": "L’image dépasse 20 Mo ou l’envoi dépasse 40 Mo.",

@@ -146,7 +146,7 @@ export class Gateway {
         session.enqueue(async () => {
             if (session.userId) {
                 const user = await UserService.findForAuthentication(session.userId);
-                session.isAdmin = !!user && !user.isDisabled && hasFlag(user.flags, UserFlags.ADMIN);
+                session.isAdmin = !!user && !hasFlag(user.flags, UserFlags.DISABLED) && hasFlag(user.flags, UserFlags.ADMIN);
             }
             session.dispatch('READY', {
                 ...(await this.dispatcher.snapshot(session)),

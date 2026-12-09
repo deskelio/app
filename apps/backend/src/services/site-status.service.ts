@@ -1,111 +1,82 @@
 import { defaultSiteStatus, type SiteStatus, type SiteStatusUpdate } from '@deskelio/shared'
-import { AppDataSource } from '../db'
-import { SiteState } from '../entities/site-state.entity'
+import { mkdir, open, readFile, rename, unlink } from 'node:fs/promises'
+import { watchFile, unwatchFile } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { randomUUID } from 'node:crypto'
+import z from 'zod'
+import { config } from '../config'
 
+const stateSchema = z.strictObject({
+    maintenance: z.strictObject({ enabled: z.boolean(), message: z.string().max(1000) }),
+    updatedAt: z.iso.datetime().nullable()
+}).transform(value => ({ maintenance: value.maintenance, updatedAt: value.updatedAt ?? null }));
 type Listener = (status: SiteStatus, maintenanceChanged: boolean) => void | Promise<void>;
 
 export class SiteStatusService {
-    private static state: SiteState | null = null;
-    private static timer: ReturnType<typeof setTimeout> | undefined;
+    static readonly file = config.SITE_STATE_FILE ? resolve(config.SITE_STATE_FILE) : fileURLToPath(new URL('../../data/site-state.json', import.meta.url));
+    private static state: SiteStatus = structuredClone(defaultSiteStatus);
+    private static queue: Promise<unknown> = Promise.resolve();
     private static readonly listeners = new Set<Listener>();
 
-    static get(): SiteStatus {
-        const state = this.state;
-        if (!state) return defaultSiteStatus;
-
-        const active = state.announcementMessage && (!state.announcementExpiresAt || state.announcementExpiresAt.getTime() > Date.now());
-
-        return {
-            maintenance: {
-                enabled: state.maintenanceEnabled,
-                message: state.maintenanceMessage
-            },
-            announcement: active ? {
-                message: state.announcementMessage,
-                level: state.announcementLevel,
-                expiresAt: state.announcementExpiresAt?.toISOString() ?? null
-            } : null,
-            updatedAt: state.updatedAt.toISOString()
-        };
-    }
+    static get(): SiteStatus { return structuredClone(this.state); }
 
     static async load() {
-        const repo = AppDataSource.getRepository(SiteState);
-        let state = await repo.findOneBy({ id: 1 });
-        if (!state) {
-            await repo.upsert({
-                id: 1,
-                maintenanceEnabled: false,
-                maintenanceMessage: '',
-                announcementMessage: '',
-                announcementLevel: 'info',
-                announcementExpiresAt: null
-            }, ['id']);
-        
-            state = await repo.findOneByOrFail({ id: 1 });
+        await mkdir(dirname(this.file), { recursive: true });
+        try { this.state = stateSchema.parse(JSON.parse(await readFile(this.file, 'utf8'))); }
+        catch (error) {
+            if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+            await this.persist(this.state);
         }
-
-        this.state = state;
-        this.scheduleExpiration();
+        watchFile(this.file, { interval: 2000, persistent: false }, () => {
+            const reload = this.queue.then(async () => {
+                const next = stateSchema.parse(JSON.parse(await readFile(this.file, 'utf8')));
+                if (JSON.stringify(next) === JSON.stringify(this.state)) return;
+                const changed = next.maintenance.enabled !== this.state.maintenance.enabled;
+                this.state = next;
+                this.notify(changed);
+            });
+            this.queue = reload.catch(error => console.error('Site state file reload failed:', error.message));
+        });
     }
+
+    static dispose() { unwatchFile(this.file); }
 
     static subscribe(listener: Listener) {
         this.listeners.add(listener);
         return () => { this.listeners.delete(listener); };
     }
 
-    static async update(patch: SiteStatusUpdate) {
-        const previous = this.get().maintenance.enabled;
-        
-        const state = await AppDataSource.transaction(async (manager) => {
-            const repository = manager.getRepository(SiteState);
-            const row = await repository.findOneOrFail({ where: { id: 1 }, lock: { mode: 'pessimistic_write' } });
-
-            if (patch.maintenance) {
-                row.maintenanceEnabled = patch.maintenance.enabled;
-                row.maintenanceMessage = patch.maintenance.message;
-            }
-
-            if (patch.announcement !== undefined) {
-                row.announcementMessage = patch.announcement?.message ?? '';
-                row.announcementLevel = patch.announcement?.level ?? 'info';
-                row.announcementExpiresAt = patch.announcement?.expiresAt ? new Date(patch.announcement.expiresAt) : null;
-            }
-
-            return repository.save(row);
+    static update(patch: SiteStatusUpdate): Promise<SiteStatus> {
+        const update = this.queue.then(async () => {
+            const next = stateSchema.parse({ maintenance: patch.maintenance, updatedAt: new Date().toISOString() });
+            await this.persist(next);
+            const changed = next.maintenance.enabled !== this.state.maintenance.enabled;
+            this.state = next;
+            this.notify(changed);
+            return this.get();
         });
-
-        this.state = state;
-        this.scheduleExpiration();
-        this.notify(previous !== state.maintenanceEnabled);
-
-        return this.get();
+        this.queue = update.catch(() => {});
+        return update;
     }
 
-    private static notify(maintenanceChanged: boolean) {
-        const status = this.get();
-        for (const listener of this.listeners) {
-            try {
-                Promise.resolve(listener(status, maintenanceChanged)).catch((error) => console.error('Site status notification:', error));
-            } catch (err) {
-                console.error('Site status notification:', err);
-            }
+    private static async persist(state: SiteStatus) {
+        const temporary = `${this.file}.${randomUUID()}.tmp`;
+        try {
+            const handle = await open(temporary, 'wx', 0o600);
+            try { await handle.writeFile(JSON.stringify(state, null, 2) + '\n'); await handle.sync(); }
+            finally { await handle.close(); }
+            await rename(temporary, this.file);
+        } catch (error) {
+            await unlink(temporary).catch(() => {});
+            throw error;
         }
     }
 
-    private static scheduleExpiration() {
-        clearTimeout(this.timer);
-        const expiration = this.state?.announcementExpiresAt?.getTime();
-        if (!expiration || expiration <= Date.now() || !this.state?.announcementMessage) return;
-
-        this.timer = setTimeout(() => {
-            if (expiration > Date.now()) {
-                this.scheduleExpiration();
-            } else {
-                this.notify(false);
-            }
-        }, Math.min(expiration - Date.now(), 2_147_483_647));
-
-        this.timer.unref();
+    private static notify(changed: boolean) {
+        for (const listener of this.listeners) {
+            try { Promise.resolve(listener(this.get(), changed)).catch(error => console.error('Site status notification:', error)); }
+            catch (error) { console.error('Site status notification:', error); }
+        }
     }
 }

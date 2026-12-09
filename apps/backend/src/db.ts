@@ -20,5 +20,6 @@ export const AppDataSource = new DataSource({
     database: config.DB_DATABASE,
     synchronize: isDev && config.DB_AUTO_SYNC,
     entities: [modulePattern('entities', '*.entity')],
+    subscribers: [modulePattern('subscribers', '*.subscriber')],
     migrations: [modulePattern('migrations', '*')]
 });

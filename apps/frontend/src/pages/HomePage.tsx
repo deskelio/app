@@ -8,7 +8,7 @@ import { useMiniApp, type MiniApp } from '@/contexts/MiniAppContext'
 import HomeContent from '@/components/HomeContent'
 import HomeWallpaper from '@/components/HomeWallpaper'
 import { useAuth } from '@/contexts/AuthContext'
-import { defaultUserPreferences } from '@deskelio/shared'
+import { defaultUserPreferences, hasFlag, UserFlags } from '@deskelio/shared'
 
 export default function HomePage() {
     const navigate = useNavigate();
@@ -18,13 +18,15 @@ export default function HomePage() {
     const { user } = useAuth();
 
     const settings = user?.preferences ?? defaultUserPreferences;
-    const activeWallpaper = settings.homeWallpaper;
+    const activeWallpaper = user && hasFlag(user.flags, UserFlags.VERIFIED) ? settings.homeWallpaper : null;
     const appRefs = useRef<Record<string, HTMLDivElement | null>>({});
+    const openingFromClick = useRef(false);
 
     const handleOpenMiniApp = (event: React.MouseEvent<HTMLAnchorElement, MouseEvent>, app: MiniApp) => {
         event.preventDefault();
         if (miniAppState) return;
 
+        openingFromClick.current = true;
         openMiniApp({
             ...app,
             origin: (appRefs.current[app.path] ?? event.currentTarget).getBoundingClientRect()
@@ -35,9 +37,13 @@ export default function HomePage() {
         if (!miniAppState) return;
 
         if (!miniAppState.isOpen) {
+            openingFromClick.current = false;
             return clearMiniApp();
         }
 
+        // Returning through browser history must never replay a previous launch.
+        if (!openingFromClick.current) return;
+        openingFromClick.current = false;
         navigate(miniAppState.path);
     };
 

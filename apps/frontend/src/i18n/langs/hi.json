@@ -1,5 +1,6 @@
 {
   "common": {
+    "email": "ईमेल पता",
     "saveChanges": "बदलाव सहेजें",
     "cancel": "रद्द करें",
     "close": "बंद करें",
@@ -154,6 +155,8 @@
     "reconnect": "फिर से लॉग इन करें"
   },
   "errors": {
+    "INVALID_EMAIL": "अमान्य ईमेल पता।",
+    "EMAIL_ALREADY_EXISTS": "यह ईमेल पता पहले से उपयोग में है।",
     "INVALID_PREFERENCES": "प्राथमिकताएँ अमान्य हैं।",
     "INVALID_WALLPAPER": "तस्वीर अमान्य या बहुत जटिल है। स्वीकृत प्रारूप: JPEG, PNG, WebP और GIF।",
     "WALLPAPER_TOO_LARGE": "तस्वीर 20 MB या अपलोड 40 MB की सीमा से बड़ा है।",

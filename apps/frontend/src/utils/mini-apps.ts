@@ -1,5 +1,5 @@
 import { lazy, type ComponentType } from 'react'
-import { hasFlag, type Language, type HomeAppPath } from '@deskelio/shared'
+import { hasFlag, UserFlags, type Language, type HomeAppPath } from '@deskelio/shared'
 import i18n from '@/i18n'
 import type { IconType } from 'react-icons'
 
@@ -11,10 +11,10 @@ export interface AppManifest {
     redirects?: Record<string, string>;
 }
 
-type AppUser = { flags: number; isDisabled: boolean };
+type AppUser = { flags: number };
 
 export const canAccessApp = (app: Pick<AppManifest, 'requiredFlags'>, user: AppUser | null): boolean =>
-    !!user && !user.isDisabled && hasFlag(user.flags, app.requiredFlags ?? 0);
+    !!user && !hasFlag(user.flags, UserFlags.DISABLED) && hasFlag(user.flags, app.requiredFlags ?? 0);
 
 // Only lightweight metadata is eager. Entry points and their dependencies stay lazy.
 const manifests = import.meta.glob<AppManifest>('../mini-apps/*/manifest.ts', {

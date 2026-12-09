@@ -8,7 +8,7 @@ import { clearSessionCookie } from '../utils/session'
 export class UserController {
     static async show(req: Request<{ userId: string }>, res: Response) {
         return res.status(200).json({
-            data: await UserService.findById(req.params.userId) 
+            data: await UserService.findById(req.params.userId, req.userId === String(req.params.userId))
         });
     }
 

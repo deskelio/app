@@ -8,6 +8,12 @@
       "scopeHint": "그룹과 진행률은 현재 페이지 기준입니다. 날짜별 작업은 모든 페이지에 있는 해당 날짜의 작업에 적용됩니다."
     },
     "title": "내 할 일",
+    "actions": "작업",
+    "moveUp": "위로 이동",
+    "moveDown": "아래로 이동",
+    "reorderTask": "이동: {{title}}",
+    "loadMore": "더 불러오기",
+    "loadedTasks": "불러온 할 일",
     "workspace": "개인 작업 공간",
     "subtitle": "한 번에 하나씩.",
     "titleLabel": "할 일 제목",

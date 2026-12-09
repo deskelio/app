@@ -10,6 +10,7 @@ type UploadedFiles = Express.Multer.File[] | Record<string, Express.Multer.File[
 export class UserPreferencesService {
     static async update(userId: string, input: UpdateUserPreferencesInput, uploads?: UploadedFiles) {
         const files = uploads && !Array.isArray(uploads) ? uploads : {};
+        if (Object.values(files).some((items) => items.length > 0)) await UserService.assertCanUseImages(userId);
 
         const preferences = {
             ...input,

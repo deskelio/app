@@ -8,6 +8,8 @@ import {
     isHomeWidget,
     getHomeWidgetKind,
     homeWidgetsLimit,
+    areHomeWidgetsWithinLimits,
+    isTimeZone,
     type HomeTileId,
     type HomeWidgetId,
     homeGridLimit,
@@ -40,13 +42,15 @@ const weatherLocationSchema = z.strictObject({
 const widgetSchema = z.strictObject({
     id: z.custom<HomeWidgetId>(isHomeWidget),
     location: weatherLocationSchema.optional(),
+    timeZone: z.string().max(100).refine(isTimeZone).optional(),
     image: z.string().refine(isHomeWallpaperId).nullable().optional(),
     imageFit: z.enum(widgetImageFits).optional()
-}).refine(({ id, location, image, imageFit }) => {
+}).refine(({ id, location, timeZone, image, imageFit }) => {
     const kind = getHomeWidgetKind(id);
     return (kind === 'weather') === (location !== undefined)
         && (kind === 'image') === (image !== undefined)
-        && (imageFit === undefined || kind === 'image');
+        && (imageFit === undefined || kind === 'image')
+        && (timeZone === undefined || kind === 'clock');
 });
 
 export const updateUserPreferencesSchema = z.strictObject({
@@ -59,7 +63,9 @@ export const updateUserPreferencesSchema = z.strictObject({
     homeShowClock: z.boolean().optional(),
     homeShowWeather: z.boolean().optional(),
     homeWeatherLocation: weatherLocationSchema.nullable().optional(),
-    homeWidgets: z.array(widgetSchema).max(homeWidgetsLimit).refine((widgets) => new Set(widgets.map(({ id }) => id)).size === widgets.length).optional(),
+    homeWidgets: z.array(widgetSchema).max(homeWidgetsLimit)
+        .refine((widgets) => new Set(widgets.map(({ id }) => id)).size === widgets.length)
+        .refine(areHomeWidgetsWithinLimits).optional(),
     homeDesktopGrid: gridSchema,
     homeTabletGrid: gridSchema,
     homeMobileGrid: gridSchema,

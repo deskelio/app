@@ -22,8 +22,8 @@ export const tileSize = (id: HomeTileId, grid: HomeGridSize) => {
     if (!isHomeWidget(id)) return { width: 1, height: 1 };
     const size = grid.widgets?.[id];
     const kind = getHomeWidgetKind(id);
-    const fallback = kind === 'clock' ? grid.clockSize ?? '3x2' : kind === 'weather' ? grid.weatherSize ?? '2x2' : '3x2';
-    return { width: Math.min(size?.widgetWidth ?? Number(fallback[0]), grid.columns), height: Math.min(size?.widgetHeight ?? 2, grid.rows) };
+    const fallback = kind === 'clock' ? grid.clockSize ?? '3x2' : kind === 'weather' ? grid.weatherSize ?? '2x2' : kind === 'image' ? '3x2' : '4x3';
+    return { width: Math.min(size?.widgetWidth ?? Number(fallback[0]), grid.columns), height: Math.min(size?.widgetHeight ?? Number(fallback[2]), grid.rows) };
 };
 
 export const isWidgetCellOccupied = (layout: HomeGridLayout, cell: HomeCell, grid: HomeGridSize, floating?: HomeTileId) => {

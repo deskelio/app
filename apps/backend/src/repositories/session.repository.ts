@@ -44,7 +44,7 @@ export class SessionRepository {
             await manager.getRepository(User).createQueryBuilder()
                 .update()
                 .set({ lastActiveAt: at })
-                .where('CAST(id AS TEXT) IN (SELECT "userId" FROM "session" WHERE id IN (:...ids))', { ids })
+                .where('id IN (SELECT "userId" FROM "session" WHERE id IN (:...ids))', { ids })
                 .andWhere('("lastActiveAt" IS NULL OR "lastActiveAt" < :at)', { at })
                 .execute();
 

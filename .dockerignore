@@ -19,5 +19,6 @@
 **/*.pfx
 **/*.p12
 **/uploads
+apps/backend/data
 **/.secrets
 **/.secrets.*

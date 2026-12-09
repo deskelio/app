@@ -1,9 +1,11 @@
-import * as argon2 from 'argon2'
+import { hasFlag, UserFlags } from '@deskelio/shared'
+import { hashPassword, verifyPassword } from '../utils/password'
 import { AppDataSource } from '../db'
 import { UserRepository } from '../repositories/user.repository'
 import { SessionRepository } from '../repositories/session.repository'
 import { HttpError, HttpUnauthorizedError } from '../utils/http-errors'
 import { eventBus } from '../bus'
+import { AccountTokenRepository } from '../repositories/account-token.repository'
 
 export class AccountAuthService {
     static async changePassword(userId: string, sessionId: string, currentPassword: string, password: string) {
@@ -12,19 +14,20 @@ export class AccountAuthService {
             const sessions = new SessionRepository(manager);
             const user = await users.findByIdWithPasswordForUpdate(userId);
 
-            if (!user || user.isDisabled) {
+            if (!user || hasFlag(user.flags, UserFlags.DISABLED)) {
                 throw new HttpUnauthorizedError();
             }
             
             if (
                 !user.password
                 || !currentPassword
-                || !(await argon2.verify(user.password, currentPassword).catch(() => false))
+                || !(await verifyPassword(user.password, currentPassword))
             ) {
                 throw new HttpError(422, 'CURRENT_PASSWORD_INVALID');
             }
             
-            await users.updatePassword(userId, await argon2.hash(password));
+            await users.updatePassword(userId, await hashPassword(password));
+            await new AccountTokenRepository(manager).deleteByUserId(userId, 'reset');
 
             return sessions.deleteOthers(userId, sessionId);
         });

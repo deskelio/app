@@ -28,8 +28,8 @@ export class UserGatewayHandler implements GatewayHandler {
             AuthService.findSessionById(session.userId, session.authSessionId)
         ]);
 
-        if (!user || user.isDisabled || !authSession || authSession.expiresAt <= new Date()) {
-            this.context.invalidate(session, user?.isDisabled ? 'USER_DISABLED' : 'SESSION_EXPIRED');
+        if (!user || hasFlag(user.flags, UserFlags.DISABLED) || !authSession || authSession.expiresAt <= new Date()) {
+            this.context.invalidate(session, user && hasFlag(user.flags, UserFlags.DISABLED) ? 'USER_DISABLED' : 'SESSION_EXPIRED');
 
             return {
                 user: null,
@@ -56,8 +56,8 @@ export class UserGatewayHandler implements GatewayHandler {
                 const user = await UserService.findForAuthentication(change.userId);
 
                 if (own) {
-                    if (!user || user.isDisabled) {
-                        return this.context.invalidate(session, user?.isDisabled ? 'USER_DISABLED' : 'SESSION_EXPIRED');
+                    if (!user || hasFlag(user.flags, UserFlags.DISABLED)) {
+                        return this.context.invalidate(session, user && hasFlag(user.flags, UserFlags.DISABLED) ? 'USER_DISABLED' : 'SESSION_EXPIRED');
                     }
 
                     const wasAdmin = session.isAdmin;
@@ -75,7 +75,7 @@ export class UserGatewayHandler implements GatewayHandler {
         const actor = { id: userId };
 
         const ids = await UserPolicy.visibleProfileIds(actor);
-        const candidates = (await Promise.all(ids.map((id) => UserService.findForAuthentication(id)))).filter((user) => user && !user.isDisabled);
+        const candidates = (await Promise.all(ids.map((id) => UserService.findForAuthentication(id)))).filter((user) => user && !hasFlag(user.flags, UserFlags.DISABLED));
         const allowed = await Promise.all(candidates.map((user) => UserPolicy.viewProfile(actor, user)));
 
         return candidates.filter((_user, index) => allowed[index]).map((user) => this.publicProfile(user));
@@ -86,8 +86,13 @@ export class UserGatewayHandler implements GatewayHandler {
             id: String(user.id),
             username: user.username,
             displayName: user.displayName,
+            avatar: user.avatar,
+            banner: user.banner,
+            primaryColor: user.primaryColor,
+            bio: user.bio,
+            pronouns: user.pronouns,
+            email: user.email,
             flags: user.flags,
-            isDisabled: user.isDisabled,
             preferences: normalizeUserPreferences(user.preferences),
             createdAt: user.createdAt,
             updatedAt: user.updatedAt
@@ -99,9 +104,11 @@ export class UserGatewayHandler implements GatewayHandler {
             id: String(user.id),
             username: user.username,
             displayName: user.displayName,
-            avatar: (user as User & {
-                avatar?: string | null;
-            }).avatar ?? null
+            avatar: user.avatar ?? null,
+            banner: user.banner ?? null,
+            primaryColor: user.primaryColor,
+            bio: user.bio ?? null,
+            pronouns: user.pronouns ?? null
         };
     }
 }

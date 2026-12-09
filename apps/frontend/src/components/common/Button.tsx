@@ -1,8 +1,9 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { ButtonHTMLAttributes, Ref } from 'react'
 import { cn } from '@/utils/cn'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
     loading?: boolean;
+    ref?: Ref<HTMLButtonElement>;
 }
 
 const Button = ({ children, loading = false, disabled, className, ...props }: ButtonProps) => {

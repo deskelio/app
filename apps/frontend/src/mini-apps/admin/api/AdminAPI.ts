@@ -4,7 +4,7 @@ import type { User } from '@/types/user'
 import type { SiteStatus, SiteStatusUpdate } from '@deskelio/shared'
 import { Gateway } from '@/utils/gateway'
 
-export type AdminUserUpdate = Partial<Pick<User, 'username' | 'displayName' | 'flags' | 'isDisabled'>>;
+export type AdminUserUpdate = Partial<Pick<User, 'username' | 'displayName' | 'flags'>>;
 
 export type UserStatus = 'all' | 'active' | 'disabled';
 

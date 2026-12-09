@@ -13,7 +13,6 @@ export const searchUsersSchema = z.strictObject({
 
 export const adminUpdateUserSchema = updateUserSchema
     .safeExtend({
-        isDisabled: z.boolean().optional(),
         flags: z
             .number()
             .int()

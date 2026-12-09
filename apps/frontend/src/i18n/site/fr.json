@@ -1,5 +1,7 @@
 {
     "title": "État du site",
+    "enabled": "Activée",
+    "disabled": "Désactivée",
     "maintenance": "Maintenance",
     "enableMaintenance": "Activer le mode maintenance",
     "maintenanceHelp": "Les visiteurs et les membres verront la page de maintenance. Les administrateurs conservent l’accès au site et à ces réglages.",

@@ -1,6 +1,6 @@
 import { todoRepository } from '../repositories/todo.repository'
 import { HttpNotFoundError } from '../utils/http-errors'
-import { CreateTodoInput, DuplicateTodoDateInput, ListTodoQuery, TodoScopeInput, UpdateTodoInput } from '../validators/todo.schema'
+import { CreateTodoInput, DuplicateTodoDateInput, ListTodoQuery, TodoScopeInput, UpdateTodoInput, ReorderTodoInput } from '../validators/todo.schema'
 import { eventBus } from '../bus'
 
 export class TodoService {
@@ -11,6 +11,11 @@ export class TodoService {
     static async listPage(userId: string, { page, limit }: ListTodoQuery) {
         const [data, total] = await todoRepository.findPageByUserId(userId, page, limit);
         return { data, meta: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) } };
+    }
+
+    static async today(userId: string, start: Date, end: Date) {
+        const items = await todoRepository.findTodayByDateRange(userId, start, end);
+        return { items, total: items.length, remaining: items.filter((item) => !item.isCompleted).length };
     }
 
     static async create(userId: string, data: CreateTodoInput) {
@@ -48,6 +53,13 @@ export class TodoService {
 
         eventBus.publish({ type: 'TODOS_CHANGED', userId });
 
+        return todo;
+    }
+
+    static async reorder(userId: string, input: ReorderTodoInput) {
+        const todo = await todoRepository.reorder(userId, input);
+        if (!todo) throw new HttpNotFoundError('TODO_NOT_FOUND');
+        eventBus.publish({ type: 'TODOS_CHANGED', userId });
         return todo;
     }
 

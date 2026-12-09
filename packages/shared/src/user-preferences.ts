@@ -1,4 +1,4 @@
-import { homeAppPaths, homeWidgetsLimit, getHomeWidgetKind, normalizeHomeGrid, normalizeHomeTileId, type HomeAppPath, type HomeGridLayout, type HomeWidgetId } from './home-grid.js'
+import { homeAppPaths, homeWidgetsLimit, getHomeWidgetCountLimit, getHomeWidgetKind, normalizeHomeGrid, normalizeHomeTileId, type HomeAppPath, type HomeGridLayout, type HomeWidgetId } from './home-grid.js'
 
 export const themeColors = ['green', 'blue', 'purple', 'amber', 'white', 'black'] as const;
 
@@ -28,7 +28,17 @@ export interface WeatherLocation {
 
 export const widgetImageFits = ['contain', 'cover', 'fill'] as const;
 export type WidgetImageFit = (typeof widgetImageFits)[number];
-export type HomeWidget = { id: HomeWidgetId; location?: WeatherLocation; image?: string | null; imageFit?: WidgetImageFit };
+export type HomeWidget = { id: HomeWidgetId; location?: WeatherLocation; timeZone?: string; image?: string | null; imageFit?: WidgetImageFit };
+
+export function isTimeZone(value: unknown): value is string {
+    if (typeof value !== 'string' || value.length === 0 || value.length > 100) return false;
+    try {
+        new Intl.DateTimeFormat('en', { timeZone: value });
+        return true;
+    } catch {
+        return false;
+    }
+}
 
 export interface UserPreferences {
     language: Language;
@@ -69,6 +79,18 @@ export const defaultUserPreferences: Readonly<UserPreferences> = {
 };
 
 
+export function requiresVerifiedImages(current: UserPreferences, patch: Partial<UserPreferences>): boolean {
+    const wallpaper = patch.homeWallpaper === undefined ? current.homeWallpaper : patch.homeWallpaper;
+    if (wallpaper && ((patch.homeWallpaper !== undefined && patch.homeWallpaper !== current.homeWallpaper)
+        || (patch.homeWallpaperBlur !== undefined && patch.homeWallpaperBlur !== current.homeWallpaperBlur)
+        || (patch.themeFromWallpaper !== undefined && patch.themeFromWallpaper !== current.themeFromWallpaper))) return true;
+    return (patch.homeWidgets ?? []).some((widget) => {
+        if (getHomeWidgetKind(widget.id) !== 'image') return false;
+        const previous = current.homeWidgets.find(({ id }) => id === widget.id);
+        return !previous || previous.image !== widget.image || (previous.imageFit ?? 'contain') !== (widget.imageFit ?? 'contain');
+    });
+}
+
 export function normalizeTransitionDuration(value: unknown): TransitionSpeed {
     const duration =
         typeof value === 'number' && Number.isFinite(value) ? value : defaultUserPreferences.transitionDuration;
@@ -99,6 +121,7 @@ export function normalizeUserPreferences(preferences?: Partial<UserPreferences> 
         ...(preferences?.homeShowWeather && preferences.homeWeatherLocation ? [{ id: 'weather' as const, location: preferences.homeWeatherLocation }] : [])
     ];
     const seen = new Set<HomeWidgetId>();
+    const counts = new Map<string, number>();
     const homeWidgets = Array.isArray(preferences?.homeWidgets) ? preferences.homeWidgets.flatMap<HomeWidget>((widget) => {
         const kind = getHomeWidgetKind(widget?.id);
         if (!kind || seen.has(widget.id)) return [];
@@ -110,7 +133,12 @@ export function normalizeUserPreferences(preferences?: Partial<UserPreferences> 
             const imageFit = widgetImageFits.find((fit) => fit === widget.imageFit);
             return [{ id, image: widget.image, ...(imageFit ? { imageFit } : {}) }];
         }
-        return [{ id }];
+        return [{ id, ...(kind === 'clock' && isTimeZone(widget.timeZone) ? { timeZone: widget.timeZone } : {}) }];
+    }).filter((widget) => {
+        const kind = getHomeWidgetKind(widget.id)!;
+        const count = (counts.get(kind) ?? 0) + 1;
+        counts.set(kind, count);
+        return count <= getHomeWidgetCountLimit(kind);
     }).slice(0, homeWidgetsLimit) : legacyWidgets;
     const current = { ...preferences } as Partial<UserPreferences> & Record<string, unknown>;
     delete current.homeWallpaperMode;

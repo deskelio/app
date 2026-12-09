@@ -10,14 +10,17 @@ import { UserController } from '../controllers/user.controller'
 import { adminUpdateUserSchema } from '../validators/admin.schema'
 import { AdminPolicy } from '../policies/admin.policy'
 import { siteStatusUpdateSchema } from '../validators/site-status.schema'
-import { SiteStatusService } from '../services/site-status.service'
+import { SiteController } from '../controllers/site.controller'
+import { NotificationController } from '../controllers/notification.controller'
+import { createNotificationSchema } from '../validators/notification.schema'
 
 const router = Router();
 
 router.use(authMiddleware, authorize(AdminPolicy.manageUsers));
-router.patch('/site', validateBody(siteStatusUpdateSchema), async (req, res) => {
-    res.set('Cache-Control', 'no-store').json({ data: await SiteStatusService.update(req.body) });
-});
+router.patch('/site', validateBody(siteStatusUpdateSchema), SiteController.update);
+router.get('/notifications', NotificationController.listAdmin);
+router.post('/notifications', validateBody(createNotificationSchema), NotificationController.create);
+router.delete('/notifications/:id', NotificationController.remove);
 router.get('/users', AdminController.searchUsers);
 router.patch('/users/:userId', validateBody(adminUpdateUserSchema), AdminController.updateUser);
 router.delete('/users/:userId', UserController.remove);

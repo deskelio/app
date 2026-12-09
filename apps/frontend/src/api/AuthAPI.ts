@@ -8,6 +8,7 @@ export type UserSession = GatewaySession;
 
 export interface RegisterPayload {
     username: string;
+    email: string;
     password: string;
     password_confirmation: string;
     acceptedTerms: boolean;
@@ -48,6 +49,22 @@ export class AuthAPI {
 
     static async login(payload: LoginPayload) {
         return this.authenticate('login', payload);
+    }
+
+    static forgotPassword(email: string) {
+        return api.post('/auth/forgot-password', { email });
+    }
+
+    static resetPassword(token: string, password: string, password_confirmation: string) {
+        return api.post('/auth/reset-password', { token, password, password_confirmation });
+    }
+
+    static requestVerification() {
+        return api.post('/auth/verification-email');
+    }
+
+    static verifyEmail(token: string) {
+        return api.post('/auth/verify-email', { token });
     }
 
     static async changePassword(payload: {

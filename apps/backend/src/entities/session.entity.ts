@@ -3,13 +3,12 @@ import { Entity, Column, CreateDateColumn, Index, PrimaryColumn, ManyToOne, Join
 import { User } from './user.entity'
 
 @Entity()
-@Index('IDX_session_user_expires', ['userId', 'expiresAt'])
-@Index('IDX_session_expires', ['expiresAt'])
+@Index(['userId', 'expiresAt'])
 export class Session {
     @PrimaryColumn({ type: 'uuid' })
     id: string;
 
-    @Column({ type: 'varchar' })
+    @Column({ type: 'bigint' })
     userId: string;
 
     @Column({ type: 'varchar', length: 97, select: false })
@@ -21,6 +20,7 @@ export class Session {
     @Column({ type: 'inet', nullable: true })
     ipAddress: string | null;
     
+    @Index()
     @Column({ type: 'timestamptz' })
     expiresAt: Date;
     

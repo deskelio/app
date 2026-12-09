@@ -9,6 +9,8 @@ export default defineConfig({
         environment: 'node',
         env: {
             NODE_ENV: 'test',
+            APP_URL: 'http://localhost:5173',
+            MAIL_TYPE: 'LOG',
             JWT_SECRET: 'test-only-secret-not-for-production-123456789',
             DB_HOST: '127.0.0.1',
             DB_PORT: '5432',

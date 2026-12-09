@@ -1,6 +1,17 @@
 {
   "admin": {
-    "title": "Administration des utilisateurs",
+    "title": "Administration",
+    "sections": "Sections d’administration",
+    "site": "Site",
+    "notificationCategory": "Notifications",
+    "maintenance": "Maintenance",
+    "notifications": "Notifications globales",
+    "notificationTitle": "Titre",
+    "notificationMessage": "Message",
+    "notificationModal": "Afficher en modale tant qu’elle n’est pas lue",
+    "publishNotification": "Publier",
+    "removeNotification": "Supprimer cette notification pour tous ?",
+    "maintenanceActive": "Maintenance active",
     "adminOnly": "Accès administrateur",
     "users": "Utilisateurs",
     "online": "En ligne",
@@ -23,10 +34,12 @@
     "results_one": "{{count}} utilisateur",
     "results_other": "{{count}} utilisateurs",
     "editUser": "Modifier {{username}}",
+    "viewProfile": "Profil de {{username}}",
     "displayName": "Nom affiché",
     "flagsTitle": "Permissions / flags",
     "flags": {
-      "ADMIN": "Administrateur"
+      "ADMIN": "Administrateur",
+      "VERIFIED": "E-mail vérifié"
     },
     "flagValue": "Flags : {{value}}",
     "member": "Utilisateur",

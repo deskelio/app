@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { hasFlag, UserFlags, normalizeUsername, usernameMinLength, usernameMaxLength, usernamePattern } from '@deskelio/shared'
 import { AdminAPI, type AdminUserUpdate } from '../api/AdminAPI'
@@ -10,6 +10,8 @@ import { translateError } from '@/i18n'
 import { useAuth } from '@/contexts/AuthContext'
 import type { User } from '@/types/user'
 import { getApiErrorCode } from '@/utils/api-error'
+import { useUnsavedChanges } from '@/hooks/useUnsavedChanges'
+import { useUnsavedChangesGuard } from '@/contexts/UnsavedChangesContext'
 
 const flagsList = Object.entries(UserFlags) as [keyof typeof UserFlags, number][];
 
@@ -18,26 +20,32 @@ const UserEditor = ({
     onSaved,
     onCancel,
     onPendingChange,
+    onDirtyChange,
 }: {
     user: User;
     onSaved: (user: User) => void;
     onCancel: () => void;
     onPendingChange: (pending: boolean) => void;
+    onDirtyChange: (dirty: boolean) => void;
 }) => {
     const { t } = useTranslation(['admin', 'translation']);
     const { user: actor } = useAuth();
+    const { requestLeave, withoutPrompt } = useUnsavedChangesGuard();
     const [username, setUsername] = useState(user.username);
     const [displayName, setDisplayName] = useState(user.displayName ?? '');
     const [flags, setFlags] = useState(user.flags);
-    const [isDisabled, setIsDisabled] = useState(user.isDisabled);
     const [isPending, setIsPending] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const normalizedDisplayName = displayName.trim() || null;
     const isDirty =
         username.trim() !== user.username ||
         normalizedDisplayName !== user.displayName ||
-        flags !== user.flags ||
-        isDisabled !== user.isDisabled;
+        flags !== user.flags;
+    useUnsavedChanges(isDirty);
+    useEffect(() => {
+        onDirtyChange(isDirty);
+        return () => onDirtyChange(false);
+    }, [isDirty, onDirtyChange]);
     const removesOwnAccess = String(actor?.id) === String(user.id) && !hasFlag(flags, UserFlags.ADMIN);
 
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -61,10 +69,6 @@ const UserEditor = ({
             payload.flags = flags;
         }
 
-        if (isDisabled !== user.isDisabled) {
-            payload.isDisabled = isDisabled;
-        }
-
         setIsPending(true);
 
         onPendingChange(true);
@@ -74,7 +78,7 @@ const UserEditor = ({
         try {
             const { data } = await AdminAPI.updateUser(user.id, payload);
 
-            onSaved(data);
+            withoutPrompt(() => onSaved(data));
         } catch (failure) {
             setError(getApiErrorCode(failure));
         } finally {
@@ -88,13 +92,13 @@ const UserEditor = ({
         <form onSubmit={handleSubmit} aria-busy={isPending} className='flex min-h-0 flex-1 flex-col'>
             <fieldset
                 disabled={isPending}
-                className='flex min-h-0 min-w-0 flex-1 flex-col gap-6 overflow-y-auto p-5 disabled:opacity-60'
+                className='flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto p-4 disabled:opacity-60'
             >
                 <p className='text-xs text-theme-muted'>ID: {user.id}</p>
-                <div className='grid gap-5 sm:grid-cols-2'>
+                <div className='grid gap-3 sm:grid-cols-2'>
                     <TextInput
                         id='admin-username'
-                        className='min-h-12 text-base'
+                        className='min-h-10 px-3 py-2 text-sm'
                         label={t('translation:common.username')}
                         value={username}
                         onChange={(event) => {
@@ -113,7 +117,7 @@ const UserEditor = ({
                     />
                     <TextInput
                         id='admin-display-name'
-                        className='min-h-12 text-base'
+                        className='min-h-10 px-3 py-2 text-sm'
                         label={t('admin.displayName')}
                         value={displayName}
                         onChange={(event) => {
@@ -122,18 +126,19 @@ const UserEditor = ({
                             setError(null);
                         }}
                         minLength={2}
+                        maxLength={22}
                         autoComplete='off'
                     />
                 </div>
-                <fieldset className='flex min-w-0 flex-col gap-3 border border-theme-border/20 p-4'>
+                <fieldset className='grid min-w-0 gap-x-4 gap-y-1 border border-theme-border/20 px-3 pb-3 pt-1 sm:grid-cols-2'>
                     <legend className='px-2 text-xs uppercase tracking-[0.2em] text-theme-muted'>
                         {t('admin.flagsTitle')}
                     </legend>
                     {flagsList.map(([name, flag]) => (
                         <Checkbox
                             key={name}
-                            className='min-h-12 w-full'
-                            label={t(`admin.flags.${name}`)}
+                            className='min-h-10 w-full'
+                            label={name === 'DISABLED' ? t('admin.disableAccount') : t(`admin.flags.${name}`)}
                             checked={hasFlag(flags, flag)}
                             onChange={(event) => {
                                 setFlags((current) =>
@@ -144,26 +149,14 @@ const UserEditor = ({
                             }}
                         />
                     ))}
-                    <p className='text-2xs text-theme-dim'>
+                    <p className='text-2xs text-theme-dim sm:col-span-2'>
                         {t('admin.flagValue', {
                             value: flags,
                         })}
                     </p>
                 </fieldset>
-                <div className='flex flex-col gap-3 border border-theme-border/20 p-4'>
-                    <Checkbox
-                        label={t('admin.disableAccount')}
-                        className='min-h-12 w-full'
-                        checked={isDisabled}
-                        onChange={(event) => {
-                            setIsDisabled(event.target.checked);
-
-                            setError(null);
-                        }}
-                    />
-                    <p className='text-xs text-theme-dim'>{t('admin.disableHelp')}</p>
-                </div>
-                {isDisabled && String(actor?.id) === String(user.id) && (
+                {hasFlag(flags, UserFlags.DISABLED) && <p className='text-xs text-theme-dim'>{t('admin.disableHelp')}</p>}
+                {hasFlag(flags, UserFlags.DISABLED) && String(actor?.id) === String(user.id) && (
                     <p role='status' className='text-xs text-red-400'>
                         {t('admin.selfDisableWarning')}
                     </p>
@@ -183,7 +176,7 @@ const UserEditor = ({
                 <Button
                     type='submit'
                     disabled={isPending || !isDirty}
-                    className='min-h-12 border border-theme-accent bg-theme-accent text-theme-surface hover:bg-transparent hover:text-theme-highlight focus-visible:ring-theme-accent'
+                    className='min-h-10 border border-theme-accent bg-theme-accent px-3 py-2 text-xs text-theme-surface hover:bg-transparent hover:text-theme-highlight focus-visible:ring-theme-accent'
                 >
                     <ScrambleText
                         text={t(isPending ? 'translation:common.saving' : 'translation:common.saveChanges')}
@@ -192,8 +185,8 @@ const UserEditor = ({
                 <Button
                     type='button'
                     disabled={isPending}
-                    onClick={onCancel}
-                    className='min-h-12 border border-theme-border/30 bg-transparent text-theme-muted hover:border-theme-accent focus-visible:ring-theme-accent'
+                    onClick={() => requestLeave(onCancel, isDirty)}
+                    className='min-h-10 border border-theme-border/30 bg-transparent px-3 py-2 text-xs text-theme-muted hover:border-theme-accent focus-visible:ring-theme-accent'
                 >
                     {t('translation:common.cancel')}
                 </Button>

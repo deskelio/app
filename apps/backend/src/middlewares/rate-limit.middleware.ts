@@ -49,6 +49,15 @@ export const accountLoginRateLimiter = rateLimit({
     message: { message: 'AUTH_RATE_LIMIT_EXCEEDED' }
 });
 
+export const accountEmailRateLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    keyGenerator: clientIpKey,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { message: 'AUTH_RATE_LIMIT_EXCEEDED' }
+});
+
 export const registrationRateLimiter = rateLimit({
     windowMs: 60 * 60 * 1000,
     limit: 5,

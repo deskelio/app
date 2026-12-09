@@ -1,6 +1,11 @@
 {
   "admin": {
-    "title": "ユーザー管理",
+    "title": "管理",
+    "sections": "管理セクション",
+    "site": "サイト",
+    "notificationCategory": "通知",
+    "maintenance": "メンテナンス",
+    "maintenanceActive": "メンテナンス中",
     "adminOnly": "管理者専用",
     "users": "ユーザー",
     "online": "オンライン",

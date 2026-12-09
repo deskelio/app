@@ -5,12 +5,14 @@ import dayjs from '@/utils/date'
 import { useTodos } from './useTodos'
 import { getTodoDateSections, localDateKey } from '../utils/todo-dates'
 import type { TodoDeleteRequest } from '../components/TodoDeleteDialog'
+import { useUnsavedChanges } from '@/hooks/useUnsavedChanges'
 
 export const useTodoWorkspace = () => {
     const { t, i18n } = useTranslation(['todos', 'translation']);
     const collection = useTodos();
     const { todos, isCreating } = collection;
     const [title, setTitle] = useState('');
+    useUnsavedChanges(title.trim().length > 0);
     const [invalidTitle, setInvalidTitle] = useState(false);
     const [draftDate, setDraftDate] = useState<string | null>(null);
     const [invalidDraftDate, setInvalidDraftDate] = useState(false);
@@ -30,12 +32,7 @@ export const useTodoWorkspace = () => {
         return () => window.clearInterval(timer);
     }, []);
 
-    const sortedTodos = [...todos].sort((a, b) =>
-        Number(a.isCompleted) - Number(b.isCompleted) ||
-        dayjs(b.createdAt).valueOf() - dayjs(a.createdAt).valueOf() ||
-        a.id.localeCompare(b.id),
-    );
-    const sections = getTodoDateSections(sortedTodos, now);
+    const sections = getTodoDateSections(todos, now);
     const hasVisibleEdit = todos.some((todo) => todo.id === editingId);
 
     const fullDateLabel = (date: Date) => {

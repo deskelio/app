@@ -11,8 +11,6 @@ export const imageDirectory = fileURLToPath(new URL('../../uploads/images/', imp
 export const maxImageBytes = 20 * 1024 * 1024;
 export const maxUploadBytes = 40 * 1024 * 1024;
 let activeEncodings = 0;
-const maxGifFrames = 240;
-const maxGifPixels = 64_000_000;
 
 const imageError = (code: string, statusCode: number) => new HttpError(statusCode, code, 'Error');
 
@@ -38,17 +36,9 @@ const encodeImageBuffer = async (buffer: Buffer) => {
         }
 
         if (metadata.format === 'gif') {
-            const frames = metadata.pages ?? 1;
-            const frameHeight = metadata.pageHeight ?? metadata.height;
-
-            if (frames > maxGifFrames || metadata.width * frameHeight * frames > maxGifPixels) {
-                throw new Error();
-            }
-
-            image = await sharp(buffer, { animated: true, limitInputPixels: maxGifPixels })
-                .gif({ effort: 3, keepDuplicateFrames: true })
-                .toBuffer();
-
+            // Keep the validated GIF unchanged: decoding every frame rejects ordinary
+            // animations and can consume far more memory than the 20 MiB input.
+            image = buffer;
             format = 'gif';
         } else {
             image = await input

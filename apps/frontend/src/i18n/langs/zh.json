@@ -1,5 +1,6 @@
 {
   "common": {
+    "email": "电子邮箱",
     "saveChanges": "保存更改",
     "cancel": "取消",
     "close": "关闭",
@@ -154,6 +155,8 @@
     "reconnect": "重新登录"
   },
   "errors": {
+    "INVALID_EMAIL": "电子邮箱地址无效。",
+    "EMAIL_ALREADY_EXISTS": "此电子邮箱已被使用。",
     "INVALID_PREFERENCES": "偏好设置无效。",
     "INVALID_WALLPAPER": "图片无效或过于复杂。支持的格式：JPEG、PNG、WebP 和 GIF。",
     "WALLPAPER_TOO_LARGE": "图片超过 20 MB 或上传内容超过 40 MB 的大小限制。",

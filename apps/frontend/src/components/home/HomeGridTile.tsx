@@ -1,3 +1,4 @@
+import { useCallback } from 'react'
 import { motion } from 'motion/react'
 import { LuMoveDiagonal2 } from 'react-icons/lu'
 import { getHomeWidgetLimit, type HomeGridLayout } from '@deskelio/shared'
@@ -16,7 +17,7 @@ type Props = {
 const spring = { type: 'spring', stiffness: 450, damping: 35 } as const;
 
 const HomeGridTile = ({ slot, home, controller }: Props) => {
-    const { apps, miniAppState, appRefs, onOpen, settings, customizing, setCustomizing } = home;
+    const { apps, miniAppState, appRefs, onOpen, onEditWidget, settings, customizing, setCustomizing, dialogOpen } = home;
     const {
         t, reduceMotion, saving, resizing, floating, landing, pending, resizingId,
         grid, baseGrid, base, ids, tileName, startPress, save, startResize,
@@ -25,6 +26,11 @@ const HomeGridTile = ({ slot, home, controller }: Props) => {
     const span = tileSize(slot.id, grid);
     const widget = settings.homeWidgets.find(({ id }) => id === slot.id);
     const widgetId = widget?.id;
+    const editWidget = useCallback(() => {
+        if (!widgetId || dialogOpen || pending || floating || landing || resizing.current || miniAppState ||
+            Date.now() < controller.suppressClickUntil.current) return;
+        onEditWidget(widgetId);
+    }, [widgetId, dialogOpen, pending, floating, landing, resizing, miniAppState, controller.suppressClickUntil, onEditWidget]);
 
     return (
         <motion.div
@@ -32,11 +38,21 @@ const HomeGridTile = ({ slot, home, controller }: Props) => {
             animate={{ scale: 1 }}
             exit={{ scale: 0 }}
             data-home-tile
-            layout={reduceMotion ? false : 'position'}
+            layout={reduceMotion || resizingId ? false : 'position'}
             transition={reduceMotion ? { duration: 0 } : spring}
             onPointerDown={(event) => startPress(event, slot.id)}
             onDragStart={(event) => event.preventDefault()}
+            onClick={(event) => {
+                if (event.target instanceof Element && event.target.closest('button, a, input, select, textarea, [data-widget-interactive]')) return;
+                editWidget();
+            }}
             onKeyDown={(event) => {
+                if (widgetId && event.target === event.currentTarget && !event.altKey && !event.ctrlKey && !event.metaKey &&
+                    (event.key === 'Enter' || event.key === ' ')) {
+                    event.preventDefault();
+                    editWidget();
+                    return;
+                }
                 if (!event.altKey || saving.current || resizing.current || floating || miniAppState) return;
                 const directions = {
                     ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1],
@@ -53,10 +69,13 @@ const HomeGridTile = ({ slot, home, controller }: Props) => {
                 }
             }}
             tabIndex={!app || customizing ? 0 : undefined}
-            aria-label={!app || customizing ? tileName(slot.id) : undefined}
+            role={widgetId ? 'button' : undefined}
+            aria-haspopup={widgetId ? 'dialog' : undefined}
+            aria-label={widgetId ? t('home.editWidget', { name: tileName(slot.id) }) : customizing ? tileName(slot.id) : undefined}
             style={{ gridArea: `${slot.row + 1} / ${slot.column + 1} / span ${span.height} / span ${span.width}` }}
             className={cn(
-                'relative z-10 min-h-0 min-w-0 select-none [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-theme-accent',
+                'relative z-10 min-h-0 min-w-0 touch-none select-none [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-theme-accent',
+                widgetId && (customizing ? 'cursor-grab' : 'cursor-pointer'),
                 slot.id === miniAppState?.path || slot.id === landing
                     ? 'opacity-0'
                     : slot.id === floating?.id && 'opacity-20',
@@ -94,7 +113,7 @@ const HomeGridTile = ({ slot, home, controller }: Props) => {
                         const preferred = baseGrid.widgets?.[widgetId];
                         save(resizeHomeWidget(ids, base, widgetId, {
                             width: horizontal ? width : (preferred?.widgetWidth ?? tileSize(widgetId, { ...baseGrid, columns: limit.width }).width),
-                            height: vertical ? height : (preferred?.widgetHeight ?? 2),
+                            height: vertical ? height : (preferred?.widgetHeight ?? tileSize(widgetId, { ...baseGrid, rows: limit.height }).height),
                         }, baseGrid));
                     }}
                     className='absolute bottom-0 right-0 flex size-10 touch-none cursor-nwse-resize items-center justify-center border border-theme-accent/60 bg-theme-surface/95 text-theme-highlight focus-visible:outline-2 focus-visible:outline-theme-accent disabled:opacity-50'

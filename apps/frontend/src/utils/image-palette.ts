@@ -1,6 +1,7 @@
 export interface ImagePalette {
     hue: number;
     saturation: number;
+    colors: string[];
 }
 
 const cache = new Map<string, Promise<ImagePalette | null>>();
@@ -14,7 +15,7 @@ const loadPalette = async (url: string): Promise<ImagePalette | null> => {
     let timeout: ReturnType<typeof setTimeout> | undefined;
 
     try {
-        const [, { Vibrant }, { converter }] = await Promise.race([
+        const [, { Vibrant }, { converter, formatHex }] = await Promise.race([
             Promise.all([image.decode(), import('node-vibrant/browser'), import('culori')]),
             new Promise<never>((_, reject) => {
                 timeout = setTimeout(() => reject(new Error('Image loading timed out')), 10000);
@@ -25,17 +26,34 @@ const loadPalette = async (url: string): Promise<ImagePalette | null> => {
         if (!Object.values(palette).some((color) => color && color.population > 0)) {
             palette = await Vibrant.from(image).maxDimension(128).clearFilters().getPalette();
         }
-        const swatch = Object.values(palette)
+        const swatches = Object.values(palette)
             .filter((color) => color !== null)
             .filter((color) => color.population > 0)
-            .sort((left, right) => right.population - left.population)[0];
-        const color = swatch ? converter('oklch')(swatch.hex) : null;
+            .sort((left, right) => right.population - left.population);
+        const color = swatches[0] ? converter('oklch')(swatches[0].hex) : null;
         if (!color) return null;
 
+        const colors: string[] = [];
+        const rgb = (hex: string) => [1, 3, 5].map(offset => parseInt(hex.slice(offset, offset + 2), 16));
+        const add = (hex: string) => {
+            const channels = rgb(hex);
+            if (colors.every(existing => Math.hypot(...rgb(existing).map((value, index) => value - channels[index])) > 32)) colors.push(hex.toLowerCase());
+        };
+        for (const swatch of swatches) {
+            add(swatch.hex);
+            if (colors.length === 3) break;
+        }
+        // Solid/monochrome images still get three related, distinct suggestions.
+        for (const offset of [-0.18, 0.18, -0.36, 0.36, -0.54, 0.54, -0.72, 0.72]) {
+            if (colors.length === 3) break;
+            const hex = formatHex({ ...color, l: Math.max(0.05, Math.min(0.95, color.l + offset)) });
+            if (hex) add(hex);
+        }
         const isNeutral = color.c < 0.005;
         return {
             hue: isNeutral ? 135 : color.h ?? 135,
-            saturation: isNeutral ? 0 : Math.min(1.2, color.c / 0.14)
+            saturation: isNeutral ? 0 : Math.min(1.2, color.c / 0.14),
+            colors
         };
     } catch {
         return null;

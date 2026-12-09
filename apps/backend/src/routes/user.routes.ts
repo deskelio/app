@@ -3,13 +3,16 @@ import { Router } from 'express'
 import { preferencesUploadLimiter } from '../middlewares/rate-limit.middleware'
 import { limitPreferencesUpload, parsePreferencesUpload } from '../middlewares/preferences-upload.middleware'
 import { resolveMe } from '../middlewares/resolve-me.middleware'
-import { authorize } from '../middlewares/authorize.middleware'
+import { authorizeUser } from '../middlewares/authorize.middleware'
 import { validateBody } from '../middlewares/validate.middleware'
 import { authMiddleware } from '../middlewares/auth.middleware'
+import { verifiedImagesUpload } from '../middlewares/verified-images.middleware'
+import { parseProfileUpload } from '../middlewares/profile-upload.middleware'
+import { ProfileController } from '../controllers/profile.controller'
+import { updateProfileSchema } from '../validators/profile.schema'
 
 import { UserController } from '../controllers/user.controller'
 
-import { UserService } from '../services/user.service'
 import { UserPolicy } from '../policies/user.policy'
 
 import { updateUserPreferencesSchema } from '../validators/user-preferences.schema'
@@ -23,23 +26,26 @@ router.use(authMiddleware);
 router.param('userId', resolveMe);
 
 router.get('/:userId', UserController.show);
-
-router.patch('/:userId', [
-    authorize(UserPolicy.update, (req) => UserService.findById(String(req.params.userId))),
-    validateBody(updateUserSchema)
-], UserController.update);
-
-router.delete('/:userId', [
-    authorize(UserPolicy.delete, (req) => UserService.findById(String(req.params.userId)))
-], UserController.remove);
+router.patch('/:userId', [authorizeUser(UserPolicy.update), validateBody(updateUserSchema)], UserController.update);
+router.delete('/:userId', [authorizeUser(UserPolicy.delete)], UserController.remove);
 
 router.patch('/:userId/preferences', [
-    authorize(UserPolicy.updatePreferences, (req) => UserService.findById(String(req.params.userId))),
+    authorizeUser(UserPolicy.updatePreferences),
+    verifiedImagesUpload,
     preferencesUploadLimiter,
     limitPreferencesUpload,
     parsePreferencesUpload,
     validateBody(updateUserPreferencesSchema)
 ], UserController.updatePreferences);
+
+router.patch('/:userId/profile', [
+    authorizeUser(UserPolicy.updatePreferences),
+    verifiedImagesUpload,
+    preferencesUploadLimiter,
+    limitPreferencesUpload,
+    parseProfileUpload,
+    validateBody(updateProfileSchema)
+], ProfileController.update);
 
 router.use('/:userId/todos', todoRoutes);
 

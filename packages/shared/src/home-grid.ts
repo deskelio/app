@@ -1,14 +1,17 @@
-export const homeAppPaths = ['/apps/admin', '/apps/todos', '/apps/settings', '/apps/rythm'] as const;
+export const homeAppPaths = ['/apps/admin', '/apps/todos', '/apps/settings', '/apps/rythm', '/apps/profile', '/apps/notifications'] as const;
 export const homeWidgetKinds = ['clock', 'weather', 'image'] as const;
 export const homeGridFields = ['homeDesktopGrid', 'homeTabletGrid', 'homeMobileGrid'] as const;
-export const homeGridLimit = 13;
-export const homeWidgetsLimit = homeGridLimit - homeAppPaths.length;
+export const homeWidgetsLimit = 9;
+export const homeGridLimit = homeAppPaths.length + homeWidgetsLimit;
+export const homeWidgetKindLimits = { clock: 2, weather: 2, image: 3 } as const;
 export const homeWidgetMaxWidth = 8;
 export const homeWidgetMaxHeight = 5;
 export const widgetImageFields = ['widgetImage0', 'widgetImage1', 'widgetImage2', 'widgetImage3'] as const;
 
 export type HomeAppPath = (typeof homeAppPaths)[number];
-export type HomeWidgetKind = (typeof homeWidgetKinds)[number];
+export type BuiltinWidgetKind = (typeof homeWidgetKinds)[number];
+export type MiniAppId = HomeAppPath extends `/apps/${infer Id}` ? Id : never;
+export type HomeWidgetKind = BuiltinWidgetKind | `${MiniAppId}.${string}`;
 export type HomeWidgetId = HomeWidgetKind | `${HomeWidgetKind}:${string}`;
 export type HomeTileId = HomeAppPath | HomeWidgetId;
 export type HomeGridField = (typeof homeGridFields)[number];
@@ -18,10 +21,29 @@ export type HomeGridLayout = HomeTileSlot[];
 export function getHomeWidgetKind(id: unknown): HomeWidgetKind | null {
     if (typeof id !== 'string') return null;
     const [kind, suffix] = id.split(':');
-    if (!homeWidgetKinds.some((known) => known === kind)) return null;
+    const builtin = homeWidgetKinds.some((known) => known === kind);
+    const [app, name, ...extra] = kind.split('.');
+    const appWidget = !extra.length && homeAppPaths.some((path) => path === `/apps/${app}`)
+        && typeof name === 'string' && /^[a-z][a-z0-9-]{0,47}$/.test(name);
+    if (!builtin && !appWidget) return null;
     if (id !== kind && (suffix?.length !== 36 || id.length !== kind.length + 37 ||
         !/^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/.test(suffix))) return null;
     return kind as HomeWidgetKind;
+}
+
+export function getHomeWidgetCountLimit(kind: HomeWidgetKind): number {
+    return homeWidgetKindLimits[kind as BuiltinWidgetKind] ?? 1;
+}
+
+export function areHomeWidgetsWithinLimits(widgets: ReadonlyArray<{ id: HomeWidgetId }>): boolean {
+    const counts = new Map<HomeWidgetKind, number>();
+    return widgets.length <= homeWidgetsLimit && widgets.every(({ id }) => {
+        const kind = getHomeWidgetKind(id);
+        if (!kind) return false;
+        const count = (counts.get(kind) ?? 0) + 1;
+        counts.set(kind, count);
+        return count <= getHomeWidgetCountLimit(kind);
+    });
 }
 
 export const isHomeWidget = (id: unknown): id is HomeWidgetId => getHomeWidgetKind(id) !== null;
@@ -34,7 +56,8 @@ export function normalizeHomeTileId(id: unknown): unknown {
 
 export function getHomeWidgetLimit(id: HomeWidgetId) {
     const kind = getHomeWidgetKind(id);
-    return kind === 'image' ? { width: homeWidgetMaxWidth, height: homeWidgetMaxHeight } : { width: 4, height: 2 };
+    return kind === 'image' ? { width: homeWidgetMaxWidth, height: homeWidgetMaxHeight }
+        : kind?.includes('.') ? { width: 6, height: 4 } : { width: 4, height: 2 };
 }
 
 export function isHomeGridLayout(value: unknown): value is HomeGridLayout {

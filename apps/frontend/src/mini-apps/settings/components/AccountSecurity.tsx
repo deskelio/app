@@ -5,12 +5,15 @@ import PasswordInput from '@/components/common/PasswordInput'
 import Button from '@/components/common/Button'
 import { translateError } from '@/i18n'
 import { getApiErrorCode } from '@/utils/api-error'
+import { useUnsavedChanges } from '@/hooks/useUnsavedChanges'
 
 const AccountSecurity = () => {
     const { t } = useTranslation(['settings', 'translation']);
     const [error, setError] = useState<string | null>(null);
     const [saved, setSaved] = useState(false);
     const [pending, setPending] = useState(false);
+    const [dirty, setDirty] = useState(false);
+    useUnsavedChanges(dirty);
 
     const save = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -33,6 +36,7 @@ const AccountSecurity = () => {
                 password_confirmation: confirmation,
             });
             form.reset();
+            setDirty(false);
             setSaved(true);
         } catch (failure) {
             setError(getApiErrorCode(failure));
@@ -54,7 +58,8 @@ const AccountSecurity = () => {
                     {t('account.passwordSaved')}
                 </p>
             )}
-            <form onSubmit={(event) => save(event)} className='flex flex-col gap-4'>
+            <form onSubmit={(event) => save(event)} className='flex flex-col gap-4'
+                onChange={event => setDirty([...new FormData(event.currentTarget).values()].some(value => typeof value === 'string' && value.length > 0))}>
                 <fieldset disabled={pending} className='flex flex-col gap-4'>
                     <legend className='mb-4 text-sm font-semibold'>{t('account.changePassword')}</legend>
                     <PasswordInput

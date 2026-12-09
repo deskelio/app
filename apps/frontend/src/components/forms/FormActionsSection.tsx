@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import Button from '@/components/common/Button'
+import { useUnsavedChanges } from '@/hooks/useUnsavedChanges'
 
 interface FormActionsSectionProps {
     isPending: boolean;
@@ -19,6 +20,7 @@ const FormActionsSection = ({
     onRestoreDefaults,
 }: FormActionsSectionProps) => {
     const { t } = useTranslation();
+    useUnsavedChanges(isDirty);
 
     return (
         <div className='flex flex-wrap gap-3'>

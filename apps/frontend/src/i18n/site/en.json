@@ -1,5 +1,7 @@
 {
     "title": "Site status",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
     "maintenance": "Maintenance",
     "enableMaintenance": "Enable maintenance mode",
     "maintenanceHelp": "Visitors and members will see the maintenance page. Administrators keep access to the site and these controls.",

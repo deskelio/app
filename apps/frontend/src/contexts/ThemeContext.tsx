@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { defaultUserPreferences, type UserPreferences } from '@deskelio/shared'
+import { defaultUserPreferences, hasFlag, UserFlags, type UserPreferences } from '@deskelio/shared'
 import { useAuth } from '@/contexts/AuthContext'
 import { useGateway } from '@/hooks/useGateway'
 import { extractImagePalette, type ImagePalette } from '@/utils/image-palette'
@@ -32,8 +32,8 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
         ...preview
     };
 
-    const wallpaperSource = preview?.wallpaperPreviewUrl !== undefined
-        ? preview.wallpaperPreviewUrl : getWallpaperUrl(preferences.homeWallpaper);
+    const wallpaperSource = !user || !hasFlag(user.flags, UserFlags.VERIFIED) ? null
+        : preview?.wallpaperPreviewUrl !== undefined ? preview.wallpaperPreviewUrl : getWallpaperUrl(preferences.homeWallpaper);
     const source = preferences.themeFromWallpaper ? wallpaperSource : null;
     const revealStateRef = useRef<{ userId: string | undefined; source: string | null; revealed: boolean } | null>(null);
     const claimWallpaperReveal = useCallback((nextSource: string) => {

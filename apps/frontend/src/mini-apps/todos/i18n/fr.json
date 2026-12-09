@@ -8,6 +8,12 @@
       "scopeHint": "Les groupes et leur progression concernent cette page. Les actions par date concernent toute la journée, sur toutes les pages."
     },
     "title": "Mes tâches",
+    "actions": "Actions",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "reorderTask": "Déplacer : {{title}}",
+    "loadMore": "Charger la suite",
+    "loadedTasks": "Tâches chargées",
     "workspace": "Espace personnel",
     "subtitle": "Une chose à la fois.",
     "titleLabel": "Titre de la tâche",

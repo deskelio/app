@@ -8,6 +8,12 @@
       "scopeHint": "Gruppen und Fortschritt beziehen sich auf diese Seite. Tagesaktionen gelten für den gesamten Tag auf allen Seiten."
     },
     "title": "Meine Aufgaben",
+    "actions": "Aktionen",
+    "moveUp": "Nach oben",
+    "moveDown": "Nach unten",
+    "reorderTask": "Verschieben: {{title}}",
+    "loadMore": "Mehr laden",
+    "loadedTasks": "Geladene Aufgaben",
     "workspace": "Persönlicher Arbeitsbereich",
     "subtitle": "Eins nach dem anderen.",
     "titleLabel": "Aufgabentitel",

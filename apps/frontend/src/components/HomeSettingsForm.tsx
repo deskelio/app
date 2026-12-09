@@ -6,6 +6,8 @@ import { LuImagePlus, LuTrash2, LuUndo2 } from 'react-icons/lu'
 
 import {
     defaultUserPreferences,
+    hasFlag,
+    UserFlags,
     maxWallpaperBlur,
     homeWallpaperFields,
     type HomeWallpaperField,
@@ -24,6 +26,7 @@ import ScrambleText from '@/components/ScrambleText'
 import Dialog from '@/components/Dialog'
 import { translateError } from '@/i18n'
 import { getApiErrorCode } from '@/utils/api-error'
+import VerifiedImagesNotice from './VerifiedImagesNotice'
 
 const WallpaperPreviewImage = ({ source, label, blur }: { source: string; label: string; blur: number }) => {
     const [loaded, setLoaded] = useState(false);
@@ -178,6 +181,7 @@ export const HomeSettingsForm = ({ onClose }: { onClose: () => void }) => {
     const { user, getUser } = useAuth();
     const { t } = useTranslation();
 
+    const verified = !!user && hasFlag(user.flags, UserFlags.VERIFIED);
     const savedPreferences = user?.preferences ?? defaultUserPreferences;
     const wallpapers = useWallpaperDraft(savedPreferences);
     const hasImages = !!wallpapers.source('homeWallpaper');
@@ -189,8 +193,8 @@ export const HomeSettingsForm = ({ onClose }: { onClose: () => void }) => {
 
     useThemePreview({
         ...wallpapers.values,
-        wallpaperPreviewUrl: wallpapers.source('homeWallpaper'),
-        themeFromWallpaper: dynamicTheme,
+        wallpaperPreviewUrl: verified ? wallpapers.source('homeWallpaper') : null,
+        themeFromWallpaper: verified && dynamicTheme,
     });
 
     const isDirty =
@@ -230,7 +234,7 @@ export const HomeSettingsForm = ({ onClose }: { onClose: () => void }) => {
     const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
 
-        if (isPending || !isDirty) return;
+        if (isPending || !isDirty || !verified) return;
 
         setIsPending(true);
         setError(null);
@@ -256,6 +260,10 @@ export const HomeSettingsForm = ({ onClose }: { onClose: () => void }) => {
             setIsPending(false);
         }
     };
+
+    if (!verified) return <Dialog title={t('homeSettings.wallpaper')} isPending={false} onClose={onClose}>
+        <div className='p-5'><VerifiedImagesNotice /></div>
+    </Dialog>;
 
     const form = (
         <SettingsForm onSubmit={handleSubmit} isPending={isPending}>
@@ -294,7 +302,7 @@ export const HomeSettingsForm = ({ onClose }: { onClose: () => void }) => {
     );
 
     return (
-        <Dialog title={t('homeSettings.wallpaper')} isPending={isPending} onClose={onClose}>
+        <Dialog title={t('homeSettings.wallpaper')} isPending={isPending} hasUnsavedChanges={isDirty} onClose={onClose}>
             <div className='p-4 sm:p-6'>{form}</div>
         </Dialog>
     );

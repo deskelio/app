@@ -38,7 +38,7 @@ export const validateBody = <T extends z.ZodType>(schema: T) => (req: Request, r
 
         res.status(getHttpStatusFromZodError(err)).json({
             errors: err.issues.reduce((acc, issue) => {
-                acc[issue.path.join('.')] = ['PASSWORD_MISMATCH', 'TERMS_REQUIRED'].includes(issue.message)
+                acc[issue.path.join('.')] = ['PASSWORD_MISMATCH', 'TERMS_REQUIRED', 'ACCOUNT_LINK_INVALID'].includes(issue.message)
                     ? issue.message
                     : issue.code.toUpperCase();
 
