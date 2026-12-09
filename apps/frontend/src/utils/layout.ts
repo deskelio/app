@@ -1,8 +1,8 @@
-import { getHomeWidgetKind, getHomeWidgetLimit, homeGridLimit, isHomeWidget, type HomeWidgetId, type HomeGridField, type HomeGridLayout, type HomeTileId, type HomeTileSlot, type HomeWidgetSize } from '@deskelio/shared'
+import { getHomeWidgetKind, getHomeWidgetLimit, homeGridLimit, isHomeWidget, type HomeWidgetId, type HomeGridField, type HomeGridLayout, type HomeTileId, type HomeTileSlot } from '@deskelio/shared'
 
 export const gridGap = 8;
 export type HomeWidgetDimensions = { widgetWidth?: number; widgetHeight?: number };
-export type HomeGridSize = { columns: number; rows: number; clockSize?: HomeWidgetSize; weatherSize?: HomeWidgetSize;
+export type HomeGridSize = { columns: number; rows: number;
     widgets?: Partial<Record<HomeWidgetId, HomeWidgetDimensions>> };
 export type HomeCell = Pick<HomeTileSlot, 'page' | 'row' | 'column'>;
 
@@ -22,8 +22,9 @@ export const tileSize = (id: HomeTileId, grid: HomeGridSize) => {
     if (!isHomeWidget(id)) return { width: 1, height: 1 };
     const size = grid.widgets?.[id];
     const kind = getHomeWidgetKind(id);
-    const fallback = kind === 'clock' ? grid.clockSize ?? '3x2' : kind === 'weather' ? grid.weatherSize ?? '2x2' : kind === 'image' ? '3x2' : '4x3';
-    return { width: Math.min(size?.widgetWidth ?? Number(fallback[0]), grid.columns), height: Math.min(size?.widgetHeight ?? Number(fallback[2]), grid.rows) };
+    const width = kind === 'weather' ? 2 : kind === 'clock' || kind === 'image' ? 3 : 4;
+    const height = kind === 'clock' || kind === 'weather' || kind === 'image' ? 2 : 3;
+    return { width: Math.min(size?.widgetWidth ?? width, grid.columns), height: Math.min(size?.widgetHeight ?? height, grid.rows) };
 };
 
 export const isWidgetCellOccupied = (layout: HomeGridLayout, cell: HomeCell, grid: HomeGridSize, floating?: HomeTileId) => {

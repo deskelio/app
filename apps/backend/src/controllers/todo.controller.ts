@@ -9,13 +9,7 @@ export class TodoController {
             return res.status(422).json({ code: 'INVALID_QUERY' });
         }
 
-        if (req.query.page !== undefined || req.query.limit !== undefined) {
-            return res.status(200).json(await TodoService.listPage(req.userId, query.data));
-        }
-
-        return res.status(200).json({
-            data: await TodoService.list(req.userId)
-        });
+        return res.status(200).json(await TodoService.listPage(req.userId, query.data));
     }
 
     static async today(req: Request, res: Response) {

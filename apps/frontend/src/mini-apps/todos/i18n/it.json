@@ -1,12 +1,5 @@
 {
   "todo": {
-    "pagination": {
-      "label": "Pagine delle attività",
-      "status": "Pagina {{page}} / {{pages}} · {{total}} attività",
-      "previous": "Precedente",
-      "next": "Successiva",
-      "scopeHint": "I gruppi e i progressi si riferiscono a questa pagina. Le azioni per data riguardano l’intera giornata, su tutte le pagine."
-    },
     "title": "Le mie attività",
     "actions": "Azioni",
     "moveUp": "Sposta su",

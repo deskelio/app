@@ -1,15 +1,15 @@
 export type { UserNotification, NotificationLevel, NotificationSummary, NotificationPage, CreateNotification } from './notifications.js';
+export type { Todo } from './todo.js';
 export { UserFlags, hasFlag } from './user-flags.js';
 export { usernameMinLength, usernameMaxLength, usernamePattern, usernameRegex, normalizeUsername, isReservedUsername } from './username.js';
 export { defaultSiteStatus } from './site-status.js';
-export type { SiteStatus, SiteStatusUpdate, AnnouncementLevel } from './site-status.js';
+export type { SiteStatus, SiteStatusUpdate } from './site-status.js';
 export { GatewayOpcode, GatewayCloseCode, fatalGatewayCloseCodes, gatewayVersion } from './gateway.js';
 export type {
     GatewayServerPacket,
     GatewayDispatch,
     GatewayDispatchData,
     GatewayReady,
-    GatewayTodo,
     GatewaySession,
     GatewayUserProfile,
     SessionIssue
@@ -19,7 +19,6 @@ export {
     defaultUserPreferences,
     supportedLanguages,
     maxWallpaperBlur,
-    homeWidgetSizes,
     homeWallpaperFields,
     transitionSpeeds,
     normalizeTransitionDuration,
@@ -39,7 +38,6 @@ export type {
     WidgetImageFit,
     Language,
     HomeWallpaperField,
-    HomeWidgetSize,
     WeatherLocation,
     TransitionSpeed
 } from './user-preferences.js';

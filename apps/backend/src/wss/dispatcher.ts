@@ -50,7 +50,6 @@ export class GatewayDispatcher {
         const initial: GatewaySnapshot = {
             user: null,
             users: [],
-            todos: [],
             sessions: []
         };
 

@@ -3,7 +3,7 @@ import { TodoAPI, type TodoPage, type TodoScope } from '../api/TodoAPI'
 import { useGateway } from '@/hooks/useGateway'
 import { Gateway } from '@/utils/gateway'
 import { getApiErrorCode } from '@/utils/api-error'
-import type { GatewayTodo as Todo } from '@deskelio/shared'
+import type { Todo } from '@deskelio/shared'
 
 const emptyPage = (): TodoPage => ({ data: [], meta: { page: 1, limit: 50, total: 0, totalPages: 1 } });
 type Result = { userId: string; key: string; value: TodoPage; loadedPages: number; error: string | null };
@@ -159,9 +159,6 @@ export const useTodos = () => {
         error: mutationError ?? current?.error ?? null, pendingIds, isCreating,
         dismissError, loadMore, reorder,
         retry: () => { dismissError(); refresh(); },
-        // Loaded-window controls, retained for consumers outside the scrolling workspace.
-        page: loadedPages || 1, totalPages,
-        setPage: (pages: number) => setQuery(previous => ({ ...previous, pages: Math.max(1, Math.min(pages, totalPages)) })),
         create: (title: string, createdAt?: string) => insert(() => TodoAPI.create({ title, createdAt })),
         duplicateDate: (payload: Parameters<typeof TodoAPI.duplicateDate>[0]) => insert(() => TodoAPI.duplicateDate(payload)),
         update: (id: string, payload: Pick<Partial<Todo>, 'title' | 'isCompleted' | 'createdAt'>) => mutate(id, async () => (await TodoAPI.update(id, payload)).data),

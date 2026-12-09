@@ -12,7 +12,6 @@ const SettingsApp = () => {
             <Route element={<SettingsPage />}>
                 <Route index element={<Navigate to='account' replace />} />
                 <Route path='account' element={<AccountPage />} />
-                <Route path='home' element={<Navigate to='../account' replace />} />
                 <Route path='appearance' element={<AppearancePage />} />
                 <Route path='language' element={<LanguagePage />} />
                 <Route path='devices' element={<DevicesPage />} />

@@ -22,14 +22,15 @@ export interface WidgetDefinition {
     name: () => string;
     description: () => string;
     limit: number;
+    configurable: boolean;
     Component?: ComponentType<WidgetViewProps>;
 }
 
 const localized = (text: WidgetManifest['name']) => text[i18n.resolvedLanguage as Language] ?? text.en;
 const builtins: WidgetDefinition[] = [
-    { kind: 'clock', Icon: LuClock3, name: () => i18n.t('home.clock'), description: () => i18n.t('home.widgetDescriptions.clock'), limit: getHomeWidgetCountLimit('clock') },
-    { kind: 'weather', Icon: LuCloudSun, name: () => i18n.t('home.weather'), description: () => i18n.t('home.widgetDescriptions.weather'), limit: getHomeWidgetCountLimit('weather') },
-    { kind: 'image', Icon: LuImage, name: () => i18n.t('home.image'), description: () => i18n.t('home.widgetDescriptions.image'), limit: getHomeWidgetCountLimit('image') }
+    { kind: 'clock', configurable: true, Icon: LuClock3, name: () => i18n.t('home.clock'), description: () => i18n.t('home.widgetDescriptions.clock'), limit: getHomeWidgetCountLimit('clock') },
+    { kind: 'weather', configurable: true, Icon: LuCloudSun, name: () => i18n.t('home.weather'), description: () => i18n.t('home.widgetDescriptions.weather'), limit: getHomeWidgetCountLimit('weather') },
+    { kind: 'image', configurable: true, Icon: LuImage, name: () => i18n.t('home.image'), description: () => i18n.t('home.widgetDescriptions.image'), limit: getHomeWidgetCountLimit('image') }
 ];
 const manifests = import.meta.glob<WidgetManifest>('../mini-apps/*/widgets/*/manifest.ts', { eager: true, import: 'default' });
 const entries = import.meta.glob<{ default: ComponentType<WidgetViewProps> }>('../mini-apps/*/widgets/*/entry.tsx');
@@ -40,7 +41,7 @@ const extensions: WidgetDefinition[] = Object.entries(manifests).map(([file, man
     if (!entry || !kind || !getAppDefinition(owner) || !/^[a-z][a-z0-9-]{0,47}$/.test(manifest.id)) {
         throw new Error(`Invalid widget declaration: ${file}`);
     }
-    return { kind, owner, Icon: manifest.Icon, name: () => localized(manifest.name),
+    return { kind, owner, configurable: false, Icon: manifest.Icon, name: () => localized(manifest.name),
         description: () => localized(manifest.description), limit: getHomeWidgetCountLimit(kind), Component: lazy(entry) };
 });
 export const widgetDefinitions = [...builtins, ...extensions];

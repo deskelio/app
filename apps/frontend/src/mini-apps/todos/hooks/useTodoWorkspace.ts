@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { GatewayTodo as Todo } from '@deskelio/shared'
+import type { Todo } from '@deskelio/shared'
 import dayjs from '@/utils/date'
 import { useTodos } from './useTodos'
 import { getTodoDateSections, localDateKey } from '../utils/todo-dates'

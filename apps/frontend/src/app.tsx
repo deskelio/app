@@ -7,7 +7,7 @@ import router from './router'
 import './index.css'
 import { AuthProvider } from './contexts/AuthContext'
 import { ThemeProvider } from './contexts/ThemeContext'
-import { MiniAppProvider } from './contexts/MiniAppContext'
+import { MiniAppProvider } from './contexts/MiniAppProvider'
 import { UnsavedChangesProvider } from './contexts/UnsavedChangesContext'
 import { NotificationsProvider } from './contexts/NotificationsContext'
 

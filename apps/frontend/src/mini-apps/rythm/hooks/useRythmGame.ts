@@ -36,22 +36,6 @@ const effectFiles = import.meta.glob<string>('../assets/*.mp3', {
     import: 'default'
 });
 
-const clearLegacyRythmData = () => {
-    try {
-        const storage = window.localStorage;
-        // Historical storage keys: keep their old names so upgrades remove stale data.
-        storage.removeItem('nodus:rythm:volume');
-        for (let index = storage.length - 1; index >= 0; index--) {
-            const key = storage.key(index);
-            if (key?.startsWith('nodus:rythm:best:')) {
-                storage.removeItem(key);
-            }
-        }
-    } catch (err) {
-        console.log(err);
-    }
-}
-
 export const useRythmGame = () => {
     const reduced = useReducedMotion();
     const [difficulty, setDifficulty] = useState<Difficulty>('normal');
@@ -186,7 +170,6 @@ export const useRythmGame = () => {
 
     const interrupt = useEffectEvent(() => pause());
     useEffect(() => {
-        clearLegacyRythmData();
         const effects = createJudgmentSounds({
             hit: effectFiles['../assets/hit.mp3'],
             miss: effectFiles['../assets/miss.mp3']

@@ -11,10 +11,8 @@ export const sessionCookieOptions: CookieOptions = {
 };
 
 const maxSessionAge = 7 * 24 * 60 * 60 * 1000;
-const legacyCookieOptions = { ...sessionCookieOptions, path: '/api' };
 
 export const setSessionCookie = (res: Response, token: string) => {
-    res.clearCookie(SESSION_COOKIE, legacyCookieOptions);
     res.cookie(SESSION_COOKIE, token, { ...sessionCookieOptions, maxAge: maxSessionAge });
 };
 
@@ -29,6 +27,5 @@ export const sendSessionResponse = <T>(req: Request, res: Response, session: { u
 };
 
 export const clearSessionCookie = (res: Response) => {
-    res.clearCookie(SESSION_COOKIE, legacyCookieOptions);
     res.clearCookie(SESSION_COOKIE, sessionCookieOptions);
 };

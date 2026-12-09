@@ -1,6 +1,6 @@
 import { api } from '@/utils/axios'
 import type { ApiResponse } from '@/types/api'
-import type { GatewayTodo as Todo } from '@deskelio/shared'
+import type { Todo } from '@deskelio/shared'
 
 export interface TodoPage {
     data: Todo[];
@@ -10,10 +10,6 @@ export interface TodoPage {
 export type TodoScope = { scope: 'all' } | { scope: 'date'; start: string; end: string };
 
 export class TodoAPI {
-    static get api() {
-        return api;
-    }
-
     static getList(signal?: AbortSignal, page = 1) {
         return api.get<TodoPage>('/users/@me/todos', { signal, params: { page, limit: 50 } });
     }

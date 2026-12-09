@@ -16,7 +16,6 @@ import {
     homeWidgetMaxWidth,
     homeWidgetMaxHeight,
     isHomeGridLayout,
-    homeWidgetSizes,
     isHomeWallpaperId,
     widgetImageFits,
     maxWallpaperBlur
@@ -60,17 +59,12 @@ export const updateUserPreferencesSchema = z.strictObject({
     transitionDuration: z.union(transitionSpeeds.map((value) => z.literal(value))).optional(),
     homeWallpaper: z.string().refine(isHomeWallpaperId).nullable().optional(),
     homeWallpaperBlur: z.number().int().min(0).max(maxWallpaperBlur).optional(),
-    homeShowClock: z.boolean().optional(),
-    homeShowWeather: z.boolean().optional(),
-    homeWeatherLocation: weatherLocationSchema.nullable().optional(),
     homeWidgets: z.array(widgetSchema).max(homeWidgetsLimit)
         .refine((widgets) => new Set(widgets.map(({ id }) => id)).size === widgets.length)
         .refine(areHomeWidgetsWithinLimits).optional(),
     homeDesktopGrid: gridSchema,
     homeTabletGrid: gridSchema,
     homeMobileGrid: gridSchema,
-    homeClockSize: z.enum(homeWidgetSizes).optional(),
-    homeWeatherSize: z.enum(homeWidgetSizes).optional(),
     appOrder: z
         .array(z.enum(homeAppPaths))
         .max(homeAppPaths.length)

@@ -6,7 +6,6 @@ export const GatewayOpcode = {
     Identify: 2,
     Subscribe: 3,
     Unsubscribe: 4,
-    Reconnect: 7,
     Hello: 10,
     HeartbeatAck: 11
 } as const;
@@ -23,19 +22,11 @@ export const GatewayCloseCode = {
     InvalidVersion: 4012
 } as const;
 
-export const gatewayVersion = 1;
+export const gatewayVersion = 2;
 
-export const fatalGatewayCloseCodes: readonly number[] = [4004, 4010, 4011, 4012, 4013, 4014];
+export const fatalGatewayCloseCodes: readonly number[] = [GatewayCloseCode.AuthenticationFailed, GatewayCloseCode.InvalidVersion];
 
 export type SessionIssue = 'expired' | 'disabled' | null;
-
-export interface GatewayTodo {
-    id: string;
-    title: string;
-    isCompleted: boolean;
-    createdAt: string;
-    updatedAt: string;
-}
 
 export interface GatewaySession {
     id: string;
@@ -59,10 +50,9 @@ export interface GatewayUserProfile {
 
 export interface GatewayReady<User> {
     v: number;
-    siteStatus?: SiteStatus;
+    siteStatus: SiteStatus;
     user: User | null;
     users: GatewayUserProfile[];
-    todos: GatewayTodo[];
     sessions: GatewaySession[];
 }
 
@@ -71,7 +61,6 @@ export interface GatewayDispatchData<User = unknown> {
     SITE_STATUS_UPDATE: SiteStatus;
     CURRENT_USER_UPDATE: User;
     USER_UPDATE: GatewayUserProfile;
-    TODO_LIST_UPDATE: GatewayTodo[];
     TODO_LIST_INVALIDATED: null;
     NOTIFICATIONS_INVALIDATED: null;
     SESSIONS_UPDATE: GatewaySession[];
@@ -98,7 +87,7 @@ export type GatewayServerPacket<User = unknown> =
           t: null;
       }
     | {
-          op: 1 | 7 | 11;
+          op: 11;
           d: null;
           t: null;
       };

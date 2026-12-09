@@ -1,4 +1,4 @@
-import type { GatewayTodo as Todo } from '@deskelio/shared'
+import type { Todo } from '@deskelio/shared'
 import dayjs from '../../../utils/date.ts'
 
 export const localDateKey = (date: Date): string => {

@@ -37,7 +37,6 @@ const subscribeAll = (listener: Listener) => {
     };
 };
 
-// Process-local, fire-and-forget notifications: no persistence or automatic retries.
 export const eventBus = {
     publish(event: ServiceEvent) {
         emitter.emit('change', event);
@@ -50,7 +49,6 @@ export const eventBus = {
             if (event.type === type) {
                 return listener(event as Extract<ServiceEvent, { type: Type }>);
             }
-            return;
         });
     },
     subscribeAll

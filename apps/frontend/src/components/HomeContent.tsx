@@ -4,9 +4,9 @@ import { HomeSettingsForm } from '@/components/HomeSettingsForm'
 import WidgetSettingsDialog from '@/components/WidgetSettingsDialog'
 import HomeGrid, { type HomeGridHandle } from './home/HomeGrid'
 import WidgetCatalog from './WidgetCatalog'
-import type { WidgetAddition } from '@/utils/widgets'
+import { getWidgetDefinition, type WidgetAddition } from '@/utils/widgets'
 import type { MouseEvent, RefObject } from 'react'
-import type { HomeWidgetId, HomeWidgetKind, UserPreferences } from '@deskelio/shared'
+import { getHomeWidgetKind, type HomeWidgetId, type HomeWidgetKind, type UserPreferences } from '@deskelio/shared'
 import type { MiniApp, MiniAppState } from '@/contexts/MiniAppContext'
 
 export type HomeSettingsSection = 'wallpaper' | 'widgets';
@@ -49,16 +49,12 @@ const HomeContent = (props: HomeContentProps) => {
     }, []);
     const field = getHomeGridField(props.width);
     const height = Math.max(0, size.height - footerHeight);
-    const grid = {
-        ...getHomeGridSize(size.width, height, field),
-        clockSize: props.settings.homeClockSize,
-        weatherSize: props.settings.homeWeatherSize,
-    };
+    const grid = getHomeGridSize(size.width, height, field);
     return (
         <div ref={frame} className='relative z-10 h-full min-h-0 min-w-0'>
             {size.width > 0 && (
                 <HomeGrid
-                    key={`${field}:${grid.columns}:${grid.rows}:${grid.clockSize}:${grid.weatherSize}`}
+                    key={`${field}:${grid.columns}:${grid.rows}`}
                     {...props}
                     ref={gridActions}
                     field={field}
@@ -70,7 +66,10 @@ const HomeContent = (props: HomeContentProps) => {
                     onEndCatalogDrag={endCatalogDrag}
                     onConfigureWidget={(request) => { setAddition(request); setEditingWidget(request.widget.id); setSettingsSection('widgets'); }}
                     onOpenSettings={(section) => { setAddition(null); setEditingWidget(null); setSettingsSection(section); }}
-                    onEditWidget={(id) => { setAddition(null); setEditingWidget(id); setSettingsSection('widgets'); }}
+                    onEditWidget={(id) => {
+                        if (!getWidgetDefinition(getHomeWidgetKind(id))?.configurable) return;
+                        setAddition(null); setEditingWidget(id); setSettingsSection('widgets');
+                    }}
                 />
             )}
             {settingsSection === 'wallpaper' && <HomeSettingsForm onClose={() => setSettingsSection(null)} />}

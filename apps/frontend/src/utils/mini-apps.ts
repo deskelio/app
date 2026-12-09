@@ -8,7 +8,6 @@ export interface AppManifest {
     Icon: IconType;
     // Bitmask: all specified flags must be present. Omit for any signed-in user.
     requiredFlags?: number;
-    redirects?: Record<string, string>;
 }
 
 type AppUser = { flags: number };

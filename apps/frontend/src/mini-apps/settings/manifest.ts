@@ -11,5 +11,4 @@ export default {
         ja: '設定',
     },
     Icon: LuSlidersHorizontal,
-    redirects: { account: 'account' },
 } satisfies AppManifest;

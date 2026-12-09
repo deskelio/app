@@ -216,6 +216,22 @@ export const useHomeGrid = ({
         }
     };
 
+    const removeWidget = async (id: HomeWidgetId) => {
+        if (!customizing || saving.current || gesture.current || resizing.current || floating || landing || dialogOpen || miniAppState ||
+            !settings.homeWidgets.some(widget => widget.id === id) || Date.now() < suppressClickUntil.current) return;
+        saving.current = true;
+        setPending(true); setError(null); setSavedFeedback(false);
+        try {
+            const layouts = Object.fromEntries(homeGridFields.map(key => [key, settings[key]?.filter(slot => slot.id !== id) ?? null]));
+            const { data } = await UserAPI.updatePreferences({
+                ...layouts, homeWidgets: settings.homeWidgets.filter(widget => widget.id !== id)
+            });
+            if (data[field]) setSavedOverride({ before: settings[field], value: data[field] });
+            setSavedFeedback(true);
+        } catch (failure) { setError(translateError(getApiErrorCode(failure))); }
+        finally { saving.current = false; setPending(false); }
+    };
+
     const startResize = (event: PointerEvent<HTMLButtonElement>, id: HomeWidgetId) => {
         if (
             !event.isPrimary ||
@@ -735,6 +751,7 @@ export const useHomeGrid = ({
         save,
         startResize,
         addWidget,
+        removeWidget,
         previewCatalogWidget,
         clearCatalogPreview,
         exitCustomization,

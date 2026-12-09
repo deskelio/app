@@ -1,5 +1,4 @@
 {
-    "title": "Site status",
     "enabled": "Enabled",
     "disabled": "Disabled",
     "maintenance": "Maintenance",
@@ -12,21 +11,12 @@
     "automaticReturn": "This page will update automatically when maintenance ends.",
     "adminLogin": "Administrator sign-in",
     "logout": "Sign out / switch account",
-    "saveMaintenance": "Save maintenance settings",
-    "announcement": "Global announcement",
-    "announcementHelp": "Show a dismissible pop-up on the home screen once per sign-in. New messages appear on the next visit to the home screen.",
-    "close": "Close",
-    "announcementMessage": "Announcement message",
     "level": "Appearance",
     "info": "Information",
     "warning": "Warning",
     "expiresAt": "Expires at (optional, local time)",
-    "expiryHelp": "Leave empty to keep the announcement until you remove it.",
-    "publish": "Publish announcement",
-    "remove": "Remove announcement",
+    "remove": "Remove notification",
     "saved": "Site status updated.",
     "error": "Unable to update site status. Please try again.",
-    "invalidExpiry": "Choose an expiration date in the future.",
-    "adminNotice": "Maintenance is active. You retain access as an administrator.",
-    "maintenanceLabel": "Maintenance mode"
+    "invalidExpiry": "Choose an expiration date in the future."
 }

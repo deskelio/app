@@ -1,5 +1,4 @@
 {
-    "title": "État du site",
     "enabled": "Activée",
     "disabled": "Désactivée",
     "maintenance": "Maintenance",
@@ -12,21 +11,12 @@
     "automaticReturn": "Cette page se mettra à jour automatiquement à la fin de la maintenance.",
     "adminLogin": "Connexion administrateur",
     "logout": "Se déconnecter / changer de compte",
-    "saveMaintenance": "Enregistrer la maintenance",
-    "announcement": "Annonce globale",
-    "announcementHelp": "Affichez une fenêtre fermable sur l’accueil à chaque connexion. Les nouvelles annonces apparaissent au prochain retour à l’accueil.",
-    "close": "Fermer",
-    "announcementMessage": "Message de l’annonce",
     "level": "Apparence",
     "info": "Information",
     "warning": "Avertissement",
     "expiresAt": "Expiration (facultative, heure locale)",
-    "expiryHelp": "Laissez vide pour conserver l’annonce jusqu’à son retrait.",
-    "publish": "Publier l’annonce",
-    "remove": "Retirer l’annonce",
+    "remove": "Retirer la notification",
     "saved": "État du site mis à jour.",
     "error": "Impossible de mettre à jour l’état du site. Réessayez.",
-    "invalidExpiry": "Choisissez une date d’expiration dans le futur.",
-    "adminNotice": "La maintenance est active. Vous conservez l’accès en tant qu’administrateur.",
-    "maintenanceLabel": "Mode maintenance"
+    "invalidExpiry": "Choisissez une date d’expiration dans le futur."
 }

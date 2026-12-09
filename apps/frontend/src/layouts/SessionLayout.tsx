@@ -14,10 +14,12 @@ import SiteShell from '@/components/SiteShell'
 
 const SessionLayout = () => {
     const { t } = useTranslation();
+
     const user = useGateway((state) => state.user);
     const status = useGateway((state) => state.status);
     const issue = useGateway((state) => state.issue);
     const site = useGateway((state) => state.siteStatus);
+
     const { apps, miniAppState, clearMiniApp } = useMiniApp();
     const navigate = useNavigate();
     const { pathname } = useLocation();
@@ -50,11 +52,16 @@ const SessionLayout = () => {
 
     useEffect(() => {
         const id = api.interceptors.response.use(undefined, (error) => {
-            if (error.code === 'MAINTENANCE' && error.data) gateway.applySiteStatus(error.data);
+            if (error.code === 'MAINTENANCE' && error.data) {
+                gateway.applySiteStatus(error.data);
+            }
+
             if (
                 !['/auth/login', '/auth/register', '/users/@me'].includes(error.requestUrl)
                 && (error.status === 401 || error.code === 'USER_DISABLED')
-            ) gateway.reconnect();
+            ) {
+                gateway.reconnect();
+            }
 
             return Promise.reject(error);
         });
@@ -62,36 +69,47 @@ const SessionLayout = () => {
         return () => api.interceptors.response.eject(id);
     }, []);
 
-    // Account links must remain usable without a session or gateway connection.
     if (pathname.startsWith('/account/')) {
-        return <SiteShell><Outlet /></SiteShell>;
+        return (
+            <SiteShell>
+                <Outlet />
+            </SiteShell>
+        );
     }
 
     const isAdmin = !!user && !hasFlag(user.flags, UserFlags.DISABLED) && hasFlag(user.flags, UserFlags.ADMIN);
     if (site.maintenance.enabled && !isAdmin && !isAuthRoute) {
-        return <SiteShell><MaintenancePage /></SiteShell>;
+        return (
+            <SiteShell>
+                <MaintenancePage />
+            </SiteShell>
+        );
     }
 
-    // Unmount every application route while the gateway is unavailable.
-    // Keep the session cookie: READY will validate it before restoring access.
     if (!connected) {
-        return <SiteShell>
-            {!isAuthRoute && <Navigate to='/auth/login' replace />}
-            <AuthPage />
-        </SiteShell>;
+        return (
+            <SiteShell>
+                {!isAuthRoute && (
+                    <Navigate to='/auth/login' replace />
+                )}
+                <AuthPage />
+            </SiteShell>
+        );
     }
 
     if (connected && issue) {
-        return <MessageDialog
-            title={t(issue === 'disabled' ? 'dialogs.disabledTitle' : 'dialogs.sessionExpiredTitle')}
-            message={t(issue === 'disabled' ? 'dialogs.disabledMessage' : 'dialogs.sessionExpiredMessage')}
-            action={t(issue === 'expired' ? 'dialogs.reconnect' : 'common.close')}
-            onClose={() => {
-                gateway.dismissIssue();
-                clearMiniApp();
-                navigate('/auth/login', { replace: true });
-            }}
-        />
+        return (
+            <MessageDialog
+                title={t(issue === 'disabled' ? 'dialogs.disabledTitle' : 'dialogs.sessionExpiredTitle')}
+                message={t(issue === 'disabled' ? 'dialogs.disabledMessage' : 'dialogs.sessionExpiredMessage')}
+                action={t(issue === 'expired' ? 'dialogs.reconnect' : 'common.close')}
+                onClose={() => {
+                    gateway.dismissIssue();
+                    clearMiniApp();
+                    navigate('/auth/login', { replace: true });
+                }}
+            />
+        );
     }
 
     return (

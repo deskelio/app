@@ -24,10 +24,6 @@ export interface LoginResponseData {
 }
 
 export class AuthAPI {
-    static get api() {
-        return api;
-    }
-
     private static async authenticate(type: 'login' | 'register', payload: LoginPayload | RegisterPayload) {
         const [result] = await Promise.allSettled([
             api.post<ApiResponse<LoginResponseData>>(`/auth/${type}`, payload),

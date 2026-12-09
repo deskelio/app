@@ -194,7 +194,6 @@ export class Gateway {
                     }
                 },
                 close: (code, reason) => this.onClose(code, reason),
-                reconnect: () => this.schedule(0),
                 latency: (latency) => this.update({ latency })
             });
         } catch {
@@ -283,7 +282,7 @@ export class Gateway {
                     users: Object.fromEntries(packet.d.users.map((user) => [user.id, user])),
                     issue: packet.d.user ? null : this.state.issue,
                     sessions: packet.d.sessions,
-                    siteStatus: packet.d.siteStatus ?? this.state.siteStatus
+                    siteStatus: packet.d.siteStatus
                 });
 
                 if (packet.d.user) {

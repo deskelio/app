@@ -4,10 +4,6 @@ import { CreateTodoInput, DuplicateTodoDateInput, ListTodoQuery, TodoScopeInput,
 import { eventBus } from '../bus'
 
 export class TodoService {
-    static list(userId: string) {
-        return todoRepository.findByUserId(userId);
-    }
-
     static async listPage(userId: string, { page, limit }: ListTodoQuery) {
         const [data, total] = await todoRepository.findPageByUserId(userId, page, limit);
         return { data, meta: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) } };

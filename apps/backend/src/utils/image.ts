@@ -36,8 +36,6 @@ const encodeImageBuffer = async (buffer: Buffer) => {
         }
 
         if (metadata.format === 'gif') {
-            // Keep the validated GIF unchanged: decoding every frame rejects ordinary
-            // animations and can consume far more memory than the 20 MiB input.
             image = buffer;
             format = 'gif';
         } else {

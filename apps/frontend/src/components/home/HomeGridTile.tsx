@@ -1,9 +1,11 @@
 import { useCallback } from 'react'
 import { motion } from 'motion/react'
-import { LuMoveDiagonal2 } from 'react-icons/lu'
-import { getHomeWidgetLimit, type HomeGridLayout } from '@deskelio/shared'
+import { LuMoveDiagonal2, LuTrash2 } from 'react-icons/lu'
+import { getHomeWidgetKind, getHomeWidgetLimit, type HomeGridLayout } from '@deskelio/shared'
 import { moveHomeTile, resizeHomeWidget, tileSize } from '@/utils/layout'
 import { cn } from '@/utils/cn'
+import { getWidgetDefinition } from '@/utils/widgets'
+import Button from '@/components/common/Button'
 import HomeWidgets from '@/components/HomeWidgets'
 import HomeAppTile from './HomeAppTile'
 import type { HomeGridProps } from './HomeGrid'
@@ -20,17 +22,18 @@ const HomeGridTile = ({ slot, home, controller }: Props) => {
     const { apps, miniAppState, appRefs, onOpen, onEditWidget, settings, customizing, setCustomizing, dialogOpen } = home;
     const {
         t, reduceMotion, saving, resizing, floating, landing, pending, resizingId,
-        grid, baseGrid, base, ids, tileName, startPress, save, startResize,
+        grid, baseGrid, base, ids, tileName, startPress, save, startResize, removeWidget,
     } = controller;
     const app = apps.find((item) => item.path === slot.id);
     const span = tileSize(slot.id, grid);
     const widget = settings.homeWidgets.find(({ id }) => id === slot.id);
     const widgetId = widget?.id;
+    const configurable = !!widgetId && !!getWidgetDefinition(getHomeWidgetKind(widgetId))?.configurable;
     const editWidget = useCallback(() => {
-        if (!widgetId || dialogOpen || pending || floating || landing || resizing.current || miniAppState ||
+        if (!widgetId || !configurable || dialogOpen || pending || floating || landing || resizing.current || miniAppState ||
             Date.now() < controller.suppressClickUntil.current) return;
         onEditWidget(widgetId);
-    }, [widgetId, dialogOpen, pending, floating, landing, resizing, miniAppState, controller.suppressClickUntil, onEditWidget]);
+    }, [widgetId, configurable, dialogOpen, pending, floating, landing, resizing, miniAppState, controller.suppressClickUntil, onEditWidget]);
 
     return (
         <motion.div
@@ -47,7 +50,7 @@ const HomeGridTile = ({ slot, home, controller }: Props) => {
                 editWidget();
             }}
             onKeyDown={(event) => {
-                if (widgetId && event.target === event.currentTarget && !event.altKey && !event.ctrlKey && !event.metaKey &&
+                if (configurable && event.target === event.currentTarget && !event.altKey && !event.ctrlKey && !event.metaKey &&
                     (event.key === 'Enter' || event.key === ' ')) {
                     event.preventDefault();
                     editWidget();
@@ -68,14 +71,14 @@ const HomeGridTile = ({ slot, home, controller }: Props) => {
                     save(next);
                 }
             }}
-            tabIndex={!app || customizing ? 0 : undefined}
-            role={widgetId ? 'button' : undefined}
-            aria-haspopup={widgetId ? 'dialog' : undefined}
-            aria-label={widgetId ? t('home.editWidget', { name: tileName(slot.id) }) : customizing ? tileName(slot.id) : undefined}
+            tabIndex={configurable || customizing ? 0 : undefined}
+            role={configurable ? 'button' : undefined}
+            aria-haspopup={configurable ? 'dialog' : undefined}
+            aria-label={configurable ? t('home.editWidget', { name: tileName(slot.id) }) : customizing ? tileName(slot.id) : undefined}
             style={{ gridArea: `${slot.row + 1} / ${slot.column + 1} / span ${span.height} / span ${span.width}` }}
             className={cn(
                 'relative z-10 min-h-0 min-w-0 touch-none select-none [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-theme-accent',
-                widgetId && (customizing ? 'cursor-grab' : 'cursor-pointer'),
+                widgetId && (customizing ? 'cursor-grab' : configurable ? 'cursor-pointer' : 'cursor-default'),
                 slot.id === miniAppState?.path || slot.id === landing
                     ? 'opacity-0'
                     : slot.id === floating?.id && 'opacity-20',
@@ -89,7 +92,13 @@ const HomeGridTile = ({ slot, home, controller }: Props) => {
                     <HomeWidgets widget={widget} compact={span.height === 1 || span.width === 1} editing={customizing} hasWallpaper={!!settings.homeWallpaper} />
                 )}
             </div>
-            {customizing && !floating && widgetId && (grid.columns > 2 || grid.rows > 1) && (
+            {customizing && !floating && widgetId && !configurable && <Button type='button' disabled={pending}
+                aria-label={t('home.removeWidget', { name: tileName(widgetId) })} title={t('home.removeWidget', { name: tileName(widgetId) })}
+                onClick={() => { void removeWidget(widgetId); }}
+                className='absolute right-0 top-0 z-30 size-9 w-9 border border-red-400/40 bg-theme-surface/95 p-0 text-red-400 hover:bg-red-950/80'>
+                <LuTrash2 aria-hidden size={15} />
+            </Button>}
+            {customizing && !floating && widgetId && configurable && (grid.columns > 2 || grid.rows > 1) && (
                 <button
                     type='button'
                     aria-label={t('home.resizeWidget', { name: tileName(widgetId), width: span.width, height: span.height })}

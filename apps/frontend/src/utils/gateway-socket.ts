@@ -10,7 +10,6 @@ interface SocketHandlers {
     hello: () => void;
     dispatch: (packet: GatewayDispatch<User>) => void;
     close: (code: number, reason: string) => void;
-    reconnect: () => void;
     latency: (milliseconds: number) => void;
 }
 
@@ -80,8 +79,8 @@ export class GatewaySocket {
         this.handlers.close(code, reason);
     }
 
-    private heartbeat(requested = false) {
-        if (!requested && !this.acknowledged) {
+    private heartbeat() {
+        if (!this.acknowledged) {
             return this.fail();
         }
 
@@ -135,10 +134,6 @@ export class GatewaySocket {
                     break;
                 }
 
-                case Op.Heartbeat: {
-                    return this.heartbeat(true);
-                }
-
                 case Op.HeartbeatAck: {
                     if (!this.acknowledged) {
                         this.handlers.latency(Math.round(performance.now() - this.heartbeatSentAt));
@@ -146,10 +141,6 @@ export class GatewaySocket {
 
                     this.acknowledged = true;
                     break;
-                }
-
-                case Op.Reconnect: {
-                    return this.handlers.reconnect();
                 }
 
                 case Op.Dispatch: {

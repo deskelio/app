@@ -1,5 +1,3 @@
-export type AnnouncementLevel = 'info' | 'warning';
-
 export interface SiteStatus {
     maintenance: { enabled: boolean; message: string };
     updatedAt: string | null;

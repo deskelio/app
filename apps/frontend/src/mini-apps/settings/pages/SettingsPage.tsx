@@ -142,7 +142,7 @@ const SettingsPage = () => {
     return (
         <section className='h-full overflow-y-auto p-4 font-mono text-theme-text sm:p-6'>
             <div className='flex w-full flex-col gap-5'>
-                <div className='grid items-start gap-4 md:grid-cols-[200px_minmax(0,1fr)] lg:grid-cols-[230px_minmax(0,1fr)] lg:pl-12 xl:pl-20 2xl:pl-32'>
+                <div className='grid items-start gap-18 md:grid-cols-[200px_minmax(0,1fr)] lg:grid-cols-[230px_minmax(0,1fr)] lg:px-12 xl:px-20 2xl:px-32'>
                     <AppSidebar label={t('settings.categories')} className='gap-5 md:sticky md:top-0'>
                         <CategoriesSection onNavigate={handleNavigate} />
                         <LogoutSection
@@ -153,7 +153,7 @@ const SettingsPage = () => {
                         />
                     </AppSidebar>
 
-                    <div className='w-full min-w-0 max-w-5xl justify-self-start border border-theme-border/20 bg-theme-surface/40 p-4 sm:p-6'>
+                    <div className='w-full min-w-0 justify-self-start border border-theme-border/20 bg-theme-surface/40 p-4 sm:p-6'>
                         <Outlet />
                     </div>
                 </div>

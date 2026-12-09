@@ -109,14 +109,14 @@ const WidgetSettingsDialog = ({ onClose, initialWidgetId, addition }: { onClose:
                             const number = draft.filter((item) => getHomeWidgetKind(item.id) === kind).findIndex(({ id }) => id === widget.id) + 1;
                             return <li key={widget.id} id={`edit-${widget.id}`} tabIndex={-1}
                                 className='min-w-0 border border-theme-border/30 bg-theme-surface/30 focus-visible:outline-2 focus-visible:outline-theme-accent'>
-                                <div className='flex items-center justify-between gap-3 border-b border-theme-border/20 p-3'>
+                                <div className={`flex items-center justify-between gap-3 p-3 ${definition?.configurable ? 'border-b border-theme-border/20' : ''}`}>
                                     <h4 className='flex items-center gap-2 text-sm text-theme-text'><Icon aria-hidden size={18} className='text-theme-highlight' />{name} {number}</h4>
                                     {!addition && <Button type='button' className={button} disabled={pending} aria-label={t('home.removeWidget', { name: `${name} ${number}` })}
                                         onClick={() => { setError(null); setDraft((widgets) => widgets.filter(({ id }) => id !== widget.id)); }}>
                                         <LuTrash2 aria-hidden size={14} />{t('home.widgetRemoveAction')}
                                     </Button>}
                                 </div>
-                                <div className='space-y-4 p-4'>
+                                {definition?.configurable && <div className='space-y-4 p-4'>
                                     {definition?.Component && <>
                                         <p className='text-xs text-theme-muted'>{definition.description()}</p>
                                         <div className='h-48'><HomeWidgets widget={widget} compact={false} editing preview hasWallpaper={false} /></div>
@@ -159,7 +159,7 @@ const WidgetSettingsDialog = ({ onClose, initialWidgetId, addition }: { onClose:
                                             </select>
                                         </label>
                                     </>}
-                                </div>
+                                </div>}
                             </li>;
                         })}
                     </ul>

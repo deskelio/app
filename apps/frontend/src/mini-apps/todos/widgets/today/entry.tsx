@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { LuArrowUpRight, LuCheck, LuListTodo, LuRefreshCw } from 'react-icons/lu'
 import Checkbox from '@/components/common/Checkbox'
 import { motion, useReducedMotion } from 'motion/react'
-import type { GatewayTodo } from '@deskelio/shared'
+import type { Todo } from '@deskelio/shared'
 import type { WidgetViewProps } from '@/utils/widgets'
 import { useGateway } from '@/hooks/useGateway'
 import { Gateway } from '@/utils/gateway'
@@ -24,7 +24,7 @@ export default function TodayTasksWidget({ compact, editing, preview }: WidgetVi
     const userId = useGateway((state) => state.user?.id);
     const [range, setRange] = useState(todayRange);
     const [revision, setRevision] = useState(0);
-    const [result, setResult] = useState<{ userId: string; day: string; items: GatewayTodo[]; total: number; remaining: number } | null>(null);
+    const [result, setResult] = useState<{ userId: string; day: string; items: Todo[]; total: number; remaining: number } | null>(null);
     const [failed, setFailed] = useState(false);
     const [pending, setPending] = useState<string | null>(null);
     const [pendingValue, setPendingValue] = useState(false);

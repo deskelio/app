@@ -70,18 +70,6 @@ export class Gateway {
         server.once('close', this.dispose);
     }
 
-    reconnectClients() {
-        for (const connection of this.connections) {
-            connection.control(Op.Reconnect);
-        }
-    }
-
-    requestHeartbeats() {
-        for (const connection of this.connections) {
-            connection.control(Op.Heartbeat);
-        }
-    }
-
     dispose = () => {
         if (this.disposed) {
             return;
@@ -239,7 +227,7 @@ export class Gateway {
 
         const url = new URL(request.url, 'http://gateway.local');
 
-        if (url.searchParams.has('v') && url.searchParams.get('v') !== String(gatewayVersion)) {
+        if (url.searchParams.get('v') !== String(gatewayVersion)) {
             return connection.close(Close.InvalidVersion, 'Invalid API version');
         }
 

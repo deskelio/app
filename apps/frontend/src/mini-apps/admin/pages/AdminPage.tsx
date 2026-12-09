@@ -22,7 +22,7 @@ export default function AdminPage() {
 
     return <section className='h-full overflow-hidden p-4 font-mono text-theme-text sm:p-5'>
         <div className='flex h-full w-full flex-col gap-5'>
-            <div className='grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] gap-4 md:grid-cols-[200px_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)] lg:grid-cols-[230px_minmax(0,1fr)] lg:pl-12 xl:pl-20 2xl:pl-32'>
+            <div className='grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] gap-18 md:grid-cols-[200px_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)] lg:grid-cols-[230px_minmax(0,1fr)] lg:px-12 xl:px-20 2xl:px-32'>
                 <AppSidebar label={t('admin.sections')} className='row-start-1 overflow-y-auto md:col-start-1'>
                     <nav aria-label={t('admin.sections')} className='flex flex-col gap-2'>
                         {[
@@ -38,7 +38,7 @@ export default function AdminPage() {
                         </NavLink>)}
                     </nav>
                 </AppSidebar>
-                <div className='row-start-1 min-h-0 w-full min-w-0 max-w-5xl justify-self-start overflow-hidden border border-theme-border/20 bg-theme-surface/40 md:col-start-2 md:row-start-1'><Outlet /></div>
+                <div className='row-start-1 min-h-0 w-full min-w-0 justify-self-start overflow-hidden border border-theme-border/20 bg-theme-surface/40 md:col-start-2 md:row-start-1'><Outlet /></div>
             </div>
         </div>
     </section>;

@@ -49,11 +49,6 @@ export function areHomeWidgetsWithinLimits(widgets: ReadonlyArray<{ id: HomeWidg
 export const isHomeWidget = (id: unknown): id is HomeWidgetId => getHomeWidgetKind(id) !== null;
 export const isHomeTileId = (id: unknown): id is HomeTileId => isHomeWidget(id) || homeAppPaths.some((path) => path === id);
 
-export function normalizeHomeTileId(id: unknown): unknown {
-    if (id === '/todos' || id === '/settings' || id === '/admin') return `/apps${id}`;
-    return id;
-}
-
 export function getHomeWidgetLimit(id: HomeWidgetId) {
     const kind = getHomeWidgetKind(id);
     return kind === 'image' ? { width: homeWidgetMaxWidth, height: homeWidgetMaxHeight }
@@ -76,6 +71,5 @@ export function isHomeGridLayout(value: unknown): value is HomeGridLayout {
 }
 
 export function normalizeHomeGrid(value: unknown): HomeGridLayout | null {
-    const slots = Array.isArray(value) ? value.map((slot) => slot && { ...slot, id: normalizeHomeTileId(slot.id) }).filter((slot) => slot?.id !== 'rss' && !String(slot?.id).startsWith('rss:')) : value;
-    return isHomeGridLayout(slots) ? slots : null;
+    return isHomeGridLayout(value) ? value : null;
 }

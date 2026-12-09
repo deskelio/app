@@ -136,7 +136,7 @@ export default function UsersPage() {
                                     if (isPending || (event.target instanceof Element && event.target.closest('button, a, input, select, textarea'))) return;
                                     setViewing(user);
                                 }}
-                                className={cn('grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 hover:bg-theme-border/5 sm:grid-cols-[2rem_minmax(0,1fr)_minmax(0,11rem)_auto_auto]', !isPending && 'cursor-pointer')}> 
+                                className={cn('grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 hover:bg-theme-border/5 sm:grid-cols-[2rem_minmax(0,1fr)_minmax(0,11rem)_auto_auto]', !isPending && 'cursor-pointer')}>
                                 <span className='flex size-8 items-center justify-center overflow-hidden border border-theme-border/20 bg-theme-border/5 text-theme-muted'>
                                     {avatar ? <img src={avatar} alt='' className='size-full object-cover' /> : <LuUser aria-hidden size={17} />}
                                 </span>

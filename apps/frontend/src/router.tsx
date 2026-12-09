@@ -10,7 +10,6 @@ import SessionLayout from './layouts/SessionLayout'
 import UnsavedChangesGuard from './components/UnsavedChangesGuard'
 
 import AppLoader from './components/AppLoader'
-import { appDefinitions } from './utils/mini-apps'
 import { ErrorScreen } from './components/ErrorBoundary'
 
 const router = createBrowserRouter([
@@ -50,13 +49,7 @@ const router = createBrowserRouter([
                     {
                         path: 'apps/:appId/*',
                         element: <AppLoader />
-                    },
-                    ...appDefinitions.flatMap((app) => {
-                        return Object.entries(app.redirects ?? {}).map(([path, target]) => ({
-                            path,
-                            element: <Navigate to={`${app.path}/${target}`} replace />
-                        }))
-                    })
+                    }
                 ]
             },
             {

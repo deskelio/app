@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { defaultSiteStatus, gatewayVersion } from '@deskelio/shared'
 import { eventBus } from '../src/bus'
 import { GatewayDispatcher } from '../src/wss/dispatcher'
 import { GatewaySession } from '../src/wss/session'
@@ -22,10 +23,10 @@ const session = (userId: string | null = 'owner', ready = true) => {
 
     if (ready) {
         result.dispatch('READY', {
-            v: 1,
+            v: gatewayVersion,
+            siteStatus: defaultSiteStatus,
             user: null,
             users: [],
-            todos: [],
             sessions: []
         });
     }

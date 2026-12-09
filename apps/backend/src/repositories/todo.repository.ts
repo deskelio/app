@@ -15,10 +15,6 @@ export class TodoRepository {
         return this.manager.getRepository(Todo);
     }
 
-    findByUserId(userId: string) {
-        return this.repo.find({ where: { userId }, order: { position: 'ASC', id: 'ASC' } });
-    }
-
     findPageByUserId(userId: string, page: number, limit: number) {
         return this.repo.findAndCount({
             where: { userId },

@@ -7,7 +7,6 @@ import { eventBus } from '../src/bus'
 
 vi.mock('../src/repositories/todo.repository', () => ({
     todoRepository: {
-        findByUserId: vi.fn(),
         findPageByUserId: vi.fn(),
         findByDateRange: vi.fn(),
         create: vi.fn(),
@@ -28,7 +27,6 @@ describe('TodoService repository boundary', () => {
         vi.mocked(todoRepository.deleteScope).mockResolvedValue({ raw: [], affected: 120 });
         expect(await TodoService.removeScope('owner', { scope: 'all' })).toEqual({ deleted: 120 });
         expect(todoRepository.deleteScope).toHaveBeenCalledWith('owner', undefined);
-        expect(todoRepository.findByUserId).not.toHaveBeenCalled();
         expect(eventBus.publish).toHaveBeenCalledExactlyOnceWith({ type: 'TODOS_CHANGED', userId: 'owner' });
     });
 
@@ -51,14 +49,6 @@ describe('TodoService repository boundary', () => {
         });
 
         expect(todoRepository.findPageByUserId).toHaveBeenCalledWith('owner', 2, 50);
-        expect(todoRepository.findByUserId).not.toHaveBeenCalled();
-    });
-
-    it('lists only the requested user todos', async () => {
-        vi.mocked(todoRepository.findByUserId).mockResolvedValue([]);
-        
-        expect(await TodoService.list('owner')).toEqual([]);
-        expect(todoRepository.findByUserId).toHaveBeenCalledWith('owner');
     });
 
     it('emits a change after persistence succeeds', async () => {

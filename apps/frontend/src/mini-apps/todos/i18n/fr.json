@@ -1,12 +1,5 @@
 {
   "todo": {
-    "pagination": {
-      "label": "Pages des tâches",
-      "status": "Page {{page}} / {{pages}} · {{total}} tâches",
-      "previous": "Précédente",
-      "next": "Suivante",
-      "scopeHint": "Les groupes et leur progression concernent cette page. Les actions par date concernent toute la journée, sur toutes les pages."
-    },
     "title": "Mes tâches",
     "actions": "Actions",
     "moveUp": "Monter",

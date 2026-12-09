@@ -1,12 +1,5 @@
 {
   "todo": {
-    "pagination": {
-      "label": "Task pages",
-      "status": "Page {{page}} / {{pages}} · {{total}} tasks",
-      "previous": "Previous",
-      "next": "Next",
-      "scopeHint": "Groups and progress describe this page. Day actions affect the whole day, across all pages."
-    },
     "title": "My tasks",
     "actions": "Actions",
     "moveUp": "Move up",

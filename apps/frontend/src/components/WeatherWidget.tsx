@@ -13,9 +13,12 @@ interface WeatherWidgetProps {
 
 const WeatherWidget = (props: WeatherWidgetProps) => {
     const [revision, setRevision] = useState(0);
-    return <WeatherWidgetContent {...props}
-        key={JSON.stringify([props.location?.latitude, props.location?.longitude, revision])}
-        onRetry={() => setRevision((value) => value + 1)} />;
+    return (
+        <WeatherWidgetContent {...props}
+            key={JSON.stringify([props.location?.latitude, props.location?.longitude, revision])}
+            onRetry={() => setRevision((value) => value + 1)}
+        />
+    );
 };
 
 export default WeatherWidget;

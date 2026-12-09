@@ -11,7 +11,6 @@ export default function AdminApp() {
             <Route path='users' element={<UsersPage />} />
             <Route path='notifications' element={<NotificationsPage />} />
             <Route path='maintenance' element={<MaintenancePage />} />
-            <Route path='site' element={<Navigate to='../maintenance' replace />} />
             <Route path='*' element={<Navigate to='/apps/admin/users' replace />} />
         </Route>
     </Routes>;
