@@ -16,9 +16,14 @@ import { cn } from '@/utils/cn'
 import { useUnsavedChangesGuard } from '@/contexts/UnsavedChangesContext'
 import { useAppNavigation } from '@/contexts/AppNavigationContext'
 import AppSidebar from '@/components/AppSidebar'
+import AvatarFrame from '@/components/profile/AvatarFrame'
+import { ProfileAvatarContent } from '@/components/profile/ProfileAvatar'
+import { getWallpaperUrl } from '@/utils/wallpaper'
 
 const CategoriesSection = ({ onNavigate }: { onNavigate: () => void }) => {
     const { t } = useTranslation(['settings', 'translation']);
+    const { user } = useAuth();
+    const profileName = user?.displayName ?? user?.username ?? '';
 
     const categories = [
         { path: 'account', label: t('settings.accountCategory'), Icon: LuUser },
@@ -29,6 +34,17 @@ const CategoriesSection = ({ onNavigate }: { onNavigate: () => void }) => {
 
     return (
         <nav aria-label={t('settings.categories')} className='flex flex-col gap-2'>
+            {user && <NavLink to='/apps/settings/profile' onClick={onNavigate}
+                className={({ isActive }) => cn('mb-3 flex min-w-0 items-center gap-3 border p-4 outline-none focus-visible:outline-2 focus-visible:outline-theme-accent',
+                    isActive ? 'border-theme-accent bg-theme-border/10 text-theme-highlight' : 'border-theme-border/20 bg-theme-surface/40 text-theme-text hover:border-theme-border/60')}>
+                <AvatarFrame className='size-11 shrink-0 overflow-hidden border border-theme-border/30 bg-theme-surface'>
+                    <ProfileAvatarContent name={profileName} source={getWallpaperUrl(user.avatar)} />
+                </AvatarFrame>
+                <span className='flex min-w-0 flex-col gap-1'>
+                    <span className='truncate text-sm font-semibold'>{profileName}</span>
+                    <span className='text-[11px] text-theme-muted'>{t('settings.editProfile')}</span>
+                </span>
+            </NavLink>}
             {categories.map(({ path, label, Icon }) => (
                 <NavLink
                     key={path}

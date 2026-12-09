@@ -1,6 +1,6 @@
 import { useRef, useState, type SubmitEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { hasFlag, UserFlags, usernameMinLength, usernameMaxLength, usernamePattern } from '@deskelio/shared'
+import { hasFlag, UserFlags, usernameMinLength, usernameMaxLength, usernamePattern, type ImageCrop } from '@deskelio/shared'
 import { useAuth } from '@/contexts/AuthContext'
 import { UserAPI } from '@/api/UserAPI'
 import type { User } from '@/types/user'
@@ -11,9 +11,10 @@ import FormActionsSection from '@/components/forms/FormActionsSection'
 import { getWallpaperUrl, maxWallpaperBytes } from '@/utils/wallpaper'
 import { translateError } from '@/i18n'
 import { getApiErrorCode } from '@/utils/api-error'
-import { useProfileImageColors } from './useProfileImageColors'
+import { useProfileImageColors } from '../components/profile/useProfileImageColors'
 import { useGateway } from '@/hooks/useGateway'
-import ProfilePreview from './ProfilePreview'
+import ProfilePreview from '../components/profile/ProfilePreview'
+import ProfileImageEditor from '../components/profile/ProfileImageEditor'
 
 const valuesOf = (user: User) => ({
     username: user.username, displayName: user.displayName ?? '', avatar: user.avatar,
@@ -21,7 +22,8 @@ const valuesOf = (user: User) => ({
 });
 
 function ProfileForm({ user }: { user: User }) {
-    const { t } = useTranslation(['profile', 'translation']);
+    const { t } = useTranslation('settings', { keyPrefix: 'profile' });
+    const { t: commonT } = useTranslation();
     const { getUser } = useAuth();
     const isOnline = useGateway((state) => state.status === 'ready' && state.user?.id === user.id);
     const [baseline, setBaseline] = useState(() => valuesOf(user));
@@ -32,6 +34,9 @@ function ProfileForm({ user }: { user: User }) {
     const [primaryColor, setPrimaryColor] = useState(baseline.primaryColor);
     const [avatar, setAvatar] = useState<File | null>(null);
     const [banner, setBanner] = useState<File | null>(null);
+    const [avatarCrop, setAvatarCrop] = useState<ImageCrop>();
+    const [bannerCrop, setBannerCrop] = useState<ImageCrop>();
+    const [imageEditor, setImageEditor] = useState<{ kind: 'avatar' | 'banner'; file: File } | null>(null);
     const [removeAvatar, setRemoveAvatar] = useState(false);
     const [removeBanner, setRemoveBanner] = useState(false);
     const [pending, setPending] = useState(false);
@@ -49,7 +54,8 @@ function ProfileForm({ user }: { user: User }) {
     const cancel = () => {
         setUsername(baseline.username); setDisplayName(baseline.displayName); setBio(baseline.bio); setPronouns(baseline.pronouns);
         setPrimaryColor(baseline.primaryColor);
-        setAvatar(null); setBanner(null); setRemoveAvatar(false); setRemoveBanner(false); setError(null); setSaved(false);
+        setAvatar(null); setBanner(null); setAvatarCrop(undefined); setBannerCrop(undefined);
+        setRemoveAvatar(false); setRemoveBanner(false); setError(null); setSaved(false);
     };
     const chooseImage = (kind: 'avatar' | 'banner', file: File | undefined) => {
         if (!file || !verified) return;
@@ -59,14 +65,7 @@ function ProfileForm({ user }: { user: User }) {
             return;
         }
 
-        if (kind === 'avatar') {
-            setAvatar(file);
-            setRemoveAvatar(false);
-        }
-        else {
-            setBanner(file);
-            setRemoveBanner(false);
-        }
+        setImageEditor({ kind, file });
         setError(null);
         setSaved(false);
     };
@@ -79,7 +78,8 @@ function ProfileForm({ user }: { user: User }) {
         try {
             const { data } = await UserAPI.updateProfile({
                 username: username.trim().toLowerCase(), displayName: displayName.trim() || null,
-                bio: bio.trim() || null, pronouns: pronouns.trim() || null, primaryColor, removeAvatar, removeBanner
+                bio: bio.trim() || null, pronouns: pronouns.trim() || null, primaryColor, removeAvatar, removeBanner,
+                avatarCrop: avatar ? avatarCrop : undefined, bannerCrop: banner ? bannerCrop : undefined
             }, avatar ?? undefined, banner ?? undefined);
             if (getUser()?.id !== user.id) return;
             const next = valuesOf(data);
@@ -91,6 +91,8 @@ function ProfileForm({ user }: { user: User }) {
             setPrimaryColor(next.primaryColor);
             setAvatar(null);
             setBanner(null);
+            setAvatarCrop(undefined);
+            setBannerCrop(undefined);
             setRemoveAvatar(false);
             setRemoveBanner(false);
             setSaved(true);
@@ -99,10 +101,10 @@ function ProfileForm({ user }: { user: User }) {
     };
 
     return <div className='min-h-full text-theme-text'>
-        <div className='mx-auto flex w-full max-w-5xl flex-col gap-6 p-5 sm:p-8'>
+        <div className='flex w-full flex-col gap-6'>
         <header><h1 className='text-xl font-semibold'>{t('title')}</h1></header>
         <SettingsForm onSubmit={save} isPending={pending}>
-            <div className='grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]'>
+            <div className='grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,360px)]'>
                 <div className='flex min-w-0 flex-col gap-6'>
                     <DataColorPicker id='profile-color' label={t('profileColor')} value={primaryColor} disabled={pending}
                         suggestions={[{ label: t('avatar'), colors: avatarColors }, { label: t('banner'), colors: bannerColors }]}
@@ -113,7 +115,7 @@ function ProfileForm({ user }: { user: User }) {
                         onChange={(event) => { chooseImage(kind, event.target.files?.[0]); event.target.value = ''; }} />)}
                     <TextInput id='profile-display-name' label={t('displayName')} value={displayName} autoComplete='nickname' minLength={2} maxLength={22}
                         onChange={(event) => { setDisplayName(event.target.value); setSaved(false); }} />
-                    <TextInput id='profile-username' label={t('translation:common.username')} value={username} autoComplete='username'
+                    <TextInput id='profile-username' label={commonT('common.username')} value={username} autoComplete='username'
                         autoCapitalize='none' autoCorrect='off' spellCheck={false} required pattern={usernamePattern}
                         minLength={usernameMinLength} maxLength={usernameMaxLength}
                         onChange={(event) => { setUsername(event.target.value.toLowerCase()); setSaved(false); }} />
@@ -131,20 +133,30 @@ function ProfileForm({ user }: { user: User }) {
                     user={{ ...user, isOnline, username: username.trim() || user.username, displayName: displayName.trim() || null,
                         bio: bio.trim() || null, pronouns: pronouns.trim() || null, primaryColor,
                         avatar: removeAvatar ? null : baseline.avatar, banner: removeBanner ? null : baseline.banner }}
-                    avatar={{ file: avatar, onChoose: () => avatarInput.current?.click(),
-                        onRemove: () => { setAvatar(null); setRemoveAvatar(!!baseline.avatar); setSaved(false); } }}
-                    banner={{ file: banner, onChoose: () => bannerInput.current?.click(),
-                        onRemove: () => { setBanner(null); setRemoveBanner(!!baseline.banner); setSaved(false); } }} />
+                    avatar={{ file: avatar, crop: avatarCrop, onChoose: () => avatarInput.current?.click(),
+                        onRemove: () => { setAvatar(null); setAvatarCrop(undefined); setRemoveAvatar(!!baseline.avatar); setSaved(false); } }}
+                    banner={{ file: banner, crop: bannerCrop, onChoose: () => bannerInput.current?.click(),
+                        onRemove: () => { setBanner(null); setBannerCrop(undefined); setRemoveBanner(!!baseline.banner); setSaved(false); } }} />
             </div>
             {error && <p role='alert' className='text-xs text-red-400'>{error}</p>}
             {saved && <p role='status' className='text-xs text-theme-accent'>{t('saved')}</p>}
             <FormActionsSection isPending={pending} isDirty={dirty} onCancel={cancel} />
         </SettingsForm>
+        {imageEditor && <ProfileImageEditor key={`${imageEditor.kind}-${imageEditor.file.name}-${imageEditor.file.lastModified}`}
+            kind={imageEditor.kind} file={imageEditor.file} onClose={() => setImageEditor(null)}
+            onApply={(crop) => {
+                if (imageEditor.kind === 'avatar') {
+                    setAvatar(imageEditor.file); setAvatarCrop(crop); setRemoveAvatar(false);
+                } else {
+                    setBanner(imageEditor.file); setBannerCrop(crop); setRemoveBanner(false);
+                }
+                setImageEditor(null); setSaved(false);
+            }} />}
         </div>
     </div>;
 }
 
-export default function ProfileApp() {
+export default function ProfilePage() {
     const { user } = useAuth();
-    return user ? <div className='h-full overflow-y-auto'><ProfileForm key={user.id} user={user} /></div> : null;
+    return user ? <ProfileForm key={user.id} user={user} /> : null;
 }

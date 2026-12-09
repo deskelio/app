@@ -4,12 +4,14 @@ import AccountPage from './pages/AccountPage'
 import AppearancePage from './pages/AppearancePage'
 import LanguagePage from './pages/LanguagePage'
 import DevicesPage from './pages/DevicesPage'
+import ProfilePage from './pages/ProfilePage'
 
 const SettingsApp = () => {
     return (
         <Routes>
             <Route element={<SettingsPage />}>
                 <Route index element={<Navigate to='account' replace />} />
+                <Route path='profile' element={<ProfilePage />} />
                 <Route path='account' element={<AccountPage />} />
                 <Route path='appearance' element={<AppearancePage />} />
                 <Route path='language' element={<LanguagePage />} />

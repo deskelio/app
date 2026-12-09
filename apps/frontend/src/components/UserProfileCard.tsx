@@ -6,14 +6,16 @@ import { getWallpaperUrl } from '@/utils/wallpaper'
 import { profilePalette } from '@/utils/profile'
 import ProfileBanner from './profile/ProfileBanner'
 import ProfileAvatar from './profile/ProfileAvatar'
+import { cn } from '@/utils/cn'
 
 export type Profile = Pick<User, 'username' | 'displayName' | 'avatar' | 'banner' | 'primaryColor' | 'bio' | 'pronouns' | 'flags' | 'createdAt'> & { isOnline?: boolean };
 
-export default function UserProfileCard({ user, banner: bannerSlot, avatar: avatarSlot, emptyBio }: {
+export default function UserProfileCard({ user, banner: bannerSlot, avatar: avatarSlot, emptyBio, className }: {
     user: Profile;
     banner?: ReactNode;
     avatar?: ReactNode;
     emptyBio?: string;
+    className?: string;
 }) {
     const { t, i18n } = useTranslation();
     const name = user.displayName || user.username;
@@ -21,7 +23,7 @@ export default function UserProfileCard({ user, banner: bannerSlot, avatar: avat
     const avatar = getWallpaperUrl(user.avatar);
     const banner = getWallpaperUrl(user.banner ?? null);
     const joined = new Date(user.createdAt);
-    return <article className='overflow-hidden border border-theme-border/40 bg-theme-surface font-mono text-theme-text' style={profilePalette(primaryColor)}>
+    return <article className={cn('overflow-hidden border border-theme-border/40 bg-theme-surface font-mono text-theme-text', className)} style={profilePalette(primaryColor)}>
         {bannerSlot ?? <ProfileBanner color={primaryColor} source={banner} />}
         <div className='relative px-5 pb-5'>
             {avatarSlot ?? <ProfileAvatar name={name} source={avatar} isOnline={user.isOnline} />}

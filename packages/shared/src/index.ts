@@ -1,5 +1,6 @@
 export type { UserNotification, NotificationLevel, NotificationSummary, NotificationPage, CreateNotification } from './notifications.js';
 export type { Todo } from './todo.js';
+export type { ImageCrop } from './image-crop.js';
 export type { MonitoringMetrics, GatewayAdmission } from './monitoring.js';
 export { UserFlags, hasFlag } from './user-flags.js';
 export { usernameMinLength, usernameMaxLength, usernamePattern, usernameRegex, isReservedUsername } from './username.js';

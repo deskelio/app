@@ -38,7 +38,7 @@ function NavigationDrawer({ id, label, onClose, children }: { id: string; label:
         };
     }, [onClose]);
     return createPortal(<motion.dialog ref={dialog} id={`${id}-drawer`} aria-modal='true' aria-labelledby={`${id}-title`}
-        initial={{ x: reduceMotion ? 0 : '-100%', opacity: reduceMotion ? 1 : 0 }} animate={{ x: 0, opacity: 1 }}
+        initial={{ x: reduceMotion ? 0 : '100%', opacity: reduceMotion ? 1 : 0 }} animate={{ x: 0, opacity: 1 }}
         transition={{ duration: reduceMotion ? 0 : 0.18, ease: 'easeOut' }}
         onCancel={(event) => { event.preventDefault(); onClose(); }}
         onClick={(event) => {
@@ -48,7 +48,7 @@ function NavigationDrawer({ id, label, onClose, children }: { id: string; label:
                 onClose();
             }
         }}
-        className='fixed bottom-0 left-0 top-0 m-0 h-dvh max-h-dvh w-80 max-w-[calc(100vw-2rem)] flex-col border-0 border-r border-theme-border/30 bg-theme-panel p-0 font-mono text-theme-text shadow-2xl backdrop:bg-black/60 open:flex'>
+        className='fixed bottom-0 left-auto right-0 top-0 m-0 h-dvh max-h-dvh w-80 max-w-[calc(100vw-2rem)] flex-col border-0 border-l border-theme-border/30 bg-theme-panel p-0 font-mono text-theme-text shadow-2xl backdrop:bg-black/60 open:flex'>
         <header className='flex shrink-0 items-center gap-3 border-b border-theme-border/20 p-4'>
             <h2 id={`${id}-title`} className='min-w-0 flex-1 text-sm font-semibold'>{label}</h2>
             <Button type='button' onClick={onClose} aria-label={t('common.close')} className='size-9 w-9 shrink-0 border border-theme-border/25 bg-transparent p-0 text-theme-muted'><LuX aria-hidden size={18} /></Button>

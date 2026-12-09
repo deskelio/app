@@ -13,7 +13,8 @@ const textFields = ['username', 'displayName', 'bio', 'pronouns', 'primaryColor'
 
 export class ProfileService {
     static async update(userId: string, input: UpdateProfileInput, files: ProfileImages = {}) {
-        if ((files.avatar && input.removeAvatar) || (files.banner && input.removeBanner) ||
+        if ((input.avatarCrop && !files.avatar) || (input.bannerCrop && !files.banner) ||
+            (files.avatar && input.removeAvatar) || (files.banner && input.removeBanner) ||
             (!files.avatar && !files.banner && !input.removeAvatar && !input.removeBanner &&
                 !textFields.some((field) => input[field] !== undefined))) {
             throw new HttpError(422, 'INVALID_PROFILE');
@@ -28,7 +29,7 @@ export class ProfileService {
             for (const field of imageFields) {
                 const file = files[field];
                 if (file) {
-                    stored[field] = await storeImage(file.buffer);
+                    stored[field] = await storeImage(file.buffer, input[field === 'avatar' ? 'avatarCrop' : 'bannerCrop']);
                 }
             }
             saved = await AppDataSource.transaction(async (manager) => {

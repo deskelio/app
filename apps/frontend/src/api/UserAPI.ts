@@ -2,7 +2,7 @@ import { api } from '@/utils/axios'
 import { Gateway as gateway } from '@/utils/gateway'
 import type { ApiResponse } from '@/types/api'
 import type { User } from '@/types/user'
-import { homeWallpaperFields, widgetImageFields, type HomeWallpaperField, type UserPreferences } from '@deskelio/shared'
+import { homeWallpaperFields, widgetImageFields, type HomeWallpaperField, type UserPreferences, type ImageCrop } from '@deskelio/shared'
 
 export class UserAPI {
     static async deleteAccount() {
@@ -41,7 +41,7 @@ export class UserAPI {
         return await api.patch<ApiResponse<UserPreferences>>('/users/@me/preferences', payload);
     }
 
-    static async updateProfile(payload: { username?: string; displayName: string | null; bio?: string | null; pronouns?: string | null; primaryColor?: string; removeAvatar?: boolean; removeBanner?: boolean }, avatar?: File, banner?: File) {
+    static async updateProfile(payload: { username?: string; displayName: string | null; bio?: string | null; pronouns?: string | null; primaryColor?: string; avatarCrop?: ImageCrop; bannerCrop?: ImageCrop; removeAvatar?: boolean; removeBanner?: boolean }, avatar?: File, banner?: File) {
         if (!avatar && !banner) {
             return api.patch<ApiResponse<User>>('/users/@me/profile', payload);
         }

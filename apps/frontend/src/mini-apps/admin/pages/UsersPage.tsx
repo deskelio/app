@@ -6,7 +6,7 @@ import { LuCheck, LuChevronLeft, LuChevronRight, LuPencil, LuRefreshCw, LuSearch
 import { AdminAPI, type AdminUser, type UserSearchResponse, type UserStatus } from '../api/AdminAPI'
 import UserEditor from '../components/UserEditor'
 import UserBadges from '@/components/UserBadges'
-import UserProfilePopover from '@/components/UserProfilePopover'
+import UserProfileOverlay from '@/components/UserProfileOverlay'
 import Dialog from '@/components/Dialog'
 import Button from '@/components/common/Button'
 import TextInput from '@/components/common/TextInput'
@@ -182,7 +182,7 @@ export default function UsersPage() {
                 <Button type='button' disabled={isPending || isLoading || page >= result.meta.totalPages} onClick={() => setPage((value) => value + 1)} className={iconButton} aria-label={t('admin.next')}><LuChevronRight aria-hidden size={16} /></Button>
             </nav>}
         </div>
-        {viewing && <UserProfilePopover user={result.data.find((user) => user.id === viewing.user.id) ?? viewing.user} anchor={viewing.anchor} onClose={closeProfile} />}
+        {viewing && <UserProfileOverlay user={result.data.find((user) => user.id === viewing.user.id) ?? viewing.user} anchor={viewing.anchor} onClose={closeProfile} />}
         {editing && <Dialog title={t('admin.editUser', { username: editing.username })} isPending={isPending} onClose={() => setEditing(null)} hasUnsavedChanges={editorDirty}>
             <UserEditor key={editing.id} user={editing} onSaved={handleSaved} onCancel={() => setEditing(null)} onPendingChange={setIsPending} onDirtyChange={setEditorDirty} />
         </Dialog>}

@@ -1,4 +1,4 @@
-export const homeAppPaths = ['/apps/admin', '/apps/todos', '/apps/settings', '/apps/rythm', '/apps/profile', '/apps/notifications'] as const;
+export const homeAppPaths = ['/apps/admin', '/apps/todos', '/apps/settings', '/apps/rythm', '/apps/notifications'] as const;
 export const homeWidgetKinds = ['clock', 'weather', 'image'] as const;
 export const homeGridFields = ['homeDesktopGrid', 'homeTabletGrid', 'homeMobileGrid'] as const;
 export const homeWidgetsLimit = 9;

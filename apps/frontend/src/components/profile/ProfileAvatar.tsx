@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
+import type { ImageCrop } from '@deskelio/shared'
 import { cn } from '@/utils/cn'
 import ProfileImage from './ProfileImage'
 import AvatarFrame from './AvatarFrame'
 
-export function ProfileAvatarContent({ name, source, file = null }: { name: string; source: string | null; file?: File | null }) {
+export function ProfileAvatarContent({ name, source, file = null, crop }: { name: string; source: string | null; file?: File | null; crop?: ImageCrop }) {
     return <>
-        <ProfileImage source={source} file={file} alt={name} className='size-full object-cover' />
+        <ProfileImage source={source} file={file} crop={crop} alt={name} className='size-full object-cover' />
         {!file && !source && <span className='flex size-full items-center justify-center bg-theme-accent/15 text-3xl font-semibold text-theme-highlight'>{name.slice(0, 1).toUpperCase()}</span>}
     </>;
 }
