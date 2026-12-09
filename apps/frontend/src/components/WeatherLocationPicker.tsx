@@ -22,13 +22,14 @@ const WeatherLocationPicker = ({ value, onChange, disabled }: WeatherLocationPic
     const [searched, setSearched] = useState(false);
     const [retry, setRetry] = useState(0);
 
-    useEffect(() => { setQuery(value?.name ?? ''); }, [value?.name]);
-
-    useEffect(() => {
+    const handleQueryChange = (nextQuery: string) => {
+        setQuery(nextQuery);
         setResults([]);
         setError(false);
         setSearched(false);
-        setLoading(false);
+    };
+    
+    useEffect(() => {
         if (disabled || query.trim().length < 2 || query === value?.name) return;
         const controller = new AbortController();
         const timer = setTimeout(async () => {
@@ -56,7 +57,7 @@ const WeatherLocationPicker = ({ value, onChange, disabled }: WeatherLocationPic
         <p className='text-xs text-theme-muted'>{t('weather.changeCityHelp')}</p>
         <TextInput id={inputId} label={t('weather.city')} value={query} autoComplete='off' maxLength={100}
             placeholder={t('weather.cityPlaceholder')} disabled={disabled}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => handleQueryChange(event.target.value)}
             onKeyDown={(event) => {
                 if (event.key === 'Enter') { event.preventDefault(); setRetry((previous) => previous + 1); }
             }} />
@@ -69,7 +70,12 @@ const WeatherLocationPicker = ({ value, onChange, disabled }: WeatherLocationPic
             {results.map((place) => <li key={`${place.latitude},${place.longitude}`}>
                 <button type='button' disabled={disabled}
                     className='min-h-12 w-full cursor-pointer border border-theme-border/30 p-3 text-left text-sm text-theme-text hover:border-theme-accent focus-visible:outline-2 focus-visible:outline-theme-accent'
-                    onClick={() => { onChange(place); setQuery(place.name); setResults([]); setSearched(false); }}>
+                    onClick={() => {
+                        onChange(place);
+                        setQuery(place.name);
+                        setResults([]);
+                        setSearched(false);
+                    }}>
                     {place.name}
                 </button>
             </li>)}

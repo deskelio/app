@@ -127,8 +127,16 @@ const WidgetSettingsDialog = ({ onClose, initialWidgetId, addition }: { onClose:
                                             <HomeWidgets widget={widget} compact={false} editing={false} hasWallpaper={false} />
                                         </div>}
                                     </>}
-                                    {kind === 'weather' && <WeatherLocationPicker value={widget.location ?? null} disabled={pending}
-                                        onChange={(location) => change(widget.id, { location: location ?? undefined })} />}
+                                    
+                                    {kind === 'weather' && (
+                                        <WeatherLocationPicker
+                                            key={widget.location?.name ?? 'empty'}
+                                            value={widget.location ?? null}
+                                            disabled={pending}
+                                            onChange={(location) => change(widget.id, { location: location ?? undefined })}
+                                        />
+                                    )}
+                                    
                                     {kind === 'image' && <>
                                         <WidgetImagePreview file={widget.file} image={getWallpaperUrl(widget.image ?? null)} fit={widget.imageFit ?? 'contain'} alt={name} />
                                         <label className='flex min-w-0 flex-col gap-2 text-xs text-theme-muted'>
