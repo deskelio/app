@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Checkbox from '@/components/common/Checkbox'
 import Dialog from '@/components/Dialog'
-import TermsContent from '@/components/TermsContent'
+import LoadingState from './LoadingState'
 
-type Props = { checked: boolean; onChange: (checked: boolean) => void };
+const TermsContent = lazy(() => import('./TermsContent'));
+
+interface Props { checked: boolean; onChange: (checked: boolean) => void }
 
 const TermsAcceptance = ({ checked, onChange }: Props) => {
     const { t } = useTranslation();
@@ -30,7 +32,7 @@ const TermsAcceptance = ({ checked, onChange }: Props) => {
             </div>
             {open && (
                 <Dialog title={t('auth.terms')} isPending={false} onClose={() => setOpen(false)}>
-                    <TermsContent />
+                    <Suspense fallback={<LoadingState />}><TermsContent /></Suspense>
                 </Dialog>
             )}
         </>

@@ -1,4 +1,7 @@
 {
+  "userProfile": {
+    "online": "オンライン"
+  },
   "common": {
     "email": "メールアドレス",
     "saveChanges": "変更を保存",

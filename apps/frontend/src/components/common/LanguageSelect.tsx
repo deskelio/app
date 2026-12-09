@@ -35,7 +35,9 @@ const LanguageSelect = ({
                 id={id}
                 value={value}
                 onChange={(event) => {
-                    if (isLanguage(event.target.value)) onChange(event.target.value);
+                    if (isLanguage(event.target.value)) {
+                        onChange(event.target.value);
+                    }
                 }}
                 className='border border-theme-border/30 bg-theme-surface px-3 py-2 text-xs text-theme-text outline-none focus:border-theme-accent focus:ring-1 focus:ring-theme-accent/30'
             >

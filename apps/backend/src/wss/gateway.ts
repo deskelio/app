@@ -7,22 +7,24 @@ import { authenticateSession } from '../utils/authenticate-session'
 import { GatewayDispatcher } from './dispatcher'
 import { GatewaySocket } from './socket'
 import { GatewaySession } from './session'
-import { SiteStatusService } from '../services/site-status.service'
+import { MaintenanceService } from '../services/maintenance.service'
 import { UserService } from '../services/user.service'
 import { AuthService } from '../services/auth.service'
 import { PresenceService } from '../services/presence.service'
 import { clientIpKey } from '../utils/client-ip'
+import { AdmissionService } from '../services/admission.service'
+import { config } from '../config'
 
 export class Gateway {
     readonly server: Server;
     readonly dispatcher: GatewayDispatcher;
     
     private static readonly heartbeatInterval = 30000;
-    private static readonly maxSessions = 512;
 
     private readonly sockets: WebSocketServer;
     private readonly sessions = new Map<string, GatewaySession>();
     private readonly connections = new Set<GatewaySocket>();
+    private readonly admission = new AdmissionService(() => this.sessions.size);
     private readonly maintenance: ReturnType<typeof setInterval>;
     
     private readonly attempts = new Map<string, {
@@ -32,7 +34,7 @@ export class Gateway {
 
     private disposed = false;
     private lastActivityCheckpoint = 0;
-    private readonly unsubscribeSiteStatus: () => void;
+    private readonly unsubscribeMaintenance: () => void;
     private readonly unregisterPresence: () => void;
 
     constructor(server: Server) {
@@ -53,13 +55,15 @@ export class Gateway {
             sessions: () => this.sessions.values(),
             invalidate: (session, code) => this.invalidate(session, code),
             reset: (session) => this.resetSession(session),
-            canUseApplication: (session) => !SiteStatusService.get().maintenance.enabled || session.isAdmin
+            canUseApplication: (session) => !MaintenanceService.get().maintenance.enabled || session.isAdmin
         });
 
-        this.unsubscribeSiteStatus = SiteStatusService.subscribe((status, maintenanceChanged) => {
+        this.unsubscribeMaintenance = MaintenanceService.subscribe((state, maintenanceChanged) => {
             for (const session of this.sessions.values()) {
-                session.dispatch('SITE_STATUS_UPDATE', status);
-                if (maintenanceChanged) this.resetSession(session);
+                session.dispatch('MAINTENANCE_UPDATE', state);
+                if (maintenanceChanged) {
+                    this.resetSession(session);
+                }
             }
         });
 
@@ -80,9 +84,10 @@ export class Gateway {
         this.server.off('close', this.dispose);
 
         clearInterval(this.maintenance);
+        this.admission.dispose();
 
         this.dispatcher.dispose();
-        this.unsubscribeSiteStatus();
+        this.unsubscribeMaintenance();
         this.unregisterPresence();
 
         for (const connection of this.connections) {
@@ -138,14 +143,16 @@ export class Gateway {
             }
             session.dispatch('READY', {
                 ...(await this.dispatcher.snapshot(session)),
-                siteStatus: SiteStatusService.get(),
+                maintenanceState: MaintenanceService.get(),
                 v: gatewayVersion
             });
         });
     }
 
     private async identity(connection: GatewaySocket, anonymous: boolean) {
-        if (anonymous) return null;
+        if (anonymous) {
+            return null;
+        }
 
         const token = this.getToken(connection.request);
         if (token) {
@@ -173,7 +180,7 @@ export class Gateway {
                 return;
             }
 
-            if (this.sessions.size >= Gateway.maxSessions) {
+            if (!this.admission.allows()) {
                 return connection.close(Close.RateLimited, 'Gateway capacity reached');
             }
 
@@ -198,7 +205,7 @@ export class Gateway {
 
                 session.dispatch('READY', {
                     ...snapshot,
-                    siteStatus: SiteStatusService.get(),
+                    maintenanceState: MaintenanceService.get(),
                     v: gatewayVersion
                 });
 
@@ -293,6 +300,7 @@ export class Gateway {
     };
 
     private maintain = () => {
+        void this.admission.sample();
         const now = Date.now();
 
         for (const [ip, attempt] of this.attempts) {
@@ -317,7 +325,6 @@ export class Gateway {
             }
         }
 
-        // Persist presence once a minute, including for unexpected server shutdowns.
         if (now - this.lastActivityCheckpoint >= 60000) {
             this.lastActivityCheckpoint = now;
             const ids = [...new Set([...this.sessions.values()]
@@ -357,8 +364,12 @@ export class Gateway {
 
         this.attempts.set(ip, attempt);
 
-        if (attempt.count > 120 || this.connections.size >= 1000) {
+        if (attempt.count > 120 || this.connections.size >= config.GATEWAY_MAX_SESSIONS + 128) {
             return done(false, 429, 'Too Many Requests');
+        }
+
+        if (!this.admission.allows()) {
+            return done(false, 503, 'Gateway temporarily unavailable');
         }
 
         done(true);

@@ -41,7 +41,6 @@ export default function HomePage() {
             return clearMiniApp();
         }
 
-        // Returning through browser history must never replay a previous launch.
         if (!openingFromClick.current) return;
         openingFromClick.current = false;
         navigate(miniAppState.path);

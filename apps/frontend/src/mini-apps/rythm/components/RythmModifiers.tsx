@@ -16,7 +16,7 @@ export const ModifierLabel = ({ rate }: { rate?: SpeedModifier }) => {
     );
 };
 
-type Props = {
+interface Props {
     disabled: boolean;
     speed: SpeedModifier;
     hardcore: boolean;
@@ -24,7 +24,7 @@ type Props = {
     onSpeed: (speed: SpeedModifier) => void;
     onHardcore: () => void;
     onVolume: (value: number) => void;
-};
+}
 
 const rates: SpeedModifier[] = [0.7, 0.85, 1, 1.15, 1.3, 1.5];
 

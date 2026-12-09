@@ -11,7 +11,9 @@ const TodoDuplicateDialog = ({ workspace }: { workspace: TodoWorkspaceState }) =
         collection: { isCreating, error }, duplicateRequest, setDuplicateRequest,
         confirmDuplication, destination, setDestination, invalidDestination, setInvalidDestination,
     } = workspace;
-    if (!duplicateRequest) return null;
+    if (!duplicateRequest) {
+        return null;
+    }
 
     return (
         <Dialog title={t('todo.duplicateDateTitle')} isPending={isCreating} onClose={() => setDuplicateRequest(null)}>

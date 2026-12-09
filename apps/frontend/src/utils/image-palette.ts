@@ -31,23 +31,32 @@ const loadPalette = async (url: string): Promise<ImagePalette | null> => {
             .filter((color) => color.population > 0)
             .sort((left, right) => right.population - left.population);
         const color = swatches[0] ? converter('oklch')(swatches[0].hex) : null;
-        if (!color) return null;
+        if (!color) {
+            return null;
+        }
 
         const colors: string[] = [];
-        const rgb = (hex: string) => [1, 3, 5].map(offset => parseInt(hex.slice(offset, offset + 2), 16));
+        const rgb = (hex: string) => [1, 3, 5].map((offset) => parseInt(hex.slice(offset, offset + 2), 16));
         const add = (hex: string) => {
             const channels = rgb(hex);
-            if (colors.every(existing => Math.hypot(...rgb(existing).map((value, index) => value - channels[index])) > 32)) colors.push(hex.toLowerCase());
+            if (colors.every((existing) => Math.hypot(...rgb(existing).map((value, index) => value - channels[index])) > 32)) {
+                colors.push(hex.toLowerCase());
+            }
         };
         for (const swatch of swatches) {
             add(swatch.hex);
-            if (colors.length === 3) break;
+            if (colors.length === 3) {
+                break;
+            }
         }
-        // Solid/monochrome images still get three related, distinct suggestions.
         for (const offset of [-0.18, 0.18, -0.36, 0.36, -0.54, 0.54, -0.72, 0.72]) {
-            if (colors.length === 3) break;
+            if (colors.length === 3) {
+                break;
+            }
             const hex = formatHex({ ...color, l: Math.max(0.05, Math.min(0.95, color.l + offset)) });
-            if (hex) add(hex);
+            if (hex) {
+                add(hex);
+            }
         }
         const isNeutral = color.c < 0.005;
         return {
@@ -65,14 +74,20 @@ const loadPalette = async (url: string): Promise<ImagePalette | null> => {
 
 export const extractImagePalette = (url: string): Promise<ImagePalette | null> => {
     const cached = cache.get(url);
-    if (cached) return cached;
+    if (cached) {
+        return cached;
+    }
 
     const result = loadPalette(url).then((palette) => {
-        if (!palette && cache.get(url) === result) cache.delete(url);
+        if (!palette && cache.get(url) === result) {
+            cache.delete(url);
+        }
         return palette;
     });
 
-    if (cache.size >= 10) cache.delete(cache.keys().next().value!);
+    if (cache.size >= 10) {
+        cache.delete(cache.keys().next().value!);
+    }
     cache.set(url, result);
     return result;
 };

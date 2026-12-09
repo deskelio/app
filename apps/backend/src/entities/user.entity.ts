@@ -5,6 +5,7 @@ import { Session } from './session.entity'
 import { Todo } from './todo.entity'
 
 @Entity()
+@Unique('UQ_user_email', ['email'])
 export class User {
     @SnowflakePrimaryColumn()
     id: string;
@@ -41,7 +42,7 @@ export class User {
     @Column({ type: 'integer', default: 0 })
     flags: number;
 
-    @Column({ type: 'jsonb', default: () => `'${JSON.stringify(defaultUserPreferences)}'::jsonb` })
+    @Column({ type: 'jsonb', default: defaultUserPreferences })
     preferences: UserPreferences;
 
     @Column({ type: 'timestamptz', nullable: true, select: false })

@@ -37,7 +37,9 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     const source = preferences.themeFromWallpaper ? wallpaperSource : null;
     const revealStateRef = useRef<{ userId: string | undefined; source: string | null; revealed: boolean } | null>(null);
     const claimWallpaperReveal = useCallback((nextSource: string) => {
-        if (nextSource !== wallpaperSource) return true;
+        if (nextSource !== wallpaperSource) {
+            return true;
+        }
         let current = revealStateRef.current;
         if (!current || current.userId !== user?.id || current.source !== wallpaperSource) {
             current = { userId: user?.id, source: wallpaperSource, revealed: false };
@@ -58,7 +60,9 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
 
         let active = true;
         extractImagePalette(source).then((palette) => {
-            if (active) setResult({ source, palette });
+            if (active) {
+                setResult({ source, palette });
+            }
         });
         return () => { active = false; };
     }, [source]);

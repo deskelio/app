@@ -30,7 +30,8 @@ function NotificationList() {
     const [error, setError] = useState<string | null>(null);
     const readAll = async () => {
         if (pending) return;
-        setPending(true); setError(null);
+        setPending(true);
+        setError(null);
         try { await markRead(); } catch (failure) { setError(getApiErrorCode(failure)); }
         finally { setPending(false); }
     };
@@ -43,7 +44,7 @@ function NotificationList() {
                     className='size-10 w-10 border border-theme-border/25 bg-transparent p-0 text-theme-muted'><LuCheckCheck aria-hidden size={18} /></Button>
             </header>
             {unreadCount > 0 && <div className='flex gap-2'>
-                {[false, true].map(value => <Button key={String(value)} type='button' aria-pressed={activeUnread === value} disabled={value ? unreadFeed.loading : allFeed.loading} onClick={() => setUnread(value)}
+                {[false, true].map((value) => <Button key={String(value)} type='button' aria-pressed={activeUnread === value} disabled={value ? unreadFeed.loading : allFeed.loading} onClick={() => setUnread(value)}
                     className={cn('min-h-9 w-auto border px-3 py-2 text-xs', activeUnread === value ? 'border-theme-accent/50 bg-theme-accent/10 text-theme-highlight' : 'border-theme-border/20 bg-transparent text-theme-muted')}>{t(value ? 'unread' : 'all')}</Button>)}
             </div>}
             {(error || feed.error) && <div role='alert' className='flex items-center gap-3 text-xs text-red-400'>
@@ -51,7 +52,7 @@ function NotificationList() {
             </div>}
             {feed.loading ? <ProgressBar infinite label={t('translation:common.loading')} /> : !feed.items.length ? <p className='py-14 text-center text-xs text-theme-dim'>{t('empty')}</p> :
                 <ul className='divide-y divide-theme-border/15 border border-theme-border/20'>
-                    {feed.items.map(item => {
+                    {feed.items.map((item) => {
                         const expired = !!item.expiresAt && Date.parse(item.expiresAt) <= now;
                         const isUnread = !item.readAt && !expired;
                         const Icon = item.level === 'warning' ? LuTriangleAlert : LuBell;

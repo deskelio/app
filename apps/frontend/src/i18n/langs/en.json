@@ -2,7 +2,8 @@
   "userProfile": {
     "banner": "Banner",
     "aboutMe": "About me",
-    "memberSince": "Member since"
+    "memberSince": "Member since",
+    "online": "Online"
   },
   "userBadges": {
     "title": "Account badges",

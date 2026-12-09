@@ -3,19 +3,18 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import type { HomeGridLayout, HomeTileId } from '@deskelio/shared'
 import { isWidgetCellOccupied, tileSize, type HomeCell, type HomeGridSize } from '@/utils/layout'
 
-type Props = {
+interface Props {
     anchor: HomeCell;
     grid: HomeGridSize;
     layout: HomeGridLayout;
     gridStyle: CSSProperties;
     floatingId: HomeTileId;
-};
+}
 
 const HomeGridOverlay = ({ anchor, grid, layout, gridStyle, floatingId }: Props) => {
     const reduceMotion = useReducedMotion();
     const { width, height } = tileSize(floatingId, grid);
     const cells: HomeCell[] = [];
-    // Mount only the nearby cells, rather than a full grid hidden by a CSS mask.
     for (let row = Math.max(0, anchor.row - 1); row < Math.min(grid.rows, anchor.row + height + 1); row++) {
         for (let column = Math.max(0, anchor.column - 1); column < Math.min(grid.columns, anchor.column + width + 1); column++) {
             cells.push({ page: anchor.page, row, column });

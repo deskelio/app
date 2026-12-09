@@ -37,7 +37,7 @@ const idlePlaybackRate = 0.03125;
 const depth = 24;
 const poolSize = 24;
 const maxShards = 96;
-const noteTints = ['#06b6d4', '#ec4899', '#ae7246'] as const; // C1 Cyan, C2 Rose, C3 Brown
+const noteTints = ['#06b6d4', '#ec4899', '#ae7246'] as const;
 const toRgb = converter('rgb');
 const colorSlot = (noteIndex: number) => noteIndex % noteTints.length;
 
@@ -48,14 +48,14 @@ const createBoardCamera = (aspect = 1) => {
     return camera;
 };
 
-type ScenePalette = { page: string; border: string; muted: string; text: string };
+interface ScenePalette { page: string; border: string; muted: string; text: string }
 
 const world = (x: number, y: number, z = 0) => new Vector3(x - 0.5, 0.5 - y, z);
 const laneCenter = (cell: number) => {
     const { x, y } = cellCenter(cell);
     return world(x, y);
 };
-type Frame = {
+interface Frame {
     time: number;
     notes: Note[];
     index: number;
@@ -66,8 +66,8 @@ type Frame = {
     cursor: Point | null;
     hardcore: boolean;
     playbackRate: number;
-};
-type Shard = {
+}
+interface Shard {
     start: number;
     life: number;
     origin: Vector3;
@@ -75,7 +75,7 @@ type Shard = {
     spin: Vector3;
     size: number;
     color: Color;
-};
+}
 
 export const createBoard = (canvas: HTMLCanvasElement) => {
     const renderer = new WebGLRenderer({
@@ -89,7 +89,6 @@ export const createBoard = (canvas: HTMLCanvasElement) => {
     const background = new Color('#080d1a');
     scene.background = background;
 
-    // Fade the floor rails and crossbars before they reach the vanishing point.
     const depthVisibility = (distance: number) => {
         const t = Math.max(0, Math.min(1, (distance - 4) / 14));
         return 1 - t * t * (3 - 2 * t);
@@ -124,7 +123,6 @@ export const createBoard = (canvas: HTMLCanvasElement) => {
     );
     scene.add(new LineSegments(railGeometry, railMaterial), ...floorRows);
 
-    // Four segments and a hollow center make a single flat square facing the camera.
     const noteGeometry = new RingGeometry(0.103 * noteScale, noteRadius, 4, 1, Math.PI / 4);
     const colors = noteTints.map((color) => new Color(color));
     const glowPlane = new PlaneGeometry(1, 1);
@@ -204,7 +202,6 @@ export const createBoard = (canvas: HTMLCanvasElement) => {
 
     let mouthX = 1;
     let mouthY = 1;
-    // A linear taper keeps both floor rails straight as they meet the viewport edges.
     const taper = (distance: number) => 1 - distance / depth;
 
     return {
@@ -248,7 +245,6 @@ export const createBoard = (canvas: HTMLCanvasElement) => {
             lastFrame = now;
             const targetX = !reduced && cursor ? panDistance(cursor.x) : 0;
             const targetY = !reduced && cursor ? -panDistance(cursor.y) : 0;
-            // Moving the camera translates the scene in the opposite direction on screen.
             camera.position.x += (targetX - camera.position.x) * easing;
             camera.position.y += (targetY - camera.position.y) * easing;
             return cursor ? pointOnBoard(cursor) : null;
@@ -261,7 +257,6 @@ export const createBoard = (canvas: HTMLCanvasElement) => {
             camera.fov = fieldOfView(camera.aspect);
             camera.updateProjectionMatrix();
             const scale = viewportScale(camera.aspect);
-            // Keep the lowered floor connected to the viewport by widening its near end proportionally.
             const overscan = 1.18;
             mouthX = (scale.x * overscan + 0.1) / tunnelWidth;
             mouthY = (scale.y * overscan + 0.1) / (2 * floorDepthY);
@@ -296,7 +291,9 @@ export const createBoard = (canvas: HTMLCanvasElement) => {
                     color,
                 });
             }
-            if (shards.length > maxShards) shards.splice(0, shards.length - maxShards);
+            if (shards.length > maxShards) {
+                shards.splice(0, shards.length - maxShards);
+            }
         },
         reset() {
             shards.length = 0;
@@ -322,7 +319,6 @@ export const createBoard = (canvas: HTMLCanvasElement) => {
                 outline.position.z = reduced ? 0 : -remaining * speed;
                 outline.scale.setScalar(hardcore ? hardcoreScale : 1);
                 const slot = colorSlot(index + i);
-                // Peak on the hit line, then reverse the fade during the note's late-hit window.
                 const visibility =
                     offset <= 0
                         ? 1 - MathUtils.smoothstep(remaining / approach, 0, fadeInAtRemaining)
@@ -355,9 +351,13 @@ export const createBoard = (canvas: HTMLCanvasElement) => {
             }
             particles.count = count;
             particles.instanceMatrix.needsUpdate = true;
-            if (particles.instanceColor) particles.instanceColor.needsUpdate = true;
+            if (particles.instanceColor) {
+                particles.instanceColor.needsUpdate = true;
+            }
             pointer.visible = !!cursor && boardCell(cursor.x, cursor.y) !== null;
-            if (cursor && pointer.visible) pointer.position.copy(world(cursor.x, cursor.y));
+            if (cursor && pointer.visible) {
+                pointer.position.copy(world(cursor.x, cursor.y));
+            }
             renderer.render(scene, camera);
         },
         dispose() {

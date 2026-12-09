@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { homeWallpaperFields, type HomeWallpaperField, type UserPreferences } from '@deskelio/shared'
 import { getWallpaperUrl } from '@/utils/wallpaper'
 
-type ImageDraft = { id: string | null; file: File | null; preview: string | null };
+interface ImageDraft { id: string | null; file: File | null; preview: string | null }
 type Images = Record<HomeWallpaperField, ImageDraft>;
 const fromPreferences = (preferences: Readonly<UserPreferences>) => Object.fromEntries(
     homeWallpaperFields.map((field) => [field, { id: preferences[field], file: null, preview: null }])
@@ -17,7 +17,10 @@ export const useWallpaperDraft = (preferences: Readonly<UserPreferences>) => {
     }, []);
 
     const release = (url: string | null) => {
-        if (url) { URL.revokeObjectURL(url); urls.current.delete(url); }
+        if (url) {
+            URL.revokeObjectURL(url);
+            urls.current.delete(url);
+        }
     };
     const select = (field: HomeWallpaperField, file: File) => {
         release(images[field].preview);

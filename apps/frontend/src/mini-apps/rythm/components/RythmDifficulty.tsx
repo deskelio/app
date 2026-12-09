@@ -12,11 +12,11 @@ const difficultyIcons = {
     insane: { outline: GiDaemonSkull, filled: GiDaemonSkull },
 };
 
-type Props = {
+interface Props {
     difficulty: Difficulty;
     disabled: boolean;
     onChange: (difficulty: Difficulty) => void;
-};
+}
 
 const RythmDifficulty = ({ difficulty, disabled, onChange }: Props) => {
     const { t } = useTranslation(['rythm', 'translation']);

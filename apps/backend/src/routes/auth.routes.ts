@@ -12,11 +12,6 @@ import { AccountTokenController } from '../controllers/account-token.controller'
 
 const router = Router();
 
-router.use((_req, res, next) => {
-    res.set('Cache-Control', 'no-store');
-    next();
-});
-
 router.post('/forgot-password', accountEmailRateLimiter, validateBody(forgotPasswordSchema), AccountTokenController.forgotPassword);
 router.post('/reset-password', authRateLimiter, validateBody(resetPasswordSchema), AccountTokenController.resetPassword);
 router.post('/verification-email', authMiddleware, accountEmailRateLimiter, AccountTokenController.requestVerification);

@@ -63,7 +63,9 @@ export class UserGatewayHandler implements GatewayHandler {
                     const wasAdmin = session.isAdmin;
                     session.isAdmin = hasFlag(user.flags, UserFlags.ADMIN);
                     session.dispatch('CURRENT_USER_UPDATE', this.currentUser(user));
-                    if (wasAdmin !== session.isAdmin) this.context.reset(session);
+                    if (wasAdmin !== session.isAdmin) {
+                        this.context.reset(session);
+                    }
                 } else if (profileAllowed) {
                     session.dispatch('USER_UPDATE', this.publicProfile(user));
                 }

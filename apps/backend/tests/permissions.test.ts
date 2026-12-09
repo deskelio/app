@@ -10,6 +10,19 @@ const actor = (flags = 0) => {
 }
 
 describe('permissions', () => {
+    it('prevents admins from disabling themselves or removing their own admin role', () => {
+        expect(AdminPolicy.updateUser('owner', 'owner', 0)).toBe(false);
+        expect(AdminPolicy.updateUser('owner', 'owner', UserFlags.ADMIN | UserFlags.DISABLED)).toBe(false);
+        expect(AdminPolicy.updateUser('owner', 'owner', UserFlags.DISABLED)).toBe(false);
+    });
+
+    it('allows safe self edits and flag changes on other users', () => {
+        expect(AdminPolicy.updateUser('owner', 'owner')).toBe(true);
+        expect(AdminPolicy.updateUser('owner', 'owner', UserFlags.ADMIN)).toBe(true);
+        expect(AdminPolicy.updateUser('owner', 'another-user', 0)).toBe(true);
+        expect(AdminPolicy.updateUser('owner', 'another-user', UserFlags.DISABLED)).toBe(true);
+    });
+
     it.each(['list', 'create', 'update', 'delete'] as const)('allows %s only on the owner tasks', (op) => {
         expect(TodoPolicy[op](actor(), 'owner')).toBe(true);
         expect(TodoPolicy[op](actor(), 'another-user')).toBe(false);

@@ -11,7 +11,9 @@ import { getApiErrorCode } from '@/utils/api-error'
 export function EmailVerificationBadge() {
     const { user } = useAuth();
     const { t } = useTranslation();
-    if (!user) return null;
+    if (!user) {
+        return null;
+    }
     const verified = hasFlag(user.flags, UserFlags.VERIFIED);
     const Icon = verified ? LuShieldCheck : LuShieldAlert;
     const label = t(verified ? 'accountLinks.verified' : 'accountLinks.unverified');
@@ -25,8 +27,13 @@ export default function EmailVerification() {
     const { t } = useTranslation();
     const [pending, setPending] = useState(false);
     const [message, setMessage] = useState('');
-    if (!user) return null;
-    if (hasFlag(user.flags, UserFlags.VERIFIED)) return null;
+    if (!user) {
+        return null;
+    }
+
+    if (hasFlag(user.flags, UserFlags.VERIFIED)) {
+        return null;
+    }
 
     return (
         <section aria-labelledby='email-verification-title' className='border-l-2 border-yellow-400/40 pl-3'>

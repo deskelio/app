@@ -9,7 +9,7 @@ import type { HomeSettingsSection } from '@/components/HomeContent'
 const footerHeight = 80;
 const dockAction = 'h-10 w-auto gap-2 border border-transparent px-2 py-0 text-xs text-theme-text hover:border-theme-border/40 hover:bg-theme-hover focus-visible:ring-2 focus-visible:ring-theme-accent sm:px-3';
 
-type Props = {
+interface Props {
     pageCount: number;
     currentPage: number;
     disabled: boolean;
@@ -17,7 +17,7 @@ type Props = {
     showPage: (page: number) => void;
     onOpenSettings: (section: HomeSettingsSection) => void;
     exitCustomization: () => void;
-};
+}
 
 const HomeGridControls = ({
     pageCount,

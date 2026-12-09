@@ -1,10 +1,10 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 
-type Menu = {
+interface Menu {
     id: string;
     label: string;
-};
+}
 
 interface AppNavigationContextValue {
     menu: Menu | null;

@@ -1,9 +1,10 @@
 export type { UserNotification, NotificationLevel, NotificationSummary, NotificationPage, CreateNotification } from './notifications.js';
 export type { Todo } from './todo.js';
+export type { MonitoringMetrics, GatewayAdmission } from './monitoring.js';
 export { UserFlags, hasFlag } from './user-flags.js';
-export { usernameMinLength, usernameMaxLength, usernamePattern, usernameRegex, normalizeUsername, isReservedUsername } from './username.js';
-export { defaultSiteStatus } from './site-status.js';
-export type { SiteStatus, SiteStatusUpdate } from './site-status.js';
+export { usernameMinLength, usernameMaxLength, usernamePattern, usernameRegex, isReservedUsername } from './username.js';
+export { defaultMaintenanceState } from './maintenance.js';
+export type { MaintenanceState, MaintenanceUpdate } from './maintenance.js';
 export { GatewayOpcode, GatewayCloseCode, fatalGatewayCloseCodes, gatewayVersion } from './gateway.js';
 export type {
     GatewayServerPacket,

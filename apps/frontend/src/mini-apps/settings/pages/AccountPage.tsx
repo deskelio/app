@@ -78,7 +78,9 @@ const AccountForm = () => {
         setError(null);
         try {
             const { data } = await UserAPI.update('@me', normalizeAccountValues(values));
-            if (getUser()?.id === user!.id) reset(getAccountValues(data));
+            if (getUser()?.id === user!.id) {
+                reset(getAccountValues(data));
+            }
         } catch (failure) {
             setError(translateError(getApiErrorCode(failure)));
         }

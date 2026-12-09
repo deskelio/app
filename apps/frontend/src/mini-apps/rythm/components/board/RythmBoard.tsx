@@ -6,9 +6,9 @@ import { boardCell, boardPointFromViewport, cellCenter } from './board-math'
 import type { createBoard } from './scene'
 import RythmPlayfield, { type RythmPlayfieldControls } from './RythmPlayfield'
 
-export type RythmBoardControls = { lockPointer: () => void; releasePointer: () => void };
+export interface RythmBoardControls { lockPointer: () => void; releasePointer: () => void }
 
-type Props = {
+interface Props {
     ref?: React.Ref<RythmBoardControls>;
     fullscreen: boolean;
     phase: RythmPhase;
@@ -25,7 +25,7 @@ type Props = {
         pointer: { x: number; y: number } | null
     ) => { animate: boolean; remaining: number; timer: number };
     children: React.ReactNode;
-};
+}
 
 const RythmBoard = ({
     ref,
@@ -54,7 +54,9 @@ const RythmBoard = ({
 
     const draw = useEffectEvent(() => {
         const display = scene.current;
-        if (!display) return false;
+        if (!display) {
+            return false;
+        }
 
         const { animate, remaining, timer } = onFrame(display, cursor.current);
         playfield.current?.update(display.playfieldBounds(), remaining, timer);
@@ -133,7 +135,6 @@ const RythmBoard = ({
             if (cancelled) return;
             const display = createBoard(target);
             scene.current = display;
-            // Install basic cleanup before initializing observers or the palette.
             dispose = () => {
                 scene.current = null;
                 display.dispose();
@@ -150,14 +151,18 @@ const RythmBoard = ({
                     text: style.color,
                 };
                 const key = Object.values(palette).join('|');
-                if (activePalette === key) return false;
+                if (activePalette === key) {
+                    return false;
+                }
                 activePalette = key;
                 display.setPalette(palette);
                 return true;
             };
 
             const themeObserver = new MutationObserver(() => {
-                if (syncPalette()) draw();
+                if (syncPalette()) {
+                    draw();
+                }
             });
             const observer = new ResizeObserver(([entry]) => {
                 if (!entry) return;
@@ -184,7 +189,6 @@ const RythmBoard = ({
             target.addEventListener('webglcontextrestored', restored);
             observer.observe(target);
             notifyAvailability(true);
-            // The first render also works if ResizeObserver has not fired yet.
             const { width, height } = target.getBoundingClientRect();
             display.resize(width, height);
             draw();
@@ -194,7 +198,9 @@ const RythmBoard = ({
         initialize().catch(() => {
             dispose?.();
             dispose = undefined;
-            if (!cancelled) notifyAvailability(false);
+            if (!cancelled) {
+                notifyAvailability(false);
+            }
         });
         return () => {
             cancelled = true;

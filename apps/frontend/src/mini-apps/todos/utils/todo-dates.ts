@@ -6,7 +6,7 @@ export const localDateKey = (date: Date): string => {
     return value.isValid() ? value.format('YYYY-MM-DD') : 'unknown';
 };
 
-export type TodoDateGroup = { key: string; date: Date; todos: Todo[] };
+export interface TodoDateGroup { key: string; date: Date; todos: Todo[] }
 export type TodoDateSection = 'overdue' | 'today' | 'tomorrow' | 'past' | 'upcoming' | 'undated';
 
 export const groupTodosByDate = (todos: Todo[]) => {
@@ -15,8 +15,12 @@ export const groupTodosByDate = (todos: Todo[]) => {
         const date = dayjs(todo.createdAt).toDate();
         const key = localDateKey(date);
         const group = groups.get(key);
-        if (group) group.todos.push(todo);
-        else groups.set(key, { key, date, todos: [todo] });
+        if (group) {
+            group.todos.push(todo);
+        }
+        else {
+            groups.set(key, { key, date, todos: [todo] });
+        }
     }
     return [...groups.values()];
 };
@@ -34,10 +38,9 @@ export const getTodoDateSections = (todos: Todo[], now: Date) => {
                     : hasOpenTasks ? 'overdue' : 'past';
         sections[section].push(group);
     }
-    const byDate = (a: TodoDateGroup, b: TodoDateGroup) => a.key.localeCompare(b.key);
-    sections.overdue.sort(byDate);
-    sections.past.sort((a, b) => byDate(b, a));
-    sections.upcoming.sort(byDate);
+    sections.overdue.sort((a, b) => a.key.localeCompare(b.key));
+    sections.past.sort((a, b) => b.key.localeCompare(a.key));
+    sections.upcoming.sort((a, b) => a.key.localeCompare(b.key));
     return (['today', 'overdue', 'tomorrow', 'upcoming', 'past', 'undated'] as const)
         .filter((key) => sections[key].length > 0)
         .map((key) => ({ key, groups: sections[key] }));

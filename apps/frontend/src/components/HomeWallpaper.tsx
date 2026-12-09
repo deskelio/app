@@ -14,7 +14,9 @@ const HomeWallpaper = ({ wallpaper, blur }: HomeWallpaperProps) => {
     const { claimWallpaperReveal } = useTheme();
     const reduceMotion = useReducedMotion();
     const source = getWallpaperUrl(wallpaper);
-    if (!source || failedSource === source) return null;
+    if (!source || failedSource === source) {
+        return null;
+    }
     const shouldBlink = loaded?.source === source && loaded.blink && !reduceMotion;
 
     return <motion.div

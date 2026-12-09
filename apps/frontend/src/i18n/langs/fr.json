@@ -2,7 +2,8 @@
   "userProfile": {
     "banner": "Bannière",
     "aboutMe": "À propos de moi",
-    "memberSince": "Membre depuis"
+    "memberSince": "Membre depuis",
+    "online": "En ligne"
   },
   "userBadges": {
     "title": "Badges du compte",

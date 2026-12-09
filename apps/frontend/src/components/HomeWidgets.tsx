@@ -41,7 +41,9 @@ const HomeWidgets = ({ widget, compact, hasWallpaper, editing, preview }: HomeWi
     );
 
     if (definition?.Component) {
-        if (!canUseWidget(definition, user)) return null;
+        if (!canUseWidget(definition, user)) {
+            return null;
+        }
         const Widget = definition.Component;
         return <ErrorBoundary key={widget.id} fallback={<p role='alert' className={card}>{t('widgets.loadFailed')}</p>}>
             <Suspense fallback={<p className={card}>{t('common.loading')}</p>}>
@@ -49,8 +51,15 @@ const HomeWidgets = ({ widget, compact, hasWallpaper, editing, preview }: HomeWi
             </Suspense>
         </ErrorBoundary>;
     }
-    if (!definition || !canUseWidget(definition, user)) return null;
-    if (kind === 'weather') return widget.location ? <WeatherWidget location={widget.location} compact={compact} className={card} /> : null;
+
+    if (!definition || !canUseWidget(definition, user)) {
+        return null;
+    }
+
+    if (kind === 'weather') {
+        return widget.location ? <WeatherWidget location={widget.location} compact={compact} className={card} /> : null;
+    }
+
     if (kind === 'image') {
         const source = getWallpaperUrl(widget.image ?? null);
         return source && <img src={source} alt={t('home.image')} draggable={false} style={{ objectFit: widget.imageFit ?? 'contain' }}

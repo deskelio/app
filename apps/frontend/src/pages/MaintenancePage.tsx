@@ -10,8 +10,8 @@ import ScrambleText from '@/components/ScrambleText'
 import Button from '@/components/common/Button'
 
 export default function MaintenancePage() {
-    const { t } = useTranslation('site');
-    const site = useGateway((state) => state.siteStatus);
+    const { t } = useTranslation('site', { useSuspense: true });
+    const site = useGateway((state) => state.maintenanceState);
     const { user, logout } = useAuth();
     const navigate = useNavigate();
     const [pending, setPending] = useState(false);

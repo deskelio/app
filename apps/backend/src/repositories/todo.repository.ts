@@ -40,8 +40,7 @@ export class TodoRepository {
     }
 
     createMany(userId: string, data: CreateTodoData[]) {
-        return this.manager.transaction(async manager => {
-            // Serialize rank allocation with moves and other inserts for this owner.
+        return this.manager.transaction(async (manager) => {
             await manager.query('SELECT id FROM "user" WHERE id = $1 FOR UPDATE', [userId]);
             const repo = manager.getRepository(Todo);
             const first = await repo.findOne({ where: { userId }, order: { position: 'ASC', id: 'ASC' } });
@@ -51,12 +50,16 @@ export class TodoRepository {
     }
 
     reorder(userId: string, { id, targetId, placement }: ReorderTodoInput) {
-        return this.manager.transaction(async manager => {
+        return this.manager.transaction(async (manager) => {
             await manager.query('SELECT id FROM "user" WHERE id = $1 FOR UPDATE', [userId]);
             const repo = manager.getRepository(Todo);
-            if (!(await repo.findOne({ where: { userId, id }, lock: { mode: 'pessimistic_write' } }))) return null;
+            if (!(await repo.findOne({ where: { userId, id }, lock: { mode: 'pessimistic_write' } }))) {
+                return null;
+            }
             let target = await repo.findOne({ where: { userId, id: targetId }, lock: { mode: 'pessimistic_write' } });
-            if (!target) return null;
+            if (!target) {
+                return null;
+            }
             const before = placement === 'before';
             const neighborOf = (position: number) => repo.createQueryBuilder('todo')
                 .where('todo.userId = :userId', { userId })
@@ -67,12 +70,13 @@ export class TodoRepository {
                 .getOne();
             let neighbor = await neighborOf(target.position);
             if (neighbor && Math.abs(neighbor.position - target.position) < 0.000001) {
-                // Rebalance only when repeated fractional moves exhaust the gap.
                 await manager.query(`WITH ranked AS (
                     SELECT id, row_number() OVER (ORDER BY position, id) * 1024.0 AS rank FROM todo WHERE "userId" = $1
                 ) UPDATE todo SET position = ranked.rank FROM ranked WHERE todo.id = ranked.id`, [userId]);
                 target = await repo.findOneBy({ userId, id: targetId });
-                if (!target) return null;
+                if (!target) {
+                    return null;
+                }
                 neighbor = await neighborOf(target.position);
             }
             const position = neighbor

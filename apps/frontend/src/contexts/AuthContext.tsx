@@ -10,7 +10,9 @@ interface AuthContextValue {
 }
 
 const normalizeUser = (user: User | null) => {
-    if (!user) return null
+    if (!user) {
+        return null
+    }
 
     return {
         ...user,

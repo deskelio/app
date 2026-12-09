@@ -19,10 +19,17 @@ export default defineConfig([
             globals: globals.browser
         },
         rules: {
+            'arrow-parens': ['error', 'always'],
+            'no-empty': ['error', { allowEmptyCatch: true }],
             'react-hooks/exhaustive-deps': 'off',
             'react-refresh/only-export-components': 'off',
             '@typescript-eslint/no-unused-vars': 'off',
-            '@typescript-eslint/no-explicit-any': 'off'
+            '@typescript-eslint/no-explicit-any': 'off',
+            '@typescript-eslint/consistent-type-definitions': ['error', 'interface']
         }
+    },
+    {
+        files: ['src/types/i18next.d.ts'],
+        rules: { '@typescript-eslint/no-empty-object-type': 'off' }
     }
 ]);

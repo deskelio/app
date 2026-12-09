@@ -18,7 +18,11 @@ export interface NotificationSummary {
 
 export interface NotificationPage {
     data: UserNotification[];
-    meta: { page: number; totalPages: number; total: number };
+    meta: {
+        page: number;
+        totalPages: number;
+        total: number
+    };
 }
 
 export interface CreateNotification {

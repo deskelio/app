@@ -11,7 +11,9 @@ import { cn } from '@/utils/cn'
 import { formatSessionActivity } from '@/utils/sessionActivity'
 
 const describeDevice = (userAgent: string | null) => {
-    if (!userAgent) return null;
+    if (!userAgent) {
+        return null;
+    }
 
     const browser = /Edg\//.test(userAgent)
         ? 'Edge'
@@ -287,7 +289,6 @@ const DevicesPage = () => {
 
             setTarget(null);
         } catch (failure) {
-            //
         } finally {
             setIsPending(false);
         }

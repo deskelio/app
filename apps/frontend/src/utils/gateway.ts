@@ -1,4 +1,4 @@
-import { GatewayOpcode as Op, GatewayCloseCode as Close, fatalGatewayCloseCodes, gatewayVersion, defaultSiteStatus, type SiteStatus, type GatewayDispatch, type GatewaySession, type GatewayUserProfile, type SessionIssue } from '@deskelio/shared'
+import { GatewayOpcode as Op, GatewayCloseCode as Close, fatalGatewayCloseCodes, gatewayVersion, defaultMaintenanceState, hasFlag, UserFlags, type MaintenanceState, type GatewayDispatch, type GatewaySession, type GatewayUserProfile, type SessionIssue } from '@deskelio/shared'
 import type { User } from '@/types/user'
 import { api } from '@/utils/axios'
 import { GatewaySocket } from './gateway-socket'
@@ -10,12 +10,13 @@ export interface GatewayState {
     transition: 'logout' | null;
     user: User | null;
     users: Record<string, GatewayUserProfile>;
+    presence: Readonly<Record<string, true>> | null;
     issue: SessionIssue;
     sessions: GatewaySession[];
     retryAt: number | null;
     latency: number | null;
     closeCode: number | null;
-    siteStatus: SiteStatus;
+    maintenanceState: MaintenanceState;
 }
 
 type Topic = string;
@@ -29,12 +30,13 @@ export class Gateway {
         transition: null,
         user: null,
         users: {},
+        presence: null,
         issue: null,
         sessions: [],
         retryAt: null,
         latency: null,
         closeCode: null,
-        siteStatus: defaultSiteStatus
+        maintenanceState: defaultMaintenanceState
     };
 
     private static readonly listeners = new Set<() => void>();
@@ -109,6 +111,9 @@ export class Gateway {
                 }
 
                 this.topics.delete(topic);
+                if (topic === 'admin-presence') {
+                    this.update({ presence: null });
+                }
 
                 if (this.state.status === 'ready') {
                     this.socket?.send(Op.Unsubscribe, topic);
@@ -117,8 +122,8 @@ export class Gateway {
         };
     }
 
-    static applySiteStatus(siteStatus: SiteStatus) {
-        this.update({ siteStatus });
+    static applyMaintenance(maintenanceState: MaintenanceState) {
+        this.update({ maintenanceState });
     }
 
     static dismissIssue() {
@@ -143,6 +148,7 @@ export class Gateway {
         window.removeEventListener('offline', this.onOffline);
 
         this.detach();
+        this.update({ presence: null });
     }
 
     private static detach() {
@@ -174,7 +180,7 @@ export class Gateway {
         clearTimeout(this.retryTimer);
 
         this.detach();
-        this.update({ status: 'connecting', retryAt: null });
+        this.update({ status: 'connecting', retryAt: null, presence: null });
 
         const startedAt = performance.now();
         const finishAttempt = (callback: () => void) => {
@@ -212,6 +218,7 @@ export class Gateway {
 
         this.update({
             status: delay > 0 ? 'offline' : 'connecting',
+            presence: null,
             unavailable: delay > 0 || this.state.unavailable,
             retryAt: Date.now() + delay
         });
@@ -226,6 +233,7 @@ export class Gateway {
 
         this.update({
             status: 'fatal',
+            presence: null,
             unavailable: true,
             retryAt: null,
             closeCode: code
@@ -236,6 +244,7 @@ export class Gateway {
         this.update({
             user: null,
             users: {},
+            presence: null,
             sessions: [],
             issue: code === 'LOGGED_OUT' ? null : code === 'USER_DISABLED' ? 'disabled' : 'expired'
         });
@@ -280,9 +289,10 @@ export class Gateway {
                     closeCode: null,
                     user: packet.d.user,
                     users: Object.fromEntries(packet.d.users.map((user) => [user.id, user])),
+                    presence: null,
                     issue: packet.d.user ? null : this.state.issue,
                     sessions: packet.d.sessions,
-                    siteStatus: packet.d.siteStatus
+                    maintenanceState: packet.d.maintenanceState
                 });
 
                 if (packet.d.user) {
@@ -296,14 +306,16 @@ export class Gateway {
                 break;
             }
 
-            case 'SITE_STATUS_UPDATE': {
-                return this.applySiteStatus(packet.d);
+            case 'MAINTENANCE_UPDATE': {
+                return this.applyMaintenance(packet.d);
             }
 
             case 'CURRENT_USER_UPDATE': {
                 if (String(this.state.user?.id) === String(packet.d.id)) {
                     this.update({
-                        user: packet.d
+                        user: packet.d,
+                        presence: hasFlag(packet.d.flags, UserFlags.ADMIN) && !hasFlag(packet.d.flags, UserFlags.DISABLED)
+                            ? this.state.presence : null
                     });
                 }
 
@@ -317,6 +329,27 @@ export class Gateway {
                         [packet.d.id]: packet.d
                     }
                 });
+            }
+
+            case 'PRESENCE_SNAPSHOT':
+            case 'PRESENCE_UPDATE': {
+                if (this.state.status !== 'ready' || !this.state.user || !hasFlag(this.state.user.flags, UserFlags.ADMIN) ||
+                    hasFlag(this.state.user.flags, UserFlags.DISABLED) || !this.topics.get('admin-presence')?.size) return;
+
+                if (packet.t === 'PRESENCE_SNAPSHOT') {
+                    return this.update({
+                        presence: Object.fromEntries(packet.d.onlineUserIds.map((id) => [id, true] as const))
+                    });
+                }
+                const current = this.state.presence;
+                if (!current || !!current[packet.d.userId] === packet.d.isOnline) return;
+                const presence = { ...current };
+                if (packet.d.isOnline) {
+                    presence[packet.d.userId] = true;
+                } else {
+                    delete presence[packet.d.userId];
+                }
+                return this.update({ presence });
             }
 
             case 'SESSIONS_UPDATE': {

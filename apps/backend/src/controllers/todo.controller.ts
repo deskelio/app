@@ -14,7 +14,10 @@ export class TodoController {
 
     static async today(req: Request, res: Response) {
         const range = todayTodoQuerySchema.safeParse(req.query);
-        if (!range.success) return res.status(422).json({ code: 'INVALID_QUERY' });
+        if (!range.success) {
+            return res.status(422).json({ code: 'INVALID_QUERY' });
+        }
+
         return res.status(200).json({ data: await TodoService.today(req.userId, range.data.start, range.data.end) });
     }
 
@@ -42,7 +45,10 @@ export class TodoController {
 
     static async count(req: Request, res: Response) {
         const scope = todoScopeSchema.safeParse(req.query);
-        if (!scope.success) return res.status(422).json({ code: 'INVALID_QUERY' });
+        if (!scope.success) {
+            return res.status(422).json({ code: 'INVALID_QUERY' });
+        }
+        
         return res.status(200).json({ data: { count: await TodoService.count(req.userId, scope.data) } });
     }
 

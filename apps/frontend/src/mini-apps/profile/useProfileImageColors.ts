@@ -8,10 +8,17 @@ export function useProfileImageColors(file: File | null, source: string | null, 
         let active = true;
         const objectUrl = file ? URL.createObjectURL(file) : null;
         const url = objectUrl ?? source!;
-        void extractImagePalette(url).then(palette => {
-            if (active) setResult({ file, source, colors: palette?.colors.slice(0, count) ?? [] });
+        void extractImagePalette(url).then((palette) => {
+            if (active) {
+                setResult({ file, source, colors: palette?.colors.slice(0, count) ?? [] });
+            }
         });
-        return () => { active = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
+        return () => {
+            active = false;
+            if (objectUrl) {
+                URL.revokeObjectURL(objectUrl);
+            }
+        };
     }, [file, source, count]);
     return result?.file === file && result?.source === source ? result.colors : [];
 }

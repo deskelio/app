@@ -5,7 +5,9 @@ export const getApiErrorCode = (error: unknown) => {
         errors?: Record<string, string>;
     } | null;
 
-    if (failure?.status === 429) return 'TOO_MANY_REQUESTS';
+    if (failure?.status === 429) {
+        return 'TOO_MANY_REQUESTS';
+    }
 
     return failure?.code ?? Object.values(failure?.errors ?? {})[0] ?? 'SERVER_ERROR';
 }

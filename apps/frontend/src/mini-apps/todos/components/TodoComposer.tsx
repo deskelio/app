@@ -21,10 +21,10 @@ const TodoComposer = ({ workspace }: { workspace: TodoWorkspaceState }) => {
             <input ref={composer} value={title} aria-label={t('todo.titleLabel')} placeholder={t('todo.titlePlaceholder')}
                 maxLength={200} autoComplete='off' disabled={disabled} aria-invalid={invalidTitle}
                 aria-describedby={invalidTitle ? 'todo-composer-error' : undefined}
-                onChange={event => { setTitle(event.target.value); setInvalidTitle(false); }}
+                onChange={(event) => { setTitle(event.target.value); setInvalidTitle(false); }}
                 className='min-h-11 min-w-0 flex-1 bg-transparent px-2 text-sm text-theme-text outline-none placeholder:text-theme-dim disabled:opacity-50' />
             <button type='button' disabled={disabled} title={t('todo.date')} aria-label={t('todo.date')} aria-expanded={showDate}
-                onClick={() => setShowDate(value => !value)} className='flex min-h-11 shrink-0 cursor-pointer items-center gap-2 px-2 text-theme-muted hover:text-theme-highlight focus-visible:outline-2 focus-visible:outline-theme-accent'>
+                onClick={() => setShowDate((value) => !value)} className='flex min-h-11 shrink-0 cursor-pointer items-center gap-2 px-2 text-theme-muted hover:text-theme-highlight focus-visible:outline-2 focus-visible:outline-theme-accent'>
                 <LuCalendarDays aria-hidden size={16} /><span className='hidden text-xs sm:inline'>{date === localDateKey(now) ? t('todo.today') : dayjs(date).format('DD/MM')}</span>
             </button>
             <button type='submit' disabled={disabled} title={t('todo.add')} aria-label={t('todo.add')}
@@ -35,7 +35,7 @@ const TodoComposer = ({ workspace }: { workspace: TodoWorkspaceState }) => {
         {invalidTitle && <p id='todo-composer-error' role='alert' className='px-4 pb-3 text-xs text-red-400'>{t('todo.titleHint')}</p>}
         {(showDate || invalidDraftDate) && <div className='border-t border-theme-border/20 p-4'>
             <TodoDateField value={date} disabled={disabled} invalid={invalidDraftDate}
-                onChange={value => { setDraftDate(value); setInvalidDraftDate(false); }} />
+                onChange={(value) => { setDraftDate(value); setInvalidDraftDate(false); }} />
         </div>}
     </form>;
 };

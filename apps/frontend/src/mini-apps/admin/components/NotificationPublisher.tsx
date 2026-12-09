@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuChevronDown, LuMegaphone, LuMessageSquare, LuSend, LuTrash2 } from 'react-icons/lu'
+import { LuChevronDown, LuMessageSquare, LuSend, LuTrash2 } from 'react-icons/lu'
 import type { NotificationLevel, UserNotification } from '@deskelio/shared'
 import { NotificationAPI } from '@/api/NotificationAPI'
 import { useNotifications } from '@/contexts/NotificationsContext'
@@ -17,7 +17,7 @@ import { getApiErrorCode } from '@/utils/api-error'
 import { translateError } from '@/i18n'
 
 export default function NotificationPublisher() {
-    const { t, i18n } = useTranslation(['admin', 'site', 'translation']);
+    const { t, i18n } = useTranslation(['admin', 'site', 'translation'], { useSuspense: true });
     const { refresh } = useNotifications();
     const feed = useNotificationFeed(false, true);
     const [title, setTitle] = useState('');
@@ -36,8 +36,13 @@ export default function NotificationPublisher() {
         event.preventDefault();
         if (pending || !title.trim() || !message.trim()) return;
         const date = expiration ? new Date(expiration) : null;
-        if (date && (!Number.isFinite(date.getTime()) || date.getTime() <= Date.now())) { setInvalidExpiry(true); return; }
-        setPending(true); setError(null); setInvalidExpiry(false);
+        if (date && (!Number.isFinite(date.getTime()) || date.getTime() <= Date.now())) {
+            setInvalidExpiry(true);
+            return;
+        }
+        setPending(true);
+        setError(null);
+        setInvalidExpiry(false);
         try {
             await NotificationAPI.publish({ title: title.trim(), message: message.trim(), level, showModal, expiresAt: date?.toISOString() ?? null });
             reset(); refresh();
@@ -46,23 +51,23 @@ export default function NotificationPublisher() {
     };
     const remove = async () => {
         if (pending || !removeTarget) return;
-        setPending(true); setError(null);
+        setPending(true);
+        setError(null);
         try { await NotificationAPI.remove(removeTarget.id); setRemoveTarget(null); refresh(); }
         catch (failure) { setError(getApiErrorCode(failure)); }
         finally { setPending(false); }
     };
-    return <section className='min-w-0 space-y-4 border border-theme-border/20 bg-theme-surface/25 p-4'>
-        <header className='flex items-center gap-2'><LuMegaphone aria-hidden size={16} className='text-theme-muted' /><h2 className='text-sm font-semibold'>{t('admin.notifications')}</h2></header>
+    return <section aria-label={t('admin.notifications')} className='min-w-0 space-y-4 border border-theme-border/20 bg-theme-surface/25 p-4'>
         <SettingsForm isPending={pending} onSubmit={publish}>
             <div className='space-y-4'>
-                <TextInput id='notification-title' label={t('admin.notificationTitle')} value={title} onChange={event => setTitle(event.target.value)} maxLength={120} required className='min-h-10 px-3 py-2' />
-                <TextArea id='notification-message' label={t('admin.notificationMessage')} rows={3} value={message} onChange={event => setMessage(event.target.value)} maxLength={4000} required />
+                <TextInput id='notification-title' label={t('admin.notificationTitle')} value={title} onChange={(event) => setTitle(event.target.value)} maxLength={120} required className='min-h-10 px-3 py-2' />
+                <TextArea id='notification-message' label={t('admin.notificationMessage')} rows={3} value={message} onChange={(event) => setMessage(event.target.value)} maxLength={4000} required />
                 <div className='grid gap-3 sm:grid-cols-2'>
-                    <Select label={t('site:level')} value={level} onChange={event => setLevel(event.target.value as NotificationLevel)}><option value='info'>{t('site:info')}</option><option value='warning'>{t('site:warning')}</option></Select>
-                    <TextInput label={t('site:expiresAt')} type='datetime-local' value={expiration} onChange={event => { setExpiration(event.target.value); setInvalidExpiry(false); }}
+                    <Select label={t('site:level')} value={level} onChange={(event) => setLevel(event.target.value as NotificationLevel)}><option value='info'>{t('site:info')}</option><option value='warning'>{t('site:warning')}</option></Select>
+                    <TextInput label={t('site:expiresAt')} type='datetime-local' value={expiration} onChange={(event) => { setExpiration(event.target.value); setInvalidExpiry(false); }}
                         error={invalidExpiry ? t('site:invalidExpiry') : null} className='min-h-10 px-3 py-2' />
                 </div>
-                <Checkbox label={t('admin.notificationModal')} checked={showModal} onChange={event => setShowModal(event.target.checked)} />
+                <Checkbox label={t('admin.notificationModal')} checked={showModal} onChange={(event) => setShowModal(event.target.checked)} />
                 {error && !removeTarget && <p role='alert' className='text-xs text-red-400'>{translateError(error)}</p>}
                 <div className='flex gap-2'>
                     <Button type='submit' loading={pending} disabled={!title.trim() || !message.trim()} className='min-h-10 w-auto border border-theme-accent/40 bg-theme-accent/10 px-3 py-2 text-xs text-theme-highlight'><LuSend aria-hidden size={14} />{t('admin.publishNotification')}</Button>
@@ -72,7 +77,7 @@ export default function NotificationPublisher() {
         </SettingsForm>
         {feed.error && <p role='alert' className='text-xs text-red-400'>{translateError(feed.error)}</p>}
         {!!feed.items.length && <ul className='divide-y divide-theme-border/15 border-t border-theme-border/20'>
-            {feed.items.map(item => <li key={item.id} className='flex items-center gap-3 py-3'>
+            {feed.items.map((item) => <li key={item.id} className='flex items-center gap-3 py-3'>
                 <div className='min-w-0 flex-1'><p className='truncate text-xs font-semibold' title={item.message}>{item.title}</p>
                     <p className='mt-1 text-[10px] text-theme-dim'>{new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'medium' }).format(new Date(item.createdAt))}</p></div>
                 {item.showModal && <span title={t('admin.notificationModal')} className='inline-flex text-theme-dim'>

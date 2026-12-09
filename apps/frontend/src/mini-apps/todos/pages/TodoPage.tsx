@@ -32,8 +32,10 @@ const TodoWorkspace = () => {
 
     useEffect(() => {
         if (!hasMore || refreshing || blocked || draggingId || error || !sentinel.current || typeof IntersectionObserver === 'undefined') return;
-        const observer = new IntersectionObserver(entries => {
-            if (entries.some(entry => entry.isIntersecting)) loadMore();
+        const observer = new IntersectionObserver((entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+                loadMore();
+            }
         }, { root: scroll.current, rootMargin: '320px' });
         observer.observe(sentinel.current);
         return () => observer.disconnect();
@@ -42,9 +44,11 @@ const TodoWorkspace = () => {
     const finishDrag = () => { setDraggingId(null); setDropTarget(null); };
 
     return <section ref={scroll} className='h-full overflow-y-auto font-mono text-theme-text'
-        onScroll={event => {
+        onScroll={(event) => {
             const element = event.currentTarget;
-            if (!blocked && !draggingId && element.scrollHeight - element.scrollTop - element.clientHeight < 320) loadMore();
+            if (!blocked && !draggingId && element.scrollHeight - element.scrollTop - element.clientHeight < 320) {
+                loadMore();
+            }
         }}>
         <div className='mx-auto flex w-full max-w-3xl flex-col px-4 pb-10 sm:px-7'>
             <div className='sticky top-0 z-30 space-y-4 bg-theme-background/95 pb-5 pt-5 backdrop-blur-sm sm:pt-7'>
@@ -75,7 +79,7 @@ const TodoWorkspace = () => {
                     <LuLoaderCircle aria-hidden size={20} className='animate-spin' /><span className='sr-only'>{t('translation:common.loading')}</span>
                 </div> : !todos.length ? <p role='status' className='py-16 text-center text-xs text-theme-dim'>{t('todo.noTasks')}</p> :
                     <div className='flex flex-col gap-5'>
-                        {sections.flatMap(section => section.groups.map(group => <TodoDateGroup key={group.key}
+                        {sections.flatMap((section) => section.groups.map((group) => <TodoDateGroup key={group.key}
                             group={group} section={section.key} label={dateLabel(group.date)} fullDate={fullDateLabel(group.date)} disabled={blocked || !!draggingId}
                             onDuplicate={group.key === 'unknown' ? undefined : () => requestDuplication(group.key, group.date)}
                             onDelete={group.key === 'unknown' ? undefined : () => requestDateDeletion(group.key, group.date)}>
@@ -85,27 +89,32 @@ const TodoWorkspace = () => {
                                 dropPlacement={dropTarget?.id === todo.id ? dropTarget.placement : undefined}
                                 onMoveUp={index > 0 ? () => { void collection.reorder(todo.id, group.todos[index - 1].id, 'before'); } : undefined}
                                 onMoveDown={index < group.todos.length - 1 ? () => { void collection.reorder(todo.id, group.todos[index + 1].id, 'after'); } : undefined}
-                                onDragStart={event => {
-                                    if (reorderDisabled) { event.preventDefault(); return; }
+                                onDragStart={(event) => {
+                                    if (reorderDisabled) {
+                                        event.preventDefault();
+                                        return;
+                                    }
                                     event.dataTransfer.effectAllowed = 'move';
                                     event.dataTransfer.setData(dragType, todo.id);
                                     const row = event.currentTarget.closest('li');
-                                    if (row) event.dataTransfer.setDragImage(row, 32, row.clientHeight / 2);
+                                    if (row) {
+                                        event.dataTransfer.setDragImage(row, 32, row.clientHeight / 2);
+                                    }
                                     setDraggingId(todo.id);
                                 }}
                                 onDragEnd={finishDrag}
-                                onDragOver={event => {
-                                    if (reorderDisabled || !draggingId || draggingId === todo.id || !group.todos.some(item => item.id === draggingId)) return;
+                                onDragOver={(event) => {
+                                    if (reorderDisabled || !draggingId || draggingId === todo.id || !group.todos.some((item) => item.id === draggingId)) return;
                                     event.preventDefault();
                                     event.dataTransfer.dropEffect = 'move';
                                     const bounds = event.currentTarget.getBoundingClientRect();
                                     const placement = event.clientY < bounds.top + bounds.height / 2 ? 'before' : 'after';
-                                    setDropTarget(previous => previous?.id === todo.id && previous.placement === placement ? previous : { id: todo.id, placement });
+                                    setDropTarget((previous) => previous?.id === todo.id && previous.placement === placement ? previous : { id: todo.id, placement });
                                 }}
-                                onDrop={event => {
+                                onDrop={(event) => {
                                     event.preventDefault();
                                     const id = event.dataTransfer.getData(dragType);
-                                    if (!reorderDisabled && id !== todo.id && group.todos.some(item => item.id === id)) {
+                                    if (!reorderDisabled && id !== todo.id && group.todos.some((item) => item.id === id)) {
                                         const bounds = event.currentTarget.getBoundingClientRect();
                                         void collection.reorder(id, todo.id, event.clientY < bounds.top + bounds.height / 2 ? 'before' : 'after');
                                     }

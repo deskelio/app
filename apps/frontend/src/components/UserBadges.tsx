@@ -5,7 +5,9 @@ import { cn } from '@/utils/cn'
 
 export default function UserBadges({ flags, compact = false }: { flags: number; compact?: boolean }) {
     const { t } = useTranslation();
-    if (!hasFlag(flags, UserFlags.ADMIN)) return null;
+    if (!hasFlag(flags, UserFlags.ADMIN)) {
+        return null;
+    }
 
     return <span role='group' aria-label={t('userBadges.title')}
         className={cn('inline-flex w-fit items-center', compact ? 'shrink-0' : 'mt-2 gap-1 bg-theme-deep/50 px-1.5 py-1')}>

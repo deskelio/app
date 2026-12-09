@@ -3,7 +3,7 @@ import z from 'zod'
 const timestamp = z.iso.datetime().transform((value) => new Date(value));
 
 const queryInteger = (max: number) => z.union([z.string(), z.number()])
-    .transform((value) => Number(value)).pipe(z.number().int().min(1).max(max));
+    .transform(Number).pipe(z.number().int().min(1).max(max));
 
 export const listTodoQuerySchema = z.strictObject({
     page: queryInteger(1_000_000).default(1),

@@ -54,7 +54,9 @@ export class TodoService {
 
     static async reorder(userId: string, input: ReorderTodoInput) {
         const todo = await todoRepository.reorder(userId, input);
-        if (!todo) throw new HttpNotFoundError('TODO_NOT_FOUND');
+        if (!todo) {
+            throw new HttpNotFoundError('TODO_NOT_FOUND');
+        }
         eventBus.publish({ type: 'TODOS_CHANGED', userId });
         return todo;
     }
@@ -66,7 +68,9 @@ export class TodoService {
     static async removeScope(userId: string, scope: TodoScopeInput) {
         const result = await todoRepository.deleteScope(userId, scope.scope === 'date' ? { start: scope.start, end: scope.end } : undefined);
         const deleted = result.affected ?? 0;
-        if (deleted) eventBus.publish({ type: 'TODOS_CHANGED', userId });
+        if (deleted) {
+            eventBus.publish({ type: 'TODOS_CHANGED', userId });
+        }
         return { deleted };
     }
 

@@ -1,16 +1,26 @@
+import { use } from 'react'
 import { useTranslation } from 'react-i18next'
-import english from '@/i18n/legal/en.json'
+import type english from '@/i18n/legal/en.json'
 
 type LegalContent = typeof english;
 
-const translations = import.meta.glob<{ default: LegalContent }>('../i18n/legal/*.json', { eager: true });
+const translations = import.meta.glob<{ default: LegalContent }>('../i18n/legal/*.json');
+const cache = new Map<string, Promise<LegalContent>>();
+const loadContent = (language: string) => {
+    const cached = cache.get(language);
+    if (cached) {
+        return cached;
+    }
+    const promise = translations[`../i18n/legal/${language}.json`]().then((module) => module.default);
+    cache.set(language, promise);
+    return promise;
+};
 
 const TermsContent = () => {
     const { i18n } = useTranslation();
     const requestedLanguage = (i18n.resolvedLanguage || i18n.language || 'en').toLowerCase().split('-')[0];
-    const translated = translations[`../i18n/legal/${requestedLanguage}.json`]?.default;
-    const content = translated ?? english;
-    const language = translated ? requestedLanguage : 'en';
+    const language = translations[`../i18n/legal/${requestedLanguage}.json`] ? requestedLanguage : 'en';
+    const content = use(loadContent(language));
 
     return (
         <article lang={language} className='space-y-6 p-5 text-sm leading-relaxed wrap-break-words sm:p-6'>

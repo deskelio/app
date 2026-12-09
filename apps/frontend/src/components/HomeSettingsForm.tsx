@@ -261,9 +261,11 @@ export const HomeSettingsForm = ({ onClose }: { onClose: () => void }) => {
         }
     };
 
-    if (!verified) return <Dialog title={t('homeSettings.wallpaper')} isPending={false} onClose={onClose}>
+    if (!verified) {
+        return <Dialog title={t('homeSettings.wallpaper')} isPending={false} onClose={onClose}>
         <div className='p-5'><VerifiedImagesNotice /></div>
     </Dialog>;
+    }
 
     const form = (
         <SettingsForm onSubmit={handleSubmit} isPending={isPending}>

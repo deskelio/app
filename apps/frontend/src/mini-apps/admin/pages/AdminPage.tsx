@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Navigate, NavLink, Outlet } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { LuBell, LuUsers, LuWrench } from 'react-icons/lu'
+import { LuActivity, LuBell, LuUsers, LuWrench } from 'react-icons/lu'
 import { hasFlag, UserFlags } from '@deskelio/shared'
 import { useAuth } from '@/contexts/AuthContext'
 import { useMiniApp } from '@/contexts/MiniAppContext'
@@ -14,11 +14,17 @@ export default function AdminPage() {
     const { t } = useTranslation('admin');
     const { user } = useAuth();
     const { clearMiniApp } = useMiniApp();
-    const maintenance = useGateway(state => state.siteStatus.maintenance.enabled);
+    const maintenance = useGateway((state) => state.maintenanceState.maintenance.enabled);
     const { close: closeNavigation } = useAppNavigation();
     const allowed = !!user && !hasFlag(user.flags, UserFlags.DISABLED) && hasFlag(user.flags, UserFlags.ADMIN);
-    useEffect(() => { if (!allowed) clearMiniApp(); }, [allowed, clearMiniApp]);
-    if (!allowed) return <Navigate to='/' replace />;
+    useEffect(() => {
+        if (!allowed) {
+            clearMiniApp();
+        }
+    }, [allowed, clearMiniApp]);
+    if (!allowed) {
+        return <Navigate to='/' replace />;
+    }
 
     return <section className='h-full overflow-hidden p-4 font-mono text-theme-text sm:p-5'>
         <div className='flex h-full w-full flex-col gap-5'>
@@ -28,7 +34,8 @@ export default function AdminPage() {
                         {[
                             { path: 'users', label: t('admin.users'), Icon: LuUsers },
                             { path: 'notifications', label: t('admin.notificationCategory'), Icon: LuBell },
-                            { path: 'maintenance', label: t('admin.maintenance'), Icon: LuWrench }
+                            { path: 'maintenance', label: t('admin.maintenance'), Icon: LuWrench },
+                            { path: 'monitoring', label: t('admin.monitoring.title'), Icon: LuActivity }
                         ].map(({ path, label, Icon }) => <NavLink key={path} to={`/apps/admin/${path}`}
                             onClick={closeNavigation}
                             className={({ isActive }) => cn('flex min-h-12 items-center gap-3 border p-4 text-xs font-semibold uppercase tracking-wider outline-none focus-visible:outline-2 focus-visible:outline-theme-accent',

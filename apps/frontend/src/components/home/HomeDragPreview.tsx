@@ -2,16 +2,16 @@ import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useReducedMotion, type MotionValue } from 'motion/react'
 import type { HomeTileId } from '@deskelio/shared'
 
-export type Floating = { id: HomeTileId; bounds: DOMRect; preview: HTMLElement };
+export interface Floating { id: HomeTileId; bounds: DOMRect; preview: HTMLElement }
 
-type Props = {
+interface Props {
     floating: Floating | null;
     drop: { x: number; y: number; scale: number };
     x: MotionValue<number>;
     y: MotionValue<number>;
     tilt: MotionValue<number>;
     onExitComplete: () => void;
-};
+}
 
 const HomeDragPreview = ({ floating, drop, x, y, tilt, onExitComplete }: Props) => {
     const reduceMotion = useReducedMotion();
@@ -48,7 +48,9 @@ const HomeDragPreview = ({ floating, drop, x, y, tilt, onExitComplete }: Props) 
                     <div
                         className='h-full'
                         ref={(node) => {
-                            if (node) node.replaceChildren(floating.preview);
+                            if (node) {
+                                node.replaceChildren(floating.preview);
+                            }
                         }}
                     />
                 </motion.div>

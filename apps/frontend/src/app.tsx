@@ -1,4 +1,4 @@
-import './i18n'
+import { i18nReady } from './i18n'
 import ErrorBoundary from './components/ErrorBoundary'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -11,7 +11,7 @@ import { MiniAppProvider } from './contexts/MiniAppProvider'
 import { UnsavedChangesProvider } from './contexts/UnsavedChangesContext'
 import { NotificationsProvider } from './contexts/NotificationsContext'
 
-createRoot(document.getElementById('root')!).render(
+const renderApp = () => createRoot(document.getElementById('root')!).render(
     <StrictMode>
         <ErrorBoundary>
             <AuthProvider>
@@ -28,3 +28,8 @@ createRoot(document.getElementById('root')!).render(
         </ErrorBoundary>
     </StrictMode>
 );
+
+void i18nReady.then(renderApp, (error: unknown) => {
+    console.error('Unable to load the initial language; using English.', error);
+    renderApp();
+});

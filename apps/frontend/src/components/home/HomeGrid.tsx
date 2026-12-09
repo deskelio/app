@@ -11,7 +11,7 @@ import type { HomeGridSize } from '@/utils/layout'
 import type { HomeContentProps, HomeSettingsSection } from '@/components/HomeContent'
 import { widgetDragType, type WidgetAddition } from '@/utils/widgets'
 
-export type HomeGridHandle = { addWidget: (kind: HomeWidgetKind) => void; clearCatalogPreview: () => void };
+export interface HomeGridHandle { addWidget: (kind: HomeWidgetKind) => void; clearCatalogPreview: () => void }
 
 export type HomeGridProps = HomeContentProps & {
     field: HomeGridField;
@@ -74,20 +74,29 @@ const HomeGrid = ({ ref, ...props }: HomeGridProps) => {
                     controller.previewCatalogWidget(catalogDragKind, { x: event.clientX, y: event.clientY });
                 }}
                 onDragLeave={(event) => {
-                    if (catalogDragKind && (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget))) controller.clearCatalogPreview();
+                    if (catalogDragKind && (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget))) {
+                        controller.clearCatalogPreview();
+                    }
                 }}
                 onDrop={(event) => {
                     if (!catalogDragKind) return;
                     event.preventDefault();
                     const kind = event.dataTransfer.getData(widgetDragType);
                     props.onEndCatalogDrag();
-                    if (kind === catalogDragKind) void controller.addWidget(catalogDragKind, { x: event.clientX, y: event.clientY });
+                    if (kind === catalogDragKind) {
+                        void controller.addWidget(catalogDragKind, { x: event.clientX, y: event.clientY });
+                    }
                 }}
                 onPointerDown={startBackgroundPress}
                 onPointerMove={(event) => {
                     const press = backgroundPress.current;
-                    if (press?.pointer === event.pointerId && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 8) clearBackgroundPress();
-                    if (resizing.current) return updateResize(event);
+                    if (press?.pointer === event.pointerId && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 8) {
+                        clearBackgroundPress();
+                    }
+
+                    if (resizing.current) {
+                        return updateResize(event);
+                    }
                     updateDrag(event);
                 }}
                 onPointerUp={(event) => {
@@ -101,22 +110,30 @@ const HomeGrid = ({ ref, ...props }: HomeGridProps) => {
                 }}
                 onPointerCancel={(event) => {
                     clearBackgroundPress(event.pointerId);
-                    if (resizing.current?.pointer === event.pointerId) endResize(true);
+                    if (resizing.current?.pointer === event.pointerId) {
+                        endResize(true);
+                    }
                     finishDrag(event, true);
                 }}
                 onLostPointerCapture={(event) => {
                     if (event.target !== event.currentTarget) return;
                     clearBackgroundPress(event.pointerId);
-                    if (resizing.current?.pointer === event.pointerId) endResize(true);
+                    if (resizing.current?.pointer === event.pointerId) {
+                        endResize(true);
+                    }
                     finishDrag(event, true);
                 }}
                 onPointerLeave={() => {
                     clearBackgroundPress();
-                    if (!gesture.current?.active) release();
+                    if (!gesture.current?.active) {
+                        release();
+                    }
                 }}
                 onContextMenu={(event) => {
                     event.preventDefault();
-                    if (!dialogOpen && !miniAppState && !floating) setCustomizing(true);
+                    if (!dialogOpen && !miniAppState && !floating) {
+                        setCustomizing(true);
+                    }
                 }}
                 onClickCapture={(event) => {
                     if (event.detail && Date.now() < suppressClickUntil.current) {
@@ -126,11 +143,15 @@ const HomeGrid = ({ ref, ...props }: HomeGridProps) => {
                 }}
                 onKeyDown={(event) => {
                     if (event.target !== event.currentTarget) return;
+
                     if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
                         event.preventDefault();
-                        if (!miniAppState && !floating) setCustomizing(true);
+                        if (!miniAppState && !floating) {
+                            setCustomizing(true);
+                        }
                         return;
                     }
+
                     if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
                     event.preventDefault();
                     showPage(Math.max(0, Math.min(pageCount - 1, currentPage + (event.key === 'ArrowLeft' ? -1 : 1))));
@@ -138,7 +159,9 @@ const HomeGrid = ({ ref, ...props }: HomeGridProps) => {
                 onScroll={(event) => {
                     clearBackgroundPress();
                     const element = event.currentTarget;
-                    if (element.clientWidth) setPage(Math.round(element.scrollLeft / element.clientWidth));
+                    if (element.clientWidth) {
+                        setPage(Math.round(element.scrollLeft / element.clientWidth));
+                    }
                 }}
                 className='flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain focus-visible:outline-2 focus-visible:outline-theme-accent [-webkit-touch-callout:none] [scrollbar-width:none]'
             >

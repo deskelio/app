@@ -6,26 +6,27 @@ import type { IconType } from 'react-icons'
 export interface AppManifest {
     name: { en: string } & Partial<Record<Language, string>>;
     Icon: IconType;
-    // Bitmask: all specified flags must be present. Omit for any signed-in user.
     requiredFlags?: number;
 }
 
-type AppUser = { flags: number };
+interface AppUser { flags: number }
 
 export const canAccessApp = (app: Pick<AppManifest, 'requiredFlags'>, user: AppUser | null): boolean =>
     !!user && !hasFlag(user.flags, UserFlags.DISABLED) && hasFlag(user.flags, app.requiredFlags ?? 0);
 
-// Only lightweight metadata is eager. Entry points and their dependencies stay lazy.
 const manifests = import.meta.glob<AppManifest>('../mini-apps/*/manifest.ts', {
     eager: true,
     import: 'default',
 });
 const entries = import.meta.glob<{ default: ComponentType }>('../mini-apps/*/entry.tsx');
 const loadTranslations = (id: string) => new Promise<void>((resolve, reject) => {
-    // loadNamespaces registers the app for subsequent language changes as well.
     i18n.loadNamespaces(id, (error) => {
-        if (error) reject(error);
-        else resolve();
+        if (error) {
+            reject(error);
+        }
+        else {
+            resolve();
+        }
     });
 });
 
@@ -33,7 +34,9 @@ export const appDefinitions = Object.entries(manifests).map(([file, manifest]) =
     const id = file.split('/')[2];
     const load = entries[`../mini-apps/${id}/entry.tsx`];
 
-    if (!load) throw new Error(`Missing entry.tsx for app: ${id}`);
+    if (!load) {
+        throw new Error(`Missing entry.tsx for app: ${id}`);
+    }
 
     return {
         ...manifest,

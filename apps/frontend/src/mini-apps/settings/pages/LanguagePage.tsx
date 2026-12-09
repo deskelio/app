@@ -39,7 +39,9 @@ const LanguagePage = () => {
     const saveLanguage = async (values: Pick<UserPreferences, 'language'>) => {
         try {
             const { data } = await UserAPI.updatePreferences(values);
-            if (getUser()?.id === user!.id) reset({ language: data.language });
+            if (getUser()?.id === user!.id) {
+                reset({ language: data.language });
+            }
         } catch (failure) {
             console.error('Failed to save language', failure);
         }

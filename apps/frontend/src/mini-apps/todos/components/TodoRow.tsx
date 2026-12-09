@@ -12,7 +12,7 @@ import { cn } from '@/utils/cn'
 import dayjs from '@/utils/date'
 import { useUnsavedChanges } from '@/hooks/useUnsavedChanges'
 
-type Props = {
+interface Props {
     todo: Todo;
     section: TodoDateSection;
     pending: boolean;
@@ -31,7 +31,7 @@ type Props = {
     onDragEnd?: () => void;
     onDragOver?: (event: DragEvent<HTMLLIElement>) => void;
     onDrop?: (event: DragEvent<HTMLLIElement>) => void;
-};
+}
 
 const actionClass =
     'size-9 shrink-0 border border-transparent p-0 text-theme-muted hover:bg-theme-hover focus-visible:ring-2 focus-visible:ring-theme-accent';
@@ -80,7 +80,9 @@ const TodoEditor = ({
                 if (event.key !== 'Escape') return;
                 event.preventDefault();
                 event.stopPropagation();
-                if (!pending) onCancel();
+                if (!pending) {
+                    onCancel();
+                }
             }}
         >
             <TextInput
@@ -144,9 +146,16 @@ const TodoRow = ({
             <button type='button' draggable={!pending && !reorderDisabled} disabled={pending || reorderDisabled}
                 onDragStart={onDragStart} onDragEnd={onDragEnd}
                 aria-label={t('todo.reorderTask', { title: todo.title })} title={t('todo.reorderTask', { title: todo.title })}
-                onKeyDown={event => {
-                    if (event.key === 'ArrowUp' && onMoveUp) { event.preventDefault(); onMoveUp(); }
-                    if (event.key === 'ArrowDown' && onMoveDown) { event.preventDefault(); onMoveDown(); }
+                onKeyDown={(event) => {
+                    if (event.key === 'ArrowUp' && onMoveUp) {
+                        event.preventDefault();
+                        onMoveUp();
+                    }
+
+                    if (event.key === 'ArrowDown' && onMoveDown) {
+                        event.preventDefault();
+                        onMoveDown();
+                    }
                 }}
                 className='flex min-h-11 w-7 shrink-0 cursor-grab items-center justify-center text-theme-dim/60 hover:text-theme-muted focus-visible:outline-2 focus-visible:outline-theme-accent active:cursor-grabbing disabled:cursor-default disabled:opacity-30'>
                 <LuGripVertical aria-hidden size={15} />

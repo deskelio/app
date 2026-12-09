@@ -11,12 +11,16 @@ export class NotificationRepository {
     private visible(userId: string, activeOnly = true) {
         const query = this.notifications.createQueryBuilder('notification')
             .leftJoin(NotificationRead, 'read', 'read.notificationId = notification.id AND read.userId = :userId', { userId });
-        if (activeOnly) query.where('(notification.expiresAt IS NULL OR notification.expiresAt > CURRENT_TIMESTAMP)');
+        if (activeOnly) {
+            query.where('(notification.expiresAt IS NULL OR notification.expiresAt > CURRENT_TIMESTAMP)');
+        }
         return query;
     }
     list(userId: string, page: number, unread: boolean) {
         const query = this.visible(userId, unread);
-        if (unread) query.andWhere('read.userId IS NULL');
+        if (unread) {
+            query.andWhere('read.userId IS NULL');
+        }
         return query.orderBy('notification.createdAt', 'DESC').addOrderBy('notification.id', 'DESC').skip((page - 1) * 30).take(30).getManyAndCount();
     }
     listAdmin(page: number) {
@@ -29,7 +33,6 @@ export class NotificationRepository {
             .orderBy('notification.createdAt', 'ASC').addOrderBy('notification.id', 'ASC').getOne();
     }
     async markRead(userId: string, notificationId: string) {
-        // Insert from the source row to avoid a race with administrator deletion.
         const rows = await AppDataSource.query(`INSERT INTO notification_read ("userId", "notificationId", "readAt")
             SELECT $1, id, CURRENT_TIMESTAMP FROM notification WHERE id = $2
             ON CONFLICT ("userId", "notificationId") DO NOTHING RETURNING "notificationId"`, [userId, notificationId]);

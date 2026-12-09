@@ -4,8 +4,6 @@ export const usernameMaxLength = 22;
 export const usernamePattern = `^(?!\\.)(?!.*\\.\\.)(?!.*\\.$)[a-z0-9_.]{${usernameMinLength},${usernameMaxLength}}(?![\\s\\S])`;
 export const usernameRegex = new RegExp(usernamePattern);
 
-export const normalizeUsername = (username: string): string => username.toLowerCase();
-
 const reservedUsernameTerms = [
     'admin',
     'administrator',
@@ -42,6 +40,6 @@ const reservedUsernameTerms = [
 ];
 
 export const isReservedUsername = (username: string): boolean => {
-    const normalized = normalizeUsername(username).replace(/[_.]/g, '');
+    const normalized = username.toLowerCase().replace(/[_.]/g, '');
     return reservedUsernameTerms.some((term) => normalized.includes(term));
 };

@@ -8,8 +8,9 @@ export default function UnsavedChangesGuard({ children }: { children: ReactNode 
         (currentLocation.pathname !== nextLocation.pathname || currentLocation.search !== nextLocation.search) && !confirmDiscard()
     );
     useEffect(() => {
-        // A cancelled native confirmation must not leave the router stuck in a blocked state.
-        if (blocker.state === 'blocked') blocker.reset();
+        if (blocker.state === 'blocked') {
+            blocker.reset();
+        }
     }, [blocker]);
     return children;
 }

@@ -5,7 +5,6 @@ import AppearancePage from './pages/AppearancePage'
 import LanguagePage from './pages/LanguagePage'
 import DevicesPage from './pages/DevicesPage'
 
-// Settings and all its sections are downloaded together, on first opening only.
 const SettingsApp = () => {
     return (
         <Routes>

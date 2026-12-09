@@ -1,16 +1,14 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
 import { getHomeGridField, getHomeGridSize } from '@/utils/layout'
-import { HomeSettingsForm } from '@/components/HomeSettingsForm'
-import WidgetSettingsDialog from '@/components/WidgetSettingsDialog'
 import HomeGrid, { type HomeGridHandle } from './home/HomeGrid'
-import WidgetCatalog from './WidgetCatalog'
+import LoadingDialog from './LoadingDialog'
 import { getWidgetDefinition, type WidgetAddition } from '@/utils/widgets'
 import type { MouseEvent, RefObject } from 'react'
 import { getHomeWidgetKind, type HomeWidgetId, type HomeWidgetKind, type UserPreferences } from '@deskelio/shared'
 import type { MiniApp, MiniAppState } from '@/contexts/MiniAppContext'
 
 export type HomeSettingsSection = 'wallpaper' | 'widgets';
-export type HomeContentProps = {
+export interface HomeContentProps {
     apps: MiniApp[];
     miniAppState: MiniAppState | null;
     appRefs: RefObject<Record<string, HTMLDivElement | null>>;
@@ -19,7 +17,11 @@ export type HomeContentProps = {
     width: number;
     customizing: boolean;
     setCustomizing: (value: boolean) => void;
-};
+}
+
+const HomeSettingsForm = lazy(() => import('./HomeSettingsForm').then((module) => ({ default: module.HomeSettingsForm })));
+const WidgetSettingsDialog = lazy(() => import('./WidgetSettingsDialog'));
+const WidgetCatalog = lazy(() => import('./WidgetCatalog'));
 
 const footerHeight = 80;
 
@@ -67,18 +69,22 @@ const HomeContent = (props: HomeContentProps) => {
                     onConfigureWidget={(request) => { setAddition(request); setEditingWidget(request.widget.id); setSettingsSection('widgets'); }}
                     onOpenSettings={(section) => { setAddition(null); setEditingWidget(null); setSettingsSection(section); }}
                     onEditWidget={(id) => {
-                        if (!getWidgetDefinition(getHomeWidgetKind(id))?.configurable) return;
-                        setAddition(null); setEditingWidget(id); setSettingsSection('widgets');
+                        if (!getWidgetDefinition(getHomeWidgetKind(id))?.capabilities.configurable) return;
+                        setAddition(null);
+                        setEditingWidget(id);
+                        setSettingsSection('widgets');
                     }}
                 />
             )}
-            {settingsSection === 'wallpaper' && <HomeSettingsForm onClose={() => setSettingsSection(null)} />}
-            {catalogOpen && <WidgetCatalog widgets={props.settings.homeWidgets} onClose={closeWidgets}
-                onAdd={(kind) => gridActions.current?.addWidget(kind)}
-                onDragStart={(kind) => { props.setCustomizing(true); setCatalogDragKind(kind); }} onDragEnd={endCatalogDrag} />}
-            {settingsSection === 'widgets' && editingWidget && (
-                <WidgetSettingsDialog key={editingWidget} initialWidgetId={editingWidget} addition={addition} onClose={closeWidgets} />
-            )}
+            <Suspense fallback={<LoadingDialog onClose={closeWidgets} />}>
+                {settingsSection === 'wallpaper' && <HomeSettingsForm onClose={() => setSettingsSection(null)} />}
+                {catalogOpen && <WidgetCatalog widgets={props.settings.homeWidgets} onClose={closeWidgets}
+                    onAdd={(kind) => gridActions.current?.addWidget(kind)}
+                    onDragStart={(kind) => { props.setCustomizing(true); setCatalogDragKind(kind); }} onDragEnd={endCatalogDrag} />}
+                {settingsSection === 'widgets' && editingWidget && (
+                    <WidgetSettingsDialog key={editingWidget} initialWidgetId={editingWidget} addition={addition} onClose={closeWidgets} />
+                )}
+            </Suspense>
         </div>
     );
 };

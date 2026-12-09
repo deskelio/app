@@ -11,11 +11,11 @@ import HomeAppTile from './HomeAppTile'
 import type { HomeGridProps } from './HomeGrid'
 import type { useHomeGrid } from '@/hooks/useHomeGrid'
 
-type Props = {
+interface Props {
     slot: HomeGridLayout[number];
     home: HomeGridProps;
     controller: ReturnType<typeof useHomeGrid>;
-};
+}
 const spring = { type: 'spring', stiffness: 450, damping: 35 } as const;
 
 const HomeGridTile = ({ slot, home, controller }: Props) => {
@@ -28,7 +28,9 @@ const HomeGridTile = ({ slot, home, controller }: Props) => {
     const span = tileSize(slot.id, grid);
     const widget = settings.homeWidgets.find(({ id }) => id === slot.id);
     const widgetId = widget?.id;
-    const configurable = !!widgetId && !!getWidgetDefinition(getHomeWidgetKind(widgetId))?.configurable;
+    const capabilities = getWidgetDefinition(getHomeWidgetKind(widgetId))?.capabilities;
+    const configurable = !!widgetId && !!capabilities?.configurable;
+    const resizable = !!widgetId && !!capabilities?.resizable;
     const editWidget = useCallback(() => {
         if (!widgetId || !configurable || dialogOpen || pending || floating || landing || resizing.current || miniAppState ||
             Date.now() < controller.suppressClickUntil.current) return;
@@ -56,6 +58,7 @@ const HomeGridTile = ({ slot, home, controller }: Props) => {
                     editWidget();
                     return;
                 }
+
                 if (!event.altKey || saving.current || resizing.current || floating || miniAppState) return;
                 const directions = {
                     ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1],
@@ -77,7 +80,7 @@ const HomeGridTile = ({ slot, home, controller }: Props) => {
             aria-label={configurable ? t('home.editWidget', { name: tileName(slot.id) }) : customizing ? tileName(slot.id) : undefined}
             style={{ gridArea: `${slot.row + 1} / ${slot.column + 1} / span ${span.height} / span ${span.width}` }}
             className={cn(
-                'relative z-10 min-h-0 min-w-0 touch-none select-none [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-theme-accent',
+                'relative z-10 min-h-0 min-w-0 touch-auto select-none [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-theme-accent',
                 widgetId && (customizing ? 'cursor-grab' : configurable ? 'cursor-pointer' : 'cursor-default'),
                 slot.id === miniAppState?.path || slot.id === landing
                     ? 'opacity-0'
@@ -98,7 +101,7 @@ const HomeGridTile = ({ slot, home, controller }: Props) => {
                 className='absolute right-0 top-0 z-30 size-9 w-9 border border-red-400/40 bg-theme-surface/95 p-0 text-red-400 hover:bg-red-950/80'>
                 <LuTrash2 aria-hidden size={15} />
             </Button>}
-            {customizing && !floating && widgetId && configurable && (grid.columns > 2 || grid.rows > 1) && (
+            {customizing && !floating && widgetId && resizable && (grid.columns > 2 || grid.rows > 1) && (
                 <button
                     type='button'
                     aria-label={t('home.resizeWidget', { name: tileName(widgetId), width: span.width, height: span.height })}

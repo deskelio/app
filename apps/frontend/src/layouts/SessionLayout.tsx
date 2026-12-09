@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import i18n, { getGuestLanguage } from '@/i18n'
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router'
@@ -6,11 +6,13 @@ import { api } from '@/utils/axios'
 import { Gateway as gateway } from '@/utils/gateway'
 import { useGateway } from '@/hooks/useGateway'
 import { useMiniApp } from '@/contexts/MiniAppContext'
-import MessageDialog from '@/components/MessageDialog'
-import AuthPage from '@/pages/AuthPage'
 import { hasFlag, UserFlags } from '@deskelio/shared'
-import MaintenancePage from '@/pages/MaintenancePage'
 import SiteShell from '@/components/SiteShell'
+import LoadingState from '@/components/LoadingState'
+
+const MessageDialog = lazy(() => import('@/components/MessageDialog'));
+const AuthPage = lazy(() => import('@/pages/AuthPage'));
+const MaintenancePage = lazy(() => import('@/pages/MaintenancePage'));
 
 const SessionLayout = () => {
     const { t } = useTranslation();
@@ -18,7 +20,7 @@ const SessionLayout = () => {
     const user = useGateway((state) => state.user);
     const status = useGateway((state) => state.status);
     const issue = useGateway((state) => state.issue);
-    const site = useGateway((state) => state.siteStatus);
+    const site = useGateway((state) => state.maintenanceState);
 
     const { apps, miniAppState, clearMiniApp } = useMiniApp();
     const navigate = useNavigate();
@@ -53,7 +55,7 @@ const SessionLayout = () => {
     useEffect(() => {
         const id = api.interceptors.response.use(undefined, (error) => {
             if (error.code === 'MAINTENANCE' && error.data) {
-                gateway.applySiteStatus(error.data);
+                gateway.applyMaintenance(error.data);
             }
 
             if (
@@ -81,7 +83,7 @@ const SessionLayout = () => {
     if (site.maintenance.enabled && !isAdmin && !isAuthRoute) {
         return (
             <SiteShell>
-                <MaintenancePage />
+                <Suspense fallback={<LoadingState />}><MaintenancePage /></Suspense>
             </SiteShell>
         );
     }
@@ -92,23 +94,25 @@ const SessionLayout = () => {
                 {!isAuthRoute && (
                     <Navigate to='/auth/login' replace />
                 )}
-                <AuthPage />
+                <Suspense fallback={<LoadingState />}><AuthPage /></Suspense>
             </SiteShell>
         );
     }
 
     if (connected && issue) {
         return (
-            <MessageDialog
-                title={t(issue === 'disabled' ? 'dialogs.disabledTitle' : 'dialogs.sessionExpiredTitle')}
-                message={t(issue === 'disabled' ? 'dialogs.disabledMessage' : 'dialogs.sessionExpiredMessage')}
-                action={t(issue === 'expired' ? 'dialogs.reconnect' : 'common.close')}
-                onClose={() => {
-                    gateway.dismissIssue();
-                    clearMiniApp();
-                    navigate('/auth/login', { replace: true });
-                }}
-            />
+            <Suspense fallback={<LoadingState />}>
+                <MessageDialog
+                    title={t(issue === 'disabled' ? 'dialogs.disabledTitle' : 'dialogs.sessionExpiredTitle')}
+                    message={t(issue === 'disabled' ? 'dialogs.disabledMessage' : 'dialogs.sessionExpiredMessage')}
+                    action={t(issue === 'expired' ? 'dialogs.reconnect' : 'common.close')}
+                    onClose={() => {
+                        gateway.dismissIssue();
+                        clearMiniApp();
+                        navigate('/auth/login', { replace: true });
+                    }}
+                />
+            </Suspense>
         );
     }
 

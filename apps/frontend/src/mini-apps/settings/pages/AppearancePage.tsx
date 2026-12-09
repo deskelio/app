@@ -89,7 +89,9 @@ const AppearanceSection = ({
 
         let active = true;
         extractImagePalette(wallpaperUrl).then((palette) => {
-            if (active) setResult({ source: wallpaperUrl, palette });
+            if (active) {
+                setResult({ source: wallpaperUrl, palette });
+            }
         });
         return () => {
             active = false;
@@ -223,7 +225,9 @@ const AppearancePage = () => {
                     ? { transitionDuration: values.transitionDuration }
                     : {}),
             });
-            if (getUser()?.id === user!.id) reset(getAppearanceValues(data));
+            if (getUser()?.id === user!.id) {
+                reset(getAppearanceValues(data));
+            }
         } catch (failure) {
             setError(translateError(getApiErrorCode(failure)));
         }

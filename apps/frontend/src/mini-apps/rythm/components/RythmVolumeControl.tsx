@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import RangeSlider from '@/components/common/RangeSlider'
 
-type Props = {
+interface Props {
     volume: number;
     onVolume: (value: number) => void;
-};
+}
 
 const RythmVolumeControl = ({ volume, onVolume }: Props) => {
     const { t } = useTranslation(['rythm', 'translation']);

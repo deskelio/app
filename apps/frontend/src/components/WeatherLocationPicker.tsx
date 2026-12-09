@@ -78,7 +78,10 @@ const WeatherLocationPicker = ({ value, onChange, disabled }: WeatherLocationPic
             disabled={disabled}
             onChange={(event) => handleQueryChange(event.target.value)}
             onKeyDown={(event) => {
-                if (event.key === 'Enter') { event.preventDefault(); setRetry((previous) => previous + 1); }
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    setRetry((previous) => previous + 1);
+                }
             }}
         />
 

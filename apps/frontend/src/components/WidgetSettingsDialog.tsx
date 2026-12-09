@@ -28,11 +28,17 @@ const WidgetImagePreview = ({ file, image, fit, alt }: { file?: File; image: str
         const objectUrl = file ? URL.createObjectURL(file) : null;
         const source = objectUrl ?? image;
         element.hidden = !source;
-        if (source) element.src = source;
-        else element.removeAttribute('src');
+        if (source) {
+            element.src = source;
+        }
+        else {
+            element.removeAttribute('src');
+        }
         return () => {
             element.removeAttribute('src');
-            if (objectUrl) URL.revokeObjectURL(objectUrl);
+            if (objectUrl) {
+                URL.revokeObjectURL(objectUrl);
+            }
         };
     }, [file, image]);
     return <img ref={imageRef} alt={alt} style={{ objectFit: fit }}
@@ -79,8 +85,13 @@ const WidgetSettingsDialog = ({ onClose, initialWidgetId, addition }: { onClose:
         try {
             const homeWidgets = draft.map(({ id, location, timeZone, file, image, imageFit }): HomeWidget => {
                 const kind = getHomeWidgetKind(id);
-                if (kind === 'weather') return { id, location };
-                if (kind === 'image') return { id, image: file ? null : image, imageFit };
+                if (kind === 'weather') {
+                    return { id, location };
+                }
+
+                if (kind === 'image') {
+                    return { id, image: file ? null : image, imageFit };
+                }
                 return { id, ...(timeZone ? { timeZone } : {}) };
             });
             await UserAPI.updatePreferences({ homeWidgets, ...(addition ? { [addition.field]: addition.layout } : {}) }, undefined, files);
@@ -91,9 +102,11 @@ const WidgetSettingsDialog = ({ onClose, initialWidgetId, addition }: { onClose:
     };
 
     const editedKind = initialWidgetId ? getHomeWidgetKind(initialWidgetId) : null;
-    if (editedKind === 'image' && (!user || !hasFlag(user.flags, UserFlags.VERIFIED))) return <Dialog title={t('home.image')} isPending={false} onClose={onClose}>
+    if (editedKind === 'image' && (!user || !hasFlag(user.flags, UserFlags.VERIFIED))) {
+        return <Dialog title={t('home.image')} isPending={false} onClose={onClose}>
         <div className='p-5'><VerifiedImagesNotice /></div>
     </Dialog>;
+    }
     return <Dialog title={editedKind ? t('home.editWidget', { name: getWidgetDefinition(editedKind)?.name() ?? editedKind }) : t('homeSettings.widgets')} isPending={pending} hasUnsavedChanges={dirty} onClose={onClose}>
         <div className='p-4 sm:p-6'>
             <SettingsForm onSubmit={save} isPending={pending}>
@@ -109,14 +122,14 @@ const WidgetSettingsDialog = ({ onClose, initialWidgetId, addition }: { onClose:
                             const number = draft.filter((item) => getHomeWidgetKind(item.id) === kind).findIndex(({ id }) => id === widget.id) + 1;
                             return <li key={widget.id} id={`edit-${widget.id}`} tabIndex={-1}
                                 className='min-w-0 border border-theme-border/30 bg-theme-surface/30 focus-visible:outline-2 focus-visible:outline-theme-accent'>
-                                <div className={`flex items-center justify-between gap-3 p-3 ${definition?.configurable ? 'border-b border-theme-border/20' : ''}`}>
+                                <div className={`flex items-center justify-between gap-3 p-3 ${definition?.capabilities.configurable ? 'border-b border-theme-border/20' : ''}`}>
                                     <h4 className='flex items-center gap-2 text-sm text-theme-text'><Icon aria-hidden size={18} className='text-theme-highlight' />{name} {number}</h4>
                                     {!addition && <Button type='button' className={button} disabled={pending} aria-label={t('home.removeWidget', { name: `${name} ${number}` })}
                                         onClick={() => { setError(null); setDraft((widgets) => widgets.filter(({ id }) => id !== widget.id)); }}>
                                         <LuTrash2 aria-hidden size={14} />{t('home.widgetRemoveAction')}
                                     </Button>}
                                 </div>
-                                {definition?.configurable && <div className='space-y-4 p-4'>
+                                {definition?.capabilities.configurable && <div className='space-y-4 p-4'>
                                     {definition?.Component && <>
                                         <p className='text-xs text-theme-muted'>{definition.description()}</p>
                                         <div className='h-48'><HomeWidgets widget={widget} compact={false} editing preview hasWallpaper={false} /></div>
@@ -146,7 +159,11 @@ const WidgetSettingsDialog = ({ onClose, initialWidgetId, addition }: { onClose:
                                                     const file = event.target.files?.[0];
                                                     event.target.value = '';
                                                     if (!file) return;
-                                                    if (file.size > maxWallpaperBytes) { setError(translateError('WALLPAPER_TOO_LARGE')); return; }
+
+                                                    if (file.size > maxWallpaperBytes) {
+                                                        setError(translateError('WALLPAPER_TOO_LARGE'));
+                                                        return;
+                                                    }
                                                     change(widget.id, { file });
                                                 }} />
                                         </label>
@@ -167,7 +184,14 @@ const WidgetSettingsDialog = ({ onClose, initialWidgetId, addition }: { onClose:
                 {dirty && invalid && <p className='text-xs text-theme-muted'>{t('home.widgetIncomplete')}</p>}
                 {files.length > widgetImageFields.length && <p role='alert' className='text-xs text-red-400'>{t('home.widgetUploadLimit', { count: widgetImageFields.length })}</p>}
                 {error && <p role='alert' className='text-xs text-red-400'>{error}</p>}
-                <FormActionsSection isPending={pending} isDirty={dirty} canSave={canSave} onCancel={() => { if (addition) onClose(); else { setDraft(original); setError(null); } }} />
+                <FormActionsSection isPending={pending} isDirty={dirty} canSave={canSave} onCancel={() => {
+                    if (addition) {
+                        onClose();
+                    } else {
+                        setDraft(original);
+                        setError(null);
+                    }
+                }} />
             </SettingsForm>
         </div>
     </Dialog>;

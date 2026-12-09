@@ -18,9 +18,13 @@ export class AccountTokenService {
             const users = new UserRepository(manager);
             const candidate = purpose === 'reset' ? await users.findByEmail(identity) : null;
             const id = purpose === 'reset' ? candidate?.id : identity;
-            if (!id) return null;
+            if (!id) {
+                return null;
+            }
             const user = await users.findByIdForUpdate(id);
-            if (!user || hasFlag(user.flags, UserFlags.DISABLED) || !user.email || (purpose === 'verify' && hasFlag(user.flags, UserFlags.VERIFIED))) return null;
+            if (!user || hasFlag(user.flags, UserFlags.DISABLED) || !user.email || (purpose === 'verify' && hasFlag(user.flags, UserFlags.VERIFIED))) {
+                return null;
+            }
             const tokens = new AccountTokenRepository(manager);
             await tokens.deleteByUserId(id, purpose);
             const token = randomBytes(32).toString('hex');
@@ -36,7 +40,6 @@ export class AccountTokenService {
                 await MailService.sendAccountToken(delivery.email, purpose, delivery.token);
             } catch {
                 await new AccountTokenRepository().deleteByHash(hashAccountToken(delivery.token));
-                // Do not disclose whether the requested account exists, even on SMTP failure.
                 console.error('Account email delivery failed');
             }
         }
@@ -48,14 +51,16 @@ export class AccountTokenService {
         const userId = await AppDataSource.transaction(async (manager) => {
             const tokens = new AccountTokenRepository(manager);
             const candidate = await tokens.findByHash(tokenHash, purpose);
-            if (!candidate) throw new HttpError(422, 'ACCOUNT_LINK_INVALID');
-            // Same lock order as issuing links and editing accounts.
+            if (!candidate) {
+                throw new HttpError(422, 'ACCOUNT_LINK_INVALID');
+            }
             const users = new UserRepository(manager);
             const user = await users.findByIdForUpdate(candidate.userId);
             const link = await tokens.findByHash(tokenHash, purpose);
             if (!user || hasFlag(user.flags, UserFlags.DISABLED) || !link || link.expiresAt.getTime() <= Date.now() || user.email !== link.email) {
                 throw new HttpError(422, 'ACCOUNT_LINK_INVALID');
             }
+
             if (purpose === 'reset') {
                 await users.updatePassword(user.id, passwordHash!);
                 await new SessionRepository(manager).deleteByUserId(user.id);

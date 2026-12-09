@@ -10,7 +10,6 @@ import { translateError } from '@/i18n'
 
 export default function AccountTokenPage() {
     const location = useLocation();
-    // Opening another link must replace the token and reset the form state.
     return <AccountTokenForm key={location.key} pathname={location.pathname} search={location.search} />;
 }
 
@@ -35,9 +34,15 @@ function AccountTokenForm({ pathname, search }: { pathname: string; search: stri
                         setPending(true);
                         setError(null);
                         try {
-                            if (mode === 'forgot') await AuthAPI.forgotPassword(String(data.get('email')));
-                            else if (mode === 'verify') await AuthAPI.verifyEmail(token);
-                            else await AuthAPI.resetPassword(token, String(data.get('password')), String(data.get('password_confirmation')));
+                            if (mode === 'forgot') {
+                                await AuthAPI.forgotPassword(String(data.get('email')));
+                            }
+                            else if (mode === 'verify') {
+                                await AuthAPI.verifyEmail(token);
+                            }
+                            else {
+                                await AuthAPI.resetPassword(token, String(data.get('password')), String(data.get('password_confirmation')));
+                            }
                             setDone(true);
                         } catch (failure) {
                             const code = getApiErrorCode(failure);

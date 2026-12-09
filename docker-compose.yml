@@ -7,11 +7,11 @@ services:
 
     backend:
         volumes:
-            - site-state:/app/data
+            - maintenance:/app/data
         image: deskelio-backend:${COMMIT_SHA:-dev}
         build:
             context: .
             dockerfile: apps/backend/Dockerfile
 
 volumes:
-    site-state:
+    maintenance:

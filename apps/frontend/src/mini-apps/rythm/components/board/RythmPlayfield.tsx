@@ -7,14 +7,14 @@ import { ModifierLabel } from '../RythmModifiers'
 
 const badgeStyle = 'inline-flex items-center gap-1 whitespace-nowrap border border-theme-border/70 bg-theme-panel/95 px-1.5 py-0.5 text-2xs font-bold leading-tight text-theme-text';
 
-type Bounds = {
+interface Bounds {
     left: number;
     top: number;
     width: number;
     height: number;
-};
+}
 
-export type RythmPlayfieldControls = { update: (bounds: Bounds, remaining: number, timer: number) => void };
+export interface RythmPlayfieldControls { update: (bounds: Bounds, remaining: number, timer: number) => void }
 const corners = [
     'left-0 top-0 border-l-2 border-t-2',
     'right-0 top-0 border-r-2 border-t-2',
@@ -53,7 +53,11 @@ const RythmPlayfield = ({
                     style.height = `${bounds.height * 100}%`;
                     style.visibility = 'visible';
                 }
-                if (timerFill.current) timerFill.current.style.transform = `scaleX(${timer})`;
+
+                if (timerFill.current) {
+                    timerFill.current.style.transform = `scaleX(${timer})`;
+                }
+
                 if (label.current) {
                     const seconds = Math.ceil(remaining);
                     const text = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;

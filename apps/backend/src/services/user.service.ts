@@ -5,16 +5,17 @@ import { SessionRepository } from '../repositories/session.repository'
 import { eventBus } from '../bus'
 import type { CreateUserInput, UpdateUserInput } from '../validators/user.schema'
 import { HttpConflictError, HttpNotFoundError, HttpForbiddenError } from '../utils/http-errors'
-import { normalizeUserPreferences, requiresVerifiedImages, hasFlag } from '@deskelio/shared'
+import { normalizeUserPreferences, requiresVerifiedImages, hasFlag, homeWallpaperFields } from '@deskelio/shared'
 import type { UpdateUserPreferencesInput } from '../validators/user-preferences.schema'
 import type { AdminUpdateUserInput, SearchUsersInput } from '../validators/admin.schema'
 import { PresenceService } from './presence.service'
 import { AccountTokenRepository } from '../repositories/account-token.repository'
 import { UserFlags } from '@deskelio/shared'
+import { removeImage } from '../utils/image'
 
 export class UserService {
-    static async search({ q, status, page, limit }: SearchUsersInput) {
-        const [users, total] = await userRepository.search({ q, status, page, limit });
+    static async search({ q, status, page, limit }: SearchUsersInput, firstUserId?: string) {
+        const [users, total] = await userRepository.search({ q, status, page, limit, firstUserId });
 
         const online = PresenceService.onlineUserIds();
 
@@ -66,6 +67,7 @@ export class UserService {
             if (userRepository.isUsernameConflict(error)) {
                 throw new HttpConflictError('USERNAME_ALREADY_EXISTS');
             }
+
             if (userRepository.isEmailConflict(error)) {
                 throw new HttpConflictError('EMAIL_ALREADY_EXISTS');
             }
@@ -79,6 +81,7 @@ export class UserService {
 
     static async update(id: string, { username, ...data }: UpdateUserInput | AdminUpdateUserInput) {
         let saved: Awaited<ReturnType<UserRepository['save']>>;
+        let previousImages: (string | null)[] = [];
         const disabling = 'flags' in data && data.flags !== undefined && hasFlag(data.flags, UserFlags.DISABLED);
 
         try {
@@ -98,6 +101,7 @@ export class UserService {
                     user.username = username;
                 }
 
+                previousImages = [user.avatar, user.banner];
                 const emailChanged = 'email' in data && data.email !== undefined && data.email !== user.email;
                 Object.assign(user, data);
                 if (emailChanged) {
@@ -116,6 +120,7 @@ export class UserService {
             if (userRepository.isUsernameConflict(error)) {
                 throw new HttpConflictError('USERNAME_ALREADY_EXISTS');
             }
+
             if (userRepository.isEmailConflict(error)) {
                 throw new HttpConflictError('EMAIL_ALREADY_EXISTS');
             }
@@ -127,6 +132,16 @@ export class UserService {
         }
 
         eventBus.publish({ type: 'USER_CHANGED', userId: id });
+        for (const image of new Set(previousImages)) {
+            if (!image || image === saved.avatar || image === saved.banner) continue;
+            try {
+                if (!(await this.isImageReferenced(image))) {
+                    await removeImage(image);
+                }
+            } catch (error) {
+                console.error('Profile image cleanup:', error);
+            }
+        }
 
         return saved;
     }
@@ -162,11 +177,45 @@ export class UserService {
         return userRepository.isImageReferenced(imageId);
     }
 
-    static async delete(id: string) {
-        if (!(await userRepository.delete(id)).affected) {
-            throw new HttpNotFoundError('USER_NOT_FOUND');
-        }
+    static async delete(id: string, inactiveBefore?: Date) {
+        const images = await AppDataSource.transaction(async (manager) => {
+            const users = new UserRepository(manager);
+            const user = inactiveBefore
+                ? await users.findInactiveForUpdate(id, inactiveBefore)
+                : await users.findByIdForUpdate(id);
+            if (!user && inactiveBefore) {
+                return null;
+            }
 
+            if (!user) {
+                throw new HttpNotFoundError('USER_NOT_FOUND');
+            }
+            const preferences = user.preferences;
+            const widgets = Array.isArray(preferences?.homeWidgets) ? preferences.homeWidgets : [];
+            const imageIds = new Set([
+                user.avatar,
+                user.banner,
+                ...homeWallpaperFields.map((field) => preferences?.[field]),
+                ...widgets.map((widget) => widget.image)
+            ].filter((image): image is string => typeof image === 'string' && image.length > 0));
+            await users.delete(id);
+            return imageIds;
+        });
+        if (images === null) {
+            return false;
+        }
         eventBus.publish({ type: 'SESSION_REVOKED', userId: id });
+        for (const image of images) {
+            try {
+                if (!(await userRepository.isImageReferenced(image))) {
+                    await removeImage(image);
+                }
+            } catch (error) {
+                if (error.code !== 'ENOENT') {
+                    console.error('Account image cleanup:', error);
+                }
+            }
+        }
+        return true;
     }
 }

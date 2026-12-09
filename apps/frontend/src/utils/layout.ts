@@ -1,9 +1,9 @@
 import { getHomeWidgetKind, getHomeWidgetLimit, homeGridLimit, isHomeWidget, type HomeWidgetId, type HomeGridField, type HomeGridLayout, type HomeTileId, type HomeTileSlot } from '@deskelio/shared'
 
 export const gridGap = 8;
-export type HomeWidgetDimensions = { widgetWidth?: number; widgetHeight?: number };
-export type HomeGridSize = { columns: number; rows: number;
-    widgets?: Partial<Record<HomeWidgetId, HomeWidgetDimensions>> };
+export interface HomeWidgetDimensions { widgetWidth?: number; widgetHeight?: number }
+export interface HomeGridSize { columns: number; rows: number;
+    widgets?: Partial<Record<HomeWidgetId, HomeWidgetDimensions>> }
 export type HomeCell = Pick<HomeTileSlot, 'page' | 'row' | 'column'>;
 
 export const getHomeGridField = (width: number): HomeGridField => {
@@ -19,7 +19,9 @@ export const getHomeGridSize = (width: number, height: number, field: HomeGridFi
 };
 
 export const tileSize = (id: HomeTileId, grid: HomeGridSize) => {
-    if (!isHomeWidget(id)) return { width: 1, height: 1 };
+    if (!isHomeWidget(id)) {
+        return { width: 1, height: 1 };
+    }
     const size = grid.widgets?.[id];
     const kind = getHomeWidgetKind(id);
     const width = kind === 'weather' ? 2 : kind === 'clock' || kind === 'image' ? 3 : 4;
@@ -29,7 +31,9 @@ export const tileSize = (id: HomeTileId, grid: HomeGridSize) => {
 
 export const isWidgetCellOccupied = (layout: HomeGridLayout, cell: HomeCell, grid: HomeGridSize, floating?: HomeTileId) => {
     return layout.some((slot) => {
-        if (slot.page !== cell.page || slot.id === floating || !isHomeWidget(slot.id)) return false;
+        if (slot.page !== cell.page || slot.id === floating || !isHomeWidget(slot.id)) {
+            return false;
+        }
         const { width, height } = tileSize(slot.id, grid);
         return cell.column >= slot.column && cell.column < slot.column + width &&
             cell.row >= slot.row && cell.row < slot.row + height;
@@ -37,7 +41,9 @@ export const isWidgetCellOccupied = (layout: HomeGridLayout, cell: HomeCell, gri
 };
 
 const overlaps = (a: HomeTileSlot, b: HomeTileSlot, grid: HomeGridSize) => {
-    if (a.page !== b.page) return false;
+    if (a.page !== b.page) {
+        return false;
+    }
     const first = tileSize(a.id, grid);
     const second = tileSize(b.id, grid);
     return a.column < b.column + second.width && b.column < a.column + first.width &&
@@ -50,18 +56,26 @@ const fits = (slot: HomeTileSlot, grid: HomeGridSize) => {
         slot.column + width <= grid.columns && slot.row + height <= grid.rows;
 };
 
-// Bound the search so an impossible rearrangement cannot block the UI thread.
-export type PlacementBudget = { remaining: number };
+export interface PlacementBudget { remaining: number }
 
 export const moveHomeTile = (layout: HomeGridLayout, id: HomeTileId, target: HomeCell, grid: HomeGridSize,
     budget: PlacementBudget = { remaining: 10_000 }): HomeGridLayout | null => {
     const source = layout.find((slot) => slot.id === id);
-    if (!source) return null;
+    if (!source) {
+        return null;
+    }
     const moved = { ...source, page: target.page, row: target.row, column: target.column };
-    if (!fits(moved, grid)) return null;
-    if (source.page === moved.page && source.row === moved.row && source.column === moved.column) return null;
+    if (!fits(moved, grid)) {
+        return null;
+    }
+
+    if (source.page === moved.page && source.row === moved.row && source.column === moved.column) {
+        return null;
+    }
     const blockedBy = layout.filter((slot) => slot.id !== id && overlaps(moved, slot, grid));
-    if (!blockedBy.length) return layout.map((slot) => slot.id === id ? moved : slot);
+    if (!blockedBy.length) {
+        return layout.map((slot) => slot.id === id ? moved : slot);
+    }
     const fixed = [moved, ...layout.filter((slot) => slot.id !== id && !blockedBy.includes(slot))];
     const sourceCell = { page: source.page, row: source.row, column: source.column };
     const pages = [...new Set([source.page, target.page, ...layout.map(({ page }) => page)])];
@@ -72,15 +86,17 @@ export const moveHomeTile = (layout: HomeGridLayout, id: HomeTileId, target: Hom
     };
 
     const rearrange = (displaced: HomeGridLayout, placed: HomeGridLayout): HomeGridLayout | null => {
-        // One bit per column, one mask per row: collision checks do not scan
-        // every placed tile or recompute widget dimensions while backtracking.
         const occupied = new Uint16Array(homeGridLimit * grid.rows);
         const mark = (slot: HomeTileSlot, width: number, height: number, add: boolean) => {
             const mask = ((1 << width) - 1) << slot.column;
             for (let row = slot.row; row < slot.row + height; row++) {
                 const index = slot.page * grid.rows + row;
-                if (add) occupied[index] |= mask;
-                else occupied[index] &= ~mask;
+                if (add) {
+                    occupied[index] |= mask;
+                }
+                else {
+                    occupied[index] &= ~mask;
+                }
             }
         };
         for (const slot of placed) {
@@ -103,7 +119,9 @@ export const moveHomeTile = (layout: HomeGridLayout, id: HomeTileId, target: Hom
                 }
                 candidates.push({ ...previous, page, row, column });
             };
-            if (!blockedBy.includes(previous)) add(previous.page, previous.row, previous.column);
+            if (!blockedBy.includes(previous)) {
+                add(previous.page, previous.row, previous.column);
+            }
             add(sourceCell.page, sourceCell.row, sourceCell.column);
             for (const page of pages) {
                 for (let row = 0; row <= grid.rows - height; row++) {
@@ -114,22 +132,35 @@ export const moveHomeTile = (layout: HomeGridLayout, id: HomeTileId, target: Hom
         });
         const failed = new Set<string>();
         const place = (index: number): boolean => {
-            if (index === choices.length) return true;
+            if (index === choices.length) {
+                return true;
+            }
             const key = `${index}:${occupied.join(',')}`;
-            if (failed.has(key)) return false;
+            if (failed.has(key)) {
+                return false;
+            }
             const { width, height, candidates } = choices[index];
             for (const candidate of candidates) {
-                if (budget.remaining-- <= 0) return false;
+                if (budget.remaining-- <= 0) {
+                    return false;
+                }
                 const mask = ((1 << width) - 1) << candidate.column;
                 const start = candidate.page * grid.rows + candidate.row;
                 let blocked = false;
                 for (let row = start; row < start + height; row++) {
-                    if (occupied[row] & mask) { blocked = true; break; }
+                    if (occupied[row] & mask) {
+                        blocked = true;
+                        break;
+                    }
                 }
-                if (blocked) continue;
+                if (blocked) {
+                    continue;
+                }
                 mark(candidate, width, height, true);
                 placed.push(candidate);
-                if (place(index + 1)) return true;
+                if (place(index + 1)) {
+                    return true;
+                }
                 placed.pop();
                 mark(candidate, width, height, false);
             }
@@ -140,8 +171,9 @@ export const moveHomeTile = (layout: HomeGridLayout, id: HomeTileId, target: Hom
     };
 
     const direct = rearrange([...blockedBy].sort(largestFirst), fixed);
-    if (direct || source.page === target.page || budget.remaining <= 0) return direct;
-    // A large tile can need to reclaim the source page while other tiles swap sides.
+    if (direct || source.page === target.page || budget.remaining <= 0) {
+        return direct;
+    }
     const affected = layout.filter((slot) => slot.id !== id && (slot.page === source.page || slot.page === target.page));
     return rearrange(affected.sort(largestFirst), fixed.filter((slot) => !affected.includes(slot)));
 };
@@ -185,19 +217,26 @@ export const buildHomeGrid = (ids: HomeTileId[], grid: HomeGridSize, saved: Home
             });
         }
     }
+
     if (saved) {
         const first = preferred.find((slot) => slot.id === priority);
         for (const slot of first ? [first, ...preferred.filter((slot) => slot !== first)] : preferred) {
-            if (ids.includes(slot.id) && available(slot)) layout.push(slot);
+            if (ids.includes(slot.id) && available(slot)) {
+                layout.push(slot);
+            }
         }
     }
     for (const id of ordered) {
-        if (layout.some((slot) => slot.id === id)) continue;
+        if (layout.some((slot) => slot.id === id)) {
+            continue;
+        }
         const cellsPerPage = grid.columns * grid.rows;
         for (let index = 0; index < homeGridLimit * cellsPerPage; index++) {
             const dimensions = isHomeWidget(id) ? grid.widgets?.[id] : undefined;
             const slot = { id, ...dimensions, page: Math.floor(index / cellsPerPage), row: Math.floor(index / grid.columns) % grid.rows, column: index % grid.columns };
-            if (!available(slot)) continue;
+            if (!available(slot)) {
+                continue;
+            }
             layout.push(slot);
             break;
         }
@@ -205,7 +244,9 @@ export const buildHomeGrid = (ids: HomeTileId[], grid: HomeGridSize, saved: Home
     const compact = compactHomePages(layout);
     if ((saved || seed) && compact.some(({ page }) => page > 0)) {
         const automatic = buildHomeGrid(ids, grid, null, null);
-        if (automatic.every(({ page }) => page === 0)) return automatic;
+        if (automatic.every(({ page }) => page === 0)) {
+            return automatic;
+        }
     }
     return compact;
 };

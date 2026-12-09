@@ -15,9 +15,12 @@ export default function NotificationDialog({ notification, onClose }: { notifica
     const [error, setError] = useState<string | null>(null);
     const close = async () => {
         if (pending) return;
-        setPending(true); setError(null);
+        setPending(true);
+        setError(null);
         try {
-            if (!notification.readAt) await markRead(notification.id);
+            if (!notification.readAt) {
+                await markRead(notification.id);
+            }
             onClose();
         } catch (failure) { setError(translateError(getApiErrorCode(failure))); }
         finally { setPending(false); }

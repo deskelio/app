@@ -17,7 +17,7 @@ const TodoDateGroup = ({ group, section, label, fullDate, disabled, onDuplicate,
     children: ReactNode;
 }) => {
     const { t } = useTranslation(['todos', 'translation']);
-    const done = group.todos.filter(todo => todo.isCompleted).length;
+    const done = group.todos.filter((todo) => todo.isCompleted).length;
     const total = group.todos.length;
     return <section aria-labelledby={`todo-date-${group.key}`} className='min-w-0 border border-theme-border/20 bg-theme-surface/25'>
         <header className='relative flex items-center gap-3 border-b border-theme-border/15 bg-theme-surface/50 px-3 py-2 sm:px-4'>

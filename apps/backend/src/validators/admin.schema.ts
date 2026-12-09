@@ -13,6 +13,11 @@ export const searchUsersSchema = z.strictObject({
 
 export const adminUpdateUserSchema = updateUserSchema
     .safeExtend({
+        avatar: z.null().optional(),
+        banner: z.null().optional(),
+        bio: z.null().optional(),
+        pronouns: z.null().optional(),
+        primaryColor: z.literal('#5865f2').optional(),
         flags: z
             .number()
             .int()

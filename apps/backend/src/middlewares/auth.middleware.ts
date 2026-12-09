@@ -9,8 +9,6 @@ export interface AuthRequest extends Request {
 }
 
 export const authMiddleware = async (req: AuthRequest, res: Response, next: NextFunction) => {
-    res.set('Cache-Control', 'no-store');
-
     const authHeader = req.headers.authorization;
     const cookieToken = req.cookies?.[SESSION_COOKIE];
     const token = cookieToken ?? (authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : undefined);

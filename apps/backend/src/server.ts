@@ -18,6 +18,10 @@ export const createServer = () => {
 
     app.set('trust proxy', trustProxy);
     app.use(securityHeaders);
+    app.use('/api', (_req, res, next) => {
+        res.set('Cache-Control', 'no-store');
+        next();
+    });
 
     app.get('/health', (_req, res) => {
         res.status(AppDataSource.isInitialized ? 200 : 503).json({

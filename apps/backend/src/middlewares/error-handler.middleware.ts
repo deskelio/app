@@ -3,7 +3,9 @@ import { HttpError } from '../utils/http-errors'
 import { clearSessionCookie } from '../utils/session'
 
 export const errorMiddleware: ErrorRequestHandler = (error, _req, res, next) => {
-    if (res.headersSent) return next(error);
+    if (res.headersSent) {
+        return next(error);
+    }
 
     if (error instanceof HttpError && error.statusCode >= 400 && error.statusCode < 500) {
         if (error.message === 'USER_DISABLED') {

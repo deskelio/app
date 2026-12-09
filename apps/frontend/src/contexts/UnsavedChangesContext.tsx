@@ -19,7 +19,9 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
         return () => { dirtyForms.current.delete(id); };
     }, []);
     const confirmDiscard = useCallback((dirty?: boolean) => {
-        if (bypass.current > 0 || !(dirty ?? dirtyForms.current.size > 0)) return true;
+        if (bypass.current > 0 || !(dirty ?? dirtyForms.current.size > 0)) {
+            return true;
+        }
         return window.confirm(t('unsavedChanges.message'));
     }, [t]);
     const withoutPrompt = useCallback((action: () => void) => {
@@ -27,14 +29,15 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
         try { action(); } finally { bypass.current--; }
     }, []);
     const requestLeave = useCallback((action: () => void, dirty?: boolean) => {
-        if (confirmDiscard(dirty)) withoutPrompt(action);
+        if (confirmDiscard(dirty)) {
+            withoutPrompt(action);
+        }
     }, [confirmDiscard, withoutPrompt]);
 
     useEffect(() => {
         const beforeUnload = (event: BeforeUnloadEvent) => {
             if (!dirtyForms.current.size) return;
             event.preventDefault();
-            // Browsers deliberately display their own generic confirmation text.
             event.returnValue = '';
         };
         window.addEventListener('beforeunload', beforeUnload);
@@ -47,6 +50,8 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
 
 export function useUnsavedChangesGuard() {
     const context = useContext(UnsavedChangesContext);
-    if (!context) throw new Error('UnsavedChangesProvider is missing');
+    if (!context) {
+        throw new Error('UnsavedChangesProvider is missing');
+    }
     return context;
 }

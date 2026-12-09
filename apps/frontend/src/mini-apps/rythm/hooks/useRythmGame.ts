@@ -287,7 +287,9 @@ export const useRythmGame = () => {
                 const note = current.chart.notes[current.index];
                 const window = noteWindow(current.chart.notes, current.index, current.chart.window);
                 const verdict = judgeNote(note, time, isAimingAtNote(aim, note.cell, hardcore), window);
-                if (!verdict) break;
+                if (!verdict) {
+                    break;
+                }
 
                 current.stats = applyJudgment(current.stats, verdict);
                 current.judgmentAt = time;
@@ -301,7 +303,9 @@ export const useRythmGame = () => {
                 setStats(current.stats);
                 setJudgment(verdict);
 
-                if (current.stats.health === 0) break;
+                if (current.stats.health === 0) {
+                    break;
+                }
             }
 
             if (cue) {

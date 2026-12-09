@@ -4,13 +4,13 @@ import Button from '@/components/common/Button'
 
 const iconButton =
     'size-10 border border-theme-border/40 bg-theme-surface/80 p-0 text-theme-text hover:border-theme-accent focus-visible:ring-2 focus-visible:ring-theme-accent';
-type Props = {
+interface Props {
     filename?: string;
     fullscreen: boolean;
     playing: boolean;
     onToggleFullscreen: () => void;
     onPause: () => void;
-};
+}
 
 const RythmToolbar = ({ filename, fullscreen, playing, onToggleFullscreen, onPause }: Props) => {
     const { t } = useTranslation(['rythm', 'translation']);

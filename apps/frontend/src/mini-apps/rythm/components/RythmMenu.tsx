@@ -21,7 +21,7 @@ const control =
 const primary =
     'w-auto border border-theme-accent/70 bg-theme-accent/15 text-theme-text hover:bg-theme-accent/25 focus-visible:ring-2 focus-visible:ring-theme-accent';
 
-type MenuProps = {
+interface MenuProps {
     phase: RythmPhase;
     filename?: string;
     analyzing: boolean;
@@ -44,7 +44,7 @@ type MenuProps = {
     onPlay: () => void;
     onResume: () => void;
     onMenu: () => void;
-};
+}
 
 export const RythmMenu = ({
     phase,
@@ -71,7 +71,10 @@ export const RythmMenu = ({
     onMenu,
 }: MenuProps) => {
     const { t, i18n } = useTranslation(['rythm', 'translation']);
-    if (phase === 'playing') return null;
+    if (phase === 'playing') {
+        return null;
+    }
+
     if (phase === 'menu') {
         return (
             <section
@@ -120,7 +123,9 @@ export const RythmMenu = ({
                         onChange={(event) => {
                             const file = event.currentTarget.files?.[0];
                             event.currentTarget.value = '';
-                            if (file) onImport(file);
+                            if (file) {
+                                onImport(file);
+                            }
                         }}
                     />
                 </label>
@@ -199,7 +204,7 @@ export const RythmMenu = ({
                         {rank}
                     </p>
                     <p className='text-sm tabular-nums'>{t('rythm.finalAccuracy', { percentage })}</p>
-                    <p className='text-xs'>{t('rythm.results', stats)}</p>
+                    <p className='text-xs'>{t('rythm.results', { ...stats })}</p>
                 </div>
             )}
             {paused && (

@@ -15,7 +15,7 @@ describe('todo validation', () => {
         });
     });
 
-    it.each(['', '  a ', 'x'.repeat(201)])('rejects an invalid title: %j', title => {
+    it.each(['', '  a ', 'x'.repeat(201)])('rejects an invalid title: %j', (title) => {
         expect(createTodoSchema.safeParse({ title }).success).toBe(false);
     });
 
@@ -25,7 +25,7 @@ describe('todo validation', () => {
         }
     });
     
-    it.each(['not-a-date', '2026-02-30T00:00:00Z'])('rejects invalid creation dates: %s', createdAt => {
+    it.each(['not-a-date', '2026-02-30T00:00:00Z'])('rejects invalid creation dates: %s', (createdAt) => {
         expect(createTodoSchema.safeParse({ title: 'Valid title', createdAt }).success).toBe(false);
     });
     
@@ -34,14 +34,14 @@ describe('todo validation', () => {
         expect(updateTodoSchema.safeParse({ isCompleted: 'true' }).success).toBe(false);
     });
     
-    it.each([1, 24 * 60 * 60 * 1000, 26 * 60 * 60 * 1000])('accepts a duplication interval of %i ms', duration => {
+    it.each([1, 24 * 60 * 60 * 1000, 26 * 60 * 60 * 1000])('accepts a duplication interval of %i ms', (duration) => {
         const sourceEnd = new Date(Date.parse(start) + duration).toISOString();
         const parsed = duplicateTodoDateSchema.parse({ sourceStart: start, sourceEnd, destination });
 
         expect(parsed.destination).toEqual(new Date(destination));
     });
     
-    it.each([0, -1, 26 * 60 * 60 * 1000 + 1])('rejects a duplication interval of %i ms', duration => {
+    it.each([0, -1, 26 * 60 * 60 * 1000 + 1])('rejects a duplication interval of %i ms', (duration) => {
         const sourceEnd = new Date(Date.parse(start) + duration).toISOString();
         const result = duplicateTodoDateSchema.safeParse({ sourceStart: start, sourceEnd, destination });
         

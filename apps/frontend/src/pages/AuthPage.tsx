@@ -2,7 +2,7 @@ import { useActionState, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { AnimatePresence } from 'motion/react'
 import { useTranslation } from 'react-i18next'
-import { normalizeUsername, usernameMinLength, usernameMaxLength, usernamePattern } from '@deskelio/shared'
+import { usernameMinLength, usernameMaxLength, usernamePattern } from '@deskelio/shared'
 
 import { isLanguage, setGuestLanguage, translateError } from '@/i18n'
 import LanguageSelect from '@/components/common/LanguageSelect'
@@ -50,7 +50,7 @@ export default function AuthPage() {
 
     const [state, submitAction, isLoading] = useActionState<AuthFormState, FormData>(async (_previousState, formData) => {
         const rawUsername = String(formData.get('username') ?? '');
-        const username = isLogin ? rawUsername : normalizeUsername(rawUsername);
+        const username = isLogin ? rawUsername : rawUsername.toLowerCase();
         const password = String(formData.get('password') ?? '');
         const email = String(formData.get('email') ?? '').trim().toLowerCase();
 
@@ -169,7 +169,9 @@ export default function AuthPage() {
                                         maxLength={isLogin ? undefined : usernameMaxLength}
                                         pattern={isLogin ? undefined : usernamePattern}
                                         onChange={(event) => {
-                                            if (!isLogin) event.currentTarget.value = normalizeUsername(event.currentTarget.value);
+                                            if (!isLogin) {
+                                                event.currentTarget.value = event.currentTarget.value.toLowerCase();
+                                            }
                                         }}
                                         defaultValue={state.username}
                                         required

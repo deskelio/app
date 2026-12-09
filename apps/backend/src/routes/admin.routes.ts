@@ -9,15 +9,16 @@ import { UserController } from '../controllers/user.controller'
 
 import { adminUpdateUserSchema } from '../validators/admin.schema'
 import { AdminPolicy } from '../policies/admin.policy'
-import { siteStatusUpdateSchema } from '../validators/site-status.schema'
-import { SiteController } from '../controllers/site.controller'
+import { maintenanceUpdateSchema } from '../validators/maintenance.schema'
+import { MaintenanceController } from '../controllers/maintenance.controller'
 import { NotificationController } from '../controllers/notification.controller'
 import { createNotificationSchema } from '../validators/notification.schema'
 
 const router = Router();
 
 router.use(authMiddleware, authorize(AdminPolicy.manageUsers));
-router.patch('/site', validateBody(siteStatusUpdateSchema), SiteController.update);
+router.get('/monitoring', AdminController.monitoring);
+router.patch('/maintenance', validateBody(maintenanceUpdateSchema), MaintenanceController.update);
 router.get('/notifications', NotificationController.listAdmin);
 router.post('/notifications', validateBody(createNotificationSchema), NotificationController.create);
 router.delete('/notifications/:id', NotificationController.remove);

@@ -37,6 +37,7 @@ const validProxy = (value: string) => {
 const configSchema = z.object({
     NODE_ENV: z.enum(['DEV', 'development', 'production', 'test']).default('production'),
     PORT: port.default(3000),
+    GATEWAY_MAX_SESSIONS: z.coerce.number().int().min(1).max(100000).default(4096),
     SNOWFLAKE_WORKER_ID: z.coerce.number().int().min(0).max(31).default(0),
     SNOWFLAKE_PROCESS_ID: z.coerce.number().int().min(0).max(31).default(0),
     JWT_SECRET: z.string().min(32).refine((value) => value.trim().length >= 32),
@@ -58,7 +59,7 @@ const configSchema = z.object({
     SMTP_USER: z.string().optional(),
     SMTP_PASSWORD: z.string().optional(),
     SMTP_FROM: z.string().optional(),
-    SITE_STATE_FILE: z.string().trim().min(1).optional(),
+    MAINTENANCE_FILE: z.string().trim().min(1).optional(),
     DB_AUTO_SYNC: booleanFlag
 }).transform((value) => ({
     ...value,

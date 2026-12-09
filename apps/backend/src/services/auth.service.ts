@@ -37,6 +37,7 @@ export class AuthService {
             }
 
             await sessions.create({ id, userId, tokenHash, expiresAt, userAgent, ipAddress });
+            await sessions.recordActivity([id], new Date());
         });
 
         eventBus.publish({ type: 'SESSIONS_CHANGED', userId });

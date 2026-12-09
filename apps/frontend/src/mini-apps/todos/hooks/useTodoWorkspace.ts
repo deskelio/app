@@ -42,9 +42,17 @@ export const useTodoWorkspace = () => {
 
     const dateLabel = (date: Date) => {
         const value = dayjs(date);
-        if (value.isSame(now, 'day')) return t('todo.today');
-        if (value.isSame(dayjs(now).subtract(1, 'day'), 'day')) return t('todo.yesterday');
-        if (value.isSame(dayjs(now).add(1, 'day'), 'day')) return t('todo.tomorrow');
+        if (value.isSame(now, 'day')) {
+            return t('todo.today');
+        }
+
+        if (value.isSame(dayjs(now).subtract(1, 'day'), 'day')) {
+            return t('todo.yesterday');
+        }
+
+        if (value.isSame(dayjs(now).add(1, 'day'), 'day')) {
+            return t('todo.tomorrow');
+        }
         return fullDateLabel(date) || t('todo.unknownDate');
     };
 
@@ -67,6 +75,7 @@ export const useTodoWorkspace = () => {
             setInvalidDraftDate(true);
             return;
         }
+
         if (await collection.create(value, target.isSame(today, 'day') ? undefined : target.startOf('day').toISOString())) {
             setTitle('');
             setInvalidTitle(false);

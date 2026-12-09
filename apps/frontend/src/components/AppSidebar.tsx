@@ -13,11 +13,18 @@ function NavigationDrawer({ id, label, onClose, children }: { id: string; label:
     const reduceMotion = useReducedMotion();
     useEffect(() => {
         const desktop = window.matchMedia('(min-width: 768px)');
-        if (desktop.matches) { onClose(); return; }
+        if (desktop.matches) {
+            onClose();
+            return;
+        }
         const element = dialog.current;
         const previousFocus = document.activeElement;
         const previousOverflow = document.body.style.overflow;
-        const resize = () => { if (desktop.matches) onClose(); };
+        const resize = () => {
+            if (desktop.matches) {
+                onClose();
+            }
+        };
         document.body.style.overflow = 'hidden';
         element?.showModal();
         desktop.addEventListener('change', resize);
@@ -25,17 +32,21 @@ function NavigationDrawer({ id, label, onClose, children }: { id: string; label:
             desktop.removeEventListener('change', resize);
             element?.close();
             document.body.style.overflow = previousOverflow;
-            if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+            if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
+                previousFocus.focus();
+            }
         };
     }, [onClose]);
     return createPortal(<motion.dialog ref={dialog} id={`${id}-drawer`} aria-modal='true' aria-labelledby={`${id}-title`}
         initial={{ x: reduceMotion ? 0 : '-100%', opacity: reduceMotion ? 1 : 0 }} animate={{ x: 0, opacity: 1 }}
         transition={{ duration: reduceMotion ? 0 : 0.18, ease: 'easeOut' }}
-        onCancel={event => { event.preventDefault(); onClose(); }}
-        onClick={event => {
+        onCancel={(event) => { event.preventDefault(); onClose(); }}
+        onClick={(event) => {
             if (event.target !== event.currentTarget) return;
             const bounds = event.currentTarget.getBoundingClientRect();
-            if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) onClose();
+            if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) {
+                onClose();
+            }
         }}
         className='fixed bottom-0 left-0 top-0 m-0 h-dvh max-h-dvh w-80 max-w-[calc(100vw-2rem)] flex-col border-0 border-r border-theme-border/30 bg-theme-panel p-0 font-mono text-theme-text shadow-2xl backdrop:bg-black/60 open:flex'>
         <header className='flex shrink-0 items-center gap-3 border-b border-theme-border/20 p-4'>

@@ -1,5 +1,4 @@
-// Input and hit-testing stay independent from the WebGL renderer.
-export type Point = { x: number; y: number };
+export interface Point { x: number; y: number }
 export const margin = 0.223835;
 export const cursorScale = 1.2075;
 export const focal = 2.5;
@@ -14,7 +13,9 @@ export const boardOutroDuration = 0.6;
 export const boardCell = (x: number, y: number): number | null => {
     const column = (x - margin) / (tile * 3);
     const row = (y - margin) / (tile * 3);
-    if (column < 0 || row < 0 || column >= 1 || row >= 1) return null;
+    if (column < 0 || row < 0 || column >= 1 || row >= 1) {
+        return null;
+    }
     return Math.floor(row * 3) * 3 + Math.floor(column * 3);
 };
 
@@ -37,8 +38,13 @@ export const boardPointFromViewport = (x: number, y: number, width: number, heig
 };
 
 export const isAimingAtNote = (point: Point | null, cell: number, hardcore: boolean) => {
-    if (!point) return false;
-    if (!hardcore) return boardCell(point.x, point.y) === cell;
+    if (!point) {
+        return false;
+    }
+
+    if (!hardcore) {
+        return boardCell(point.x, point.y) === cell;
+    }
     const center = cellCenter(cell);
     return Math.abs(point.x - center.x) <= hardcoreHalfWidth && Math.abs(point.y - center.y) <= hardcoreHalfWidth;
 };

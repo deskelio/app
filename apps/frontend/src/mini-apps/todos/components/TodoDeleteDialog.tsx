@@ -27,9 +27,13 @@ export const TodoDeleteDialog = ({ request, isPending, error, onConfirm, onClose
         if (request.kind === 'single') return;
         const controller = new AbortController();
         TodoAPI.count(request.scope, controller.signal).then(({ data }) => {
-            if (!controller.signal.aborted) setCount(data.count);
+            if (!controller.signal.aborted) {
+                setCount(data.count);
+            }
         }).catch((failure) => {
-            if (!controller.signal.aborted) setLoadError(getApiErrorCode(failure));
+            if (!controller.signal.aborted) {
+                setLoadError(getApiErrorCode(failure));
+            }
         });
         return () => controller.abort();
     }, [request, attempt]);

@@ -7,15 +7,16 @@ const imageFields = [...homeWallpaperFields, ...widgetImageFields];
 const activeUsers = new Set<string>();
 let activeUploads = 0;
 
-// Browser FormData requests have a known length. Require it before allocating
-// memory; chunked multipart is deliberately rejected rather than buffered unbounded.
 export const limitPreferencesUpload: RequestHandler = (req, res, next) => {
-    if (!req.is('multipart/form-data')) return next();
+    if (!req.is('multipart/form-data')) {
+        return next();
+    }
 
     const length = req.get('Content-Length');
     if (!length || !/^\d+$/.test(length)) {
         return res.status(411).json({ code: 'CONTENT_LENGTH_REQUIRED' });
     }
+
     if (Number(length) > maxUploadBytes) {
         return res.status(413).json({ code: 'WALLPAPER_TOO_LARGE' });
     }

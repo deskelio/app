@@ -1,4 +1,4 @@
-import type { SiteStatus } from './site-status.js';
+import type { MaintenanceState } from './maintenance.js';
 
 export const GatewayOpcode = {
     Dispatch: 0,
@@ -22,7 +22,7 @@ export const GatewayCloseCode = {
     InvalidVersion: 4012
 } as const;
 
-export const gatewayVersion = 2;
+export const gatewayVersion = 3;
 
 export const fatalGatewayCloseCodes: readonly number[] = [GatewayCloseCode.AuthenticationFailed, GatewayCloseCode.InvalidVersion];
 
@@ -50,7 +50,7 @@ export interface GatewayUserProfile {
 
 export interface GatewayReady<User> {
     v: number;
-    siteStatus: SiteStatus;
+    maintenanceState: MaintenanceState;
     user: User | null;
     users: GatewayUserProfile[];
     sessions: GatewaySession[];
@@ -58,9 +58,11 @@ export interface GatewayReady<User> {
 
 export interface GatewayDispatchData<User = unknown> {
     READY: GatewayReady<User>;
-    SITE_STATUS_UPDATE: SiteStatus;
+    MAINTENANCE_UPDATE: MaintenanceState;
     CURRENT_USER_UPDATE: User;
     USER_UPDATE: GatewayUserProfile;
+    PRESENCE_SNAPSHOT: { onlineUserIds: string[] };
+    PRESENCE_UPDATE: { userId: string; isOnline: boolean };
     TODO_LIST_INVALIDATED: null;
     NOTIFICATIONS_INVALIDATED: null;
     SESSIONS_UPDATE: GatewaySession[];

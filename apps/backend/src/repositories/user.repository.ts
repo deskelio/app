@@ -4,12 +4,13 @@ import { AppDataSource } from '../db'
 import { User } from '../entities/user.entity'
 
 type CreateUserData = Pick<User, 'username' | 'email' | 'password' | 'termsAcceptedAt'> & Partial<Pick<User, 'displayName'>>;
-type SearchUsersOptions = {
+interface SearchUsersOptions {
+    firstUserId?: string;
     q?: string;
     status?: string;
     page: number;
     limit: number;
-};
+}
 
 export class UserRepository {
     constructor(
@@ -20,7 +21,7 @@ export class UserRepository {
         return this.manager.getRepository(User);
     }
 
-    search({ q, status, page, limit }: SearchUsersOptions) {
+    search({ q, status, page, limit, firstUserId }: SearchUsersOptions) {
         const query = this.repo.createQueryBuilder('user').addSelect('user.lastActiveAt');
 
         if (status === 'active' || status === 'disabled') {
@@ -34,11 +35,18 @@ export class UserRepository {
             });
         }
 
-        return query.orderBy('user.id', 'DESC').skip((page - 1) * limit).take(limit).getManyAndCount();
+        if (firstUserId) {
+            query.addSelect('CASE WHEN user.id = :firstUserId THEN 0 ELSE 1 END', 'user_priority')
+                .setParameter('firstUserId', firstUserId)
+                .orderBy('user_priority', 'ASC');
+        }
+        return query.addOrderBy('user.id', 'DESC').skip((page - 1) * limit).take(limit).getManyAndCount();
     }
 
     private isColumnConflict(error: unknown, column: string) {
-        if (!(error instanceof QueryFailedError) || error.driverError.code !== '23505') return false;
+        if (!(error instanceof QueryFailedError) || error.driverError.code !== '23505') {
+            return false;
+        }
 
         return this.repo.metadata.uniques.some((constraint) =>
             constraint.name === error.driverError.constraint
@@ -57,7 +65,9 @@ export class UserRepository {
 
     findById(id: string, includeEmail = false) {
         const query = this.repo.createQueryBuilder('user').where('user.id = :id', { id });
-        if (includeEmail) query.addSelect('user.email');
+        if (includeEmail) {
+            query.addSelect('user.email');
+        }
         return query.getOne();
     }
 
@@ -125,6 +135,32 @@ export class UserRepository {
             .orWhere('user.avatar = :imageId', { imageId })
             .orWhere('user.banner = :imageId', { imageId })
             .getExists();
+    }
+
+    private inactiveQuery(cutoff: Date) {
+        return this.repo.createQueryBuilder('user')
+            .where('GREATEST(user.createdAt, user.lastActiveAt) < :cutoff', { cutoff })
+            .andWhere(`NOT EXISTS (
+                SELECT 1 FROM "session" AS "activity"
+                WHERE "activity"."userId" = "user"."id"
+                AND GREATEST("activity"."createdAt", "activity"."lastActiveAt") >= :cutoff
+            )`);
+    }
+
+    findInactiveIds(cutoff: Date, limit: number, afterId?: string) {
+        const query = this.inactiveQuery(cutoff).select('user.id');
+        if (afterId !== undefined) {
+            query.andWhere('user.id > :afterId', { afterId });
+        }
+        return query.orderBy('user.id', 'ASC').take(limit).getMany();
+    }
+
+    findInactiveForUpdate(id: string, cutoff: Date) {
+        return this.inactiveQuery(cutoff)
+            .andWhere('user.id = :id', { id })
+            .setLock('pessimistic_write')
+            .setOnLocked('skip_locked')
+            .getOne();
     }
 
     delete(id: string) {

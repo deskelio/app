@@ -1,4 +1,7 @@
 {
+  "userProfile": {
+    "online": "In linea"
+  },
   "common": {
     "email": "Indirizzo email",
     "saveChanges": "Salva modifiche",

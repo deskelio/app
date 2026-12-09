@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { hasFlag, UserFlags, normalizeUsername, usernameMinLength, usernameMaxLength, usernamePattern } from '@deskelio/shared'
+import { hasFlag, UserFlags, usernameMinLength, usernameMaxLength, usernamePattern } from '@deskelio/shared'
 import { AdminAPI, type AdminUserUpdate } from '../api/AdminAPI'
 import Button from '@/components/common/Button'
 import Checkbox from '@/components/common/Checkbox'
@@ -34,31 +34,35 @@ const UserEditor = ({
     const [username, setUsername] = useState(user.username);
     const [displayName, setDisplayName] = useState(user.displayName ?? '');
     const [flags, setFlags] = useState(user.flags);
+    const [removeAvatar, setRemoveAvatar] = useState(false);
+    const [removeBanner, setRemoveBanner] = useState(false);
+    const [resetProfile, setResetProfile] = useState(false);
     const [isPending, setIsPending] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const normalizedDisplayName = displayName.trim() || null;
     const isDirty =
         username.trim() !== user.username ||
         normalizedDisplayName !== user.displayName ||
-        flags !== user.flags;
+        flags !== user.flags || removeAvatar || removeBanner || resetProfile;
     useUnsavedChanges(isDirty);
     useEffect(() => {
         onDirtyChange(isDirty);
         return () => onDirtyChange(false);
     }, [isDirty, onDirtyChange]);
-    const removesOwnAccess = String(actor?.id) === String(user.id) && !hasFlag(flags, UserFlags.ADMIN);
+    const isSelf = String(actor?.id) === String(user.id);
+    const removesOwnAccess = isSelf && (!hasFlag(flags, UserFlags.ADMIN) || hasFlag(flags, UserFlags.DISABLED));
 
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
-        if (isPending || !isDirty) {
+        if (isPending || !isDirty || removesOwnAccess) {
             return;
         }
 
         const payload: AdminUserUpdate = {};
 
         if (username.trim() !== user.username) {
-            payload.username = normalizeUsername(username.trim());
+            payload.username = username.trim().toLowerCase();
         }
 
         if (normalizedDisplayName !== user.displayName) {
@@ -67,6 +71,14 @@ const UserEditor = ({
 
         if (flags !== user.flags) {
             payload.flags = flags;
+        }
+
+        if (removeAvatar || resetProfile) payload.avatar = null;
+        if (removeBanner || resetProfile) payload.banner = null;
+        if (resetProfile) {
+            payload.bio = null;
+            payload.pronouns = null;
+            payload.primaryColor = '#5865f2';
         }
 
         setIsPending(true);
@@ -102,7 +114,7 @@ const UserEditor = ({
                         label={t('translation:common.username')}
                         value={username}
                         onChange={(event) => {
-                            setUsername(normalizeUsername(event.target.value));
+                            setUsername(event.target.value.toLowerCase());
 
                             setError(null);
                         }}
@@ -130,11 +142,31 @@ const UserEditor = ({
                         autoComplete='off'
                     />
                 </div>
+                <fieldset className='flex min-w-0 flex-col gap-3 border border-theme-border/20 p-3'>
+                    <legend className='px-2 text-xs uppercase tracking-[0.2em] text-theme-muted'>{t('admin.profileActions')}</legend>
+                    <div className='flex flex-wrap gap-2'>
+                        <Button type='button' disabled={!user.avatar || removeAvatar || resetProfile}
+                            className='min-h-10 w-auto border border-theme-border/30 px-3 py-2 text-xs'
+                            onClick={() => { setRemoveAvatar(true); setError(null); }}>{t('admin.removeAvatar')}</Button>
+                        <Button type='button' disabled={!user.banner || removeBanner || resetProfile}
+                            className='min-h-10 w-auto border border-theme-border/30 px-3 py-2 text-xs'
+                            onClick={() => { setRemoveBanner(true); setError(null); }}>{t('admin.removeBanner')}</Button>
+                        <Button type='button' className='min-h-10 w-auto border border-theme-border/30 px-3 py-2 text-xs'
+                            onClick={() => {
+                                setUsername(`temp${crypto.getRandomValues(new Uint32Array(2)).join('').slice(0, 18)}`);
+                                setError(null);
+                            }}>{t('admin.temporaryUsername')}</Button>
+                        <Button type='button' disabled={resetProfile}
+                            className='min-h-10 w-auto border border-red-400/40 px-3 py-2 text-xs text-red-400'
+                            onClick={() => { setResetProfile(true); setDisplayName(''); setError(null); }}>{t('admin.resetProfile')}</Button>
+                    </div>
+                    {(removeAvatar || removeBanner || resetProfile) && <p role='status' className='text-xs text-theme-highlight'>{t('admin.profileChangesPending')}</p>}
+                </fieldset>
                 <fieldset className='grid min-w-0 gap-x-4 gap-y-1 border border-theme-border/20 px-3 pb-3 pt-1 sm:grid-cols-2'>
                     <legend className='px-2 text-xs uppercase tracking-[0.2em] text-theme-muted'>
                         {t('admin.flagsTitle')}
                     </legend>
-                    {flagsList.map(([name, flag]) => (
+                    {flagsList.filter(([, flag]) => !isSelf || (flag !== UserFlags.ADMIN && flag !== UserFlags.DISABLED)).map(([name, flag]) => (
                         <Checkbox
                             key={name}
                             className='min-h-10 w-full'
@@ -156,16 +188,6 @@ const UserEditor = ({
                     </p>
                 </fieldset>
                 {hasFlag(flags, UserFlags.DISABLED) && <p className='text-xs text-theme-dim'>{t('admin.disableHelp')}</p>}
-                {hasFlag(flags, UserFlags.DISABLED) && String(actor?.id) === String(user.id) && (
-                    <p role='status' className='text-xs text-red-400'>
-                        {t('admin.selfDisableWarning')}
-                    </p>
-                )}
-                {removesOwnAccess && (
-                    <p role='status' className='text-xs text-theme-highlight'>
-                        {t('admin.selfDemoteWarning')}
-                    </p>
-                )}
                 {error && (
                     <p role='alert' className='border border-red-400/30 p-3 text-sm text-red-400'>
                         {translateError(error)}
@@ -175,7 +197,7 @@ const UserEditor = ({
             <div className='grid shrink-0 grid-cols-2 gap-3 border-t border-theme-border/20 bg-theme-surface p-4 pb-[max(1rem,env(safe-area-inset-bottom))]'>
                 <Button
                     type='submit'
-                    disabled={isPending || !isDirty}
+                    disabled={isPending || !isDirty || removesOwnAccess}
                     className='min-h-10 border border-theme-accent bg-theme-accent px-3 py-2 text-xs text-theme-surface hover:bg-transparent hover:text-theme-highlight focus-visible:ring-theme-accent'
                 >
                     <ScrambleText

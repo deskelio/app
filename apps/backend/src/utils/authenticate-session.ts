@@ -37,8 +37,13 @@ export const authenticateSession = async (token: string) => {
     }
 
     const session = await AuthService.findSession(payload.userId, payload.jti, token);
-    if (!session || session.expiresAt <= new Date()) {
+    const now = new Date();
+    if (!session || session.expiresAt <= now) {
         throw new HttpUnauthorizedError('SESSION_EXPIRED');
+    }
+
+    if (!session.lastActiveAt || now.getTime() - session.lastActiveAt.getTime() >= 60_000) {
+        await AuthService.recordSessionActivity([session.id], now);
     }
 
     return { user, session };

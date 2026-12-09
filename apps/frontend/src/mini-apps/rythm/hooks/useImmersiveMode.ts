@@ -15,7 +15,10 @@ export const useImmersiveMode = () => {
     }
 
     const toggle = () => {
-        if (requested.current) { leave(); return; }
+        if (requested.current) {
+            leave();
+            return;
+        }
         requested.current = true;
         setImmersive(true);
         root.current?.requestFullscreen?.().catch(() => {});

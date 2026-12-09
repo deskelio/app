@@ -1,10 +1,10 @@
 import { api } from '@/utils/axios'
 import type { ApiResponse } from '@/types/api'
 import type { User } from '@/types/user'
-import type { SiteStatus, SiteStatusUpdate } from '@deskelio/shared'
+import type { MonitoringMetrics, MaintenanceState, MaintenanceUpdate } from '@deskelio/shared'
 import { Gateway } from '@/utils/gateway'
 
-export type AdminUserUpdate = Partial<Pick<User, 'username' | 'displayName' | 'flags'>>;
+export type AdminUserUpdate = Partial<Pick<User, 'username' | 'displayName' | 'flags'>> & Partial<Record<'avatar' | 'banner' | 'bio' | 'pronouns', null>> & { primaryColor?: '#5865f2' };
 
 export type UserStatus = 'all' | 'active' | 'disabled';
 
@@ -23,9 +23,13 @@ export interface UserSearchResponse extends ApiResponse<AdminUser[]> {
 }
 
 export class AdminAPI {
-    static async updateSite(payload: SiteStatusUpdate) {
-        const res = await api.patch<ApiResponse<SiteStatus>>('/admin/site', payload);
-        Gateway.applySiteStatus(res.data);
+    static async monitoring(signal?: AbortSignal) {
+        return await api.get<ApiResponse<MonitoringMetrics>>('/admin/monitoring', { signal });
+    }
+
+    static async updateMaintenance(payload: MaintenanceUpdate) {
+        const res = await api.patch<ApiResponse<MaintenanceState>>('/admin/maintenance', payload);
+        Gateway.applyMaintenance(res.data);
         return res;
     }
 

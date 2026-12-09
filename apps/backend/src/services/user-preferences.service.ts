@@ -10,7 +10,9 @@ type UploadedFiles = Express.Multer.File[] | Record<string, Express.Multer.File[
 export class UserPreferencesService {
     static async update(userId: string, input: UpdateUserPreferencesInput, uploads?: UploadedFiles) {
         const files = uploads && !Array.isArray(uploads) ? uploads : {};
-        if (Object.values(files).some((items) => items.length > 0)) await UserService.assertCanUseImages(userId);
+        if (Object.values(files).some((items) => items.length > 0)) {
+            await UserService.assertCanUseImages(userId);
+        }
 
         const preferences = {
             ...input,
@@ -31,7 +33,9 @@ export class UserPreferencesService {
 
         try {
             for (const widget of widgets) {
-                if (widget.image) await imageExists(widget.image);
+                if (widget.image) {
+                    await imageExists(widget.image);
+                }
             }
 
             for (const [index, widget] of pendingImages.entries()) {
@@ -67,9 +71,13 @@ export class UserPreferencesService {
 
         await Promise.all([...replacedImages].map(async (id) => {
             try {
-                if (!(await UserService.isImageReferenced(id))) await removeImage(id);
+                if (!(await UserService.isImageReferenced(id))) {
+                    await removeImage(id);
+                }
             } catch (error) {
-                if (error.code !== 'ENOENT') console.error('Wallpaper cleanup:', error);
+                if (error.code !== 'ENOENT') {
+                    console.error('Wallpaper cleanup:', error);
+                }
             }
         }));
 

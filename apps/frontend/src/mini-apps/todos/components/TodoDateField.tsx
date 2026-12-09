@@ -4,13 +4,13 @@ import TextInput from '@/components/common/TextInput'
 import { cn } from '@/utils/cn'
 import dayjs from '@/utils/date'
 
-type Props = {
+interface Props {
     label?: string;
     value: string;
     disabled: boolean;
     invalid: boolean;
     onChange: (value: string) => void;
-};
+}
 
 const TodoDateField = ({ label, value, disabled, invalid, onChange }: Props) => {
     const { t } = useTranslation(['todos', 'translation']);

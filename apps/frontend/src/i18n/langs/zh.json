@@ -1,4 +1,7 @@
 {
+  "userProfile": {
+    "online": "在线"
+  },
   "common": {
     "email": "电子邮箱",
     "saveChanges": "保存更改",

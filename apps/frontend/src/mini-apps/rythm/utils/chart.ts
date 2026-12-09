@@ -14,20 +14,20 @@ export type Judgment = 'perfect' | 'good' | 'miss';
 
 export type RythmRank = 'SSS' | 'SS' | 'S' | 'A' | 'B' | 'C' | 'D';
 export type RythmPhase = 'menu' | 'playing' | 'paused' | 'finished' | 'failed';
-export type RythmStats = {
+export interface RythmStats {
     combo: number;
     bestCombo: number;
     perfect: number;
     good: number;
     miss: number;
     health: number
-};
+}
 
-export type Note = {
+export interface Note {
     cell: number;
     time: number;
     accent: boolean
-};
+}
 
 export const maxHealth = 100;
 export const initialStats: RythmStats = {
@@ -99,24 +99,24 @@ export const judgeNote = (note: Note, time: number, aimed: boolean, window: numb
     }
 }
 
-export type Onset = {
+export interface Onset {
     time: number;
     strength: number;
     kick?: boolean;
-};
+}
 
-type AudioFrame = {
+interface AudioFrame {
     rms: number;
     bassRms: number;
     flux: number;
     bassFlux: number
-};
+}
 
-export type AudioAnalysis = {
+export interface AudioAnalysis {
     duration: number;
     onsets: Onset[];
     approximate: boolean
-};
+}
 
 const density = {
     easy: { spacing: 0.45, burstGap: 0.24, threshold: 0.22, burstStrength: 0.68, burstSize: 2, window: 0.175, maxJump: 1 },
@@ -267,7 +267,9 @@ const createBaseChart = (analysis: AudioAnalysis, difficulty: keyof typeof densi
     const markers: Onset[] = [];
 
     for (const onset of analysis.onsets) {
-        if (priority(onset) < threshold) continue;
+        if (priority(onset) < threshold) {
+            continue;
+        }
 
         const last = markers.at(-1);
         if (!last || onset.time - last.time >= spacing) {
@@ -280,7 +282,9 @@ const createBaseChart = (analysis: AudioAnalysis, difficulty: keyof typeof densi
     if (!analysis.approximate) {
         const preferred = [...analysis.onsets.filter(({ kick }) => kick), ...analysis.onsets.filter(({ kick }) => !kick)];
         for (const onset of preferred) {
-            if (priority(onset) < burstStrength) continue;
+            if (priority(onset) < burstStrength) {
+                continue;
+            }
 
             let lo = 0;
             let hi = markers.length;
@@ -295,7 +299,9 @@ const createBaseChart = (analysis: AudioAnalysis, difficulty: keyof typeof densi
 
             const left = markers[lo - 1];
             const right = markers[lo];
-            if ((left && onset.time - left.time < minBurstGap) || (right && right.time - onset.time < minBurstGap)) continue;
+            if ((left && onset.time - left.time < minBurstGap) || (right && right.time - onset.time < minBurstGap)) {
+                continue;
+            }
 
             let run = 1;
             for (let i = lo - 1, time = onset.time; i >= 0 && time - markers[i].time < spacing; i--) {
@@ -396,7 +402,9 @@ export const createAudioChart = (analysis: AudioAnalysis, difficulty: Difficulty
     let extra = 0;
     for (const onset of offbeats) {
         const time = intro + onset.time / playbackRate;
-        if (time < intro || time >= musicEnd) continue;
+        if (time < intro || time >= musicEnd) {
+            continue;
+        }
 
         let lo = 0;
         let hi = notes.length;
@@ -407,12 +415,15 @@ export const createAudioChart = (analysis: AudioAnalysis, difficulty: Difficulty
                 lo = mid + 1;
             } else {
                 hi = mid
-            };
+            }
+            ;
         }
 
         const left = notes[lo - 1];
         const right = notes[lo];
-        if ((left && time - left.time < travelTime(0)) || (right && right.time - time < travelTime(0))) continue;
+        if ((left && time - left.time < travelTime(0)) || (right && right.time - time < travelTime(0))) {
+            continue;
+        }
 
         let bestCell = -1;
         let bestWeight = -Infinity;
@@ -420,7 +431,9 @@ export const createAudioChart = (analysis: AudioAnalysis, difficulty: Difficulty
             const cell = (extra * 5 + offset) % 9;
             const from = left ? travel(left.cell, cell) : 0;
             const to = right ? travel(cell, right.cell) : 0;
-            if ((!from && !to) || (left && time - left.time < travelTime(from)) || (right && right.time - time < travelTime(to))) continue;
+            if ((!from && !to) || (left && time - left.time < travelTime(from)) || (right && right.time - time < travelTime(to))) {
+                continue;
+            }
 
             const anchor = left ?? right;
             const dx = anchor ? Math.abs(anchor.cell % 3 - cell % 3) : 0;

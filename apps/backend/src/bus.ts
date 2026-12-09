@@ -7,6 +7,7 @@ export type ServiceEvent =
     | { type: 'NOTIFICATIONS_CHANGED'; userId: string }
     | { type: 'SESSIONS_CHANGED'; userId: string }
     | { type: 'USER_CHANGED'; userId: string }
+    | { type: 'PRESENCE_CHANGED'; userId: string }
     | { type: 'PROFILE_PERMISSIONS_CHANGED'; userId: string }
     | { type: 'SESSION_REVOKED'; userId: string; sessionId?: string; code?: SessionRevocationCode };
 

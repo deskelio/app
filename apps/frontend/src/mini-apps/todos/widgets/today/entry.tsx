@@ -44,7 +44,9 @@ export default function TodayTasksWidget({ compact, editing, preview }: WidgetVi
         const timer = window.setInterval(refreshDay, 30_000);
         document.addEventListener('visibilitychange', refreshDay);
         const unsubscribe = Gateway.onDispatch((packet) => {
-            if (packet.t === 'TODO_LIST_INVALIDATED' || packet.t === 'READY') setRevision((value) => value + 1);
+            if (packet.t === 'TODO_LIST_INVALIDATED' || packet.t === 'READY') {
+                setRevision((value) => value + 1);
+            }
         });
         const unsubscribeTopic = Gateway.subscribeTopic('todo-changes');
         return () => { clearInterval(timer); document.removeEventListener('visibilitychange', refreshDay); unsubscribe(); unsubscribeTopic(); };
@@ -56,7 +58,11 @@ export default function TodayTasksWidget({ compact, editing, preview }: WidgetVi
             if (controller.signal.aborted) return;
             setResult({ ...data, userId, day: range.start });
             setFailed(false);
-        }).catch(() => { if (!controller.signal.aborted) setFailed(true); });
+        }).catch(() => {
+            if (!controller.signal.aborted) {
+                setFailed(true);
+            }
+        });
         return () => controller.abort();
     }, [preview, userId, range, revision]);
 
@@ -80,15 +86,26 @@ export default function TodayTasksWidget({ compact, editing, preview }: WidgetVi
             const { data } = await TodoAPI.update(id, { isCompleted: !todo.isCompleted });
             if (mounted.current) {
                 setResult((previous) => {
-                    if (!previous || previous.userId !== userId) return previous;
+                    if (!previous || previous.userId !== userId) {
+                        return previous;
+                    }
                     const old = previous.items.find((item) => item.id === id);
                     return { ...previous, items: previous.items.map((item) => item.id === id ? data : item),
                         remaining: previous.remaining + (!old || old.isCompleted === data.isCompleted ? 0 : data.isCompleted ? -1 : 1) };
                 });
                 setRevision((value) => value + 1);
             }
-        } catch { if (mounted.current) setMutationFailed(true); }
-        finally { lock.current = false; if (mounted.current) setPending(null); }
+        } catch {
+            if (mounted.current) {
+                setMutationFailed(true);
+            }
+        }
+        finally {
+            lock.current = false;
+            if (mounted.current) {
+                setPending(null);
+            }
+        }
     };
 
     return <section className='flex h-full min-h-0 min-w-0 flex-col overflow-hidden border border-theme-border/30 bg-theme-surface/95'>
@@ -100,7 +117,7 @@ export default function TodayTasksWidget({ compact, editing, preview }: WidgetVi
             </div>
             <span className='flex min-w-7 items-center justify-center border border-theme-border/30 px-2 py-1 text-xs tabular-nums text-theme-highlight'>{remaining ?? '…'}</span>
         </header>
-        <motion.div layoutScroll className='min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain p-2'>
+        <motion.div layoutScroll className='min-h-0 flex-1 touch-auto overflow-y-auto overscroll-y-contain p-2'>
             {failed && !preview && <button type='button' data-widget-interactive disabled={editing}
                 onClick={() => { setFailed(false); setRevision((value) => value + 1); }}
                 className='mb-2 flex min-h-9 items-center gap-2 px-2 text-left text-xs text-red-400'><LuRefreshCw aria-hidden size={14} />{t('widgets.retry')}</button>}
@@ -129,7 +146,11 @@ export default function TodayTasksWidget({ compact, editing, preview }: WidgetVi
             <span className='text-[10px] text-theme-muted'>{t('widgets.remainingTasks', { count: remaining ?? 0 })}</span>
             {preview ? <span className='flex items-center gap-1 text-[10px] text-theme-highlight'>{t('widgets.openTasks')}<LuArrowUpRight aria-hidden size={12} /></span>
                 : <Link to='/apps/todos' data-widget-interactive aria-disabled={editing} tabIndex={editing ? -1 : undefined}
-                    onClick={(event) => { if (editing) event.preventDefault(); }}
+                    onClick={(event) => {
+                        if (editing) {
+                            event.preventDefault();
+                        }
+                    }}
                     className={`flex min-h-7 items-center gap-1 text-[10px] text-theme-highlight hover:underline ${editing ? 'opacity-40' : ''}`}>
                     {t('widgets.openTasks')}<LuArrowUpRight aria-hidden size={12} />
                 </Link>}

@@ -5,12 +5,13 @@ import { UserGatewayHandler } from './handlers/user.handler'
 import { TodoGatewayHandler } from './handlers/todo.handler'
 import { DevicesGatewayHandler } from './handlers/devices.handler'
 import { NotificationGatewayHandler } from './handlers/notification.handler'
+import { PresenceGatewayHandler } from './handlers/presence.handler'
 
 export class GatewayDispatcher {
     private readonly handlers: GatewayHandler[];
     private readonly routes = new Map<ServiceEvent['type'], GatewayHandler[]>();
     private readonly context: GatewayHandlerContext;
-    private readonly subscriptions = new Map<string, (session: GatewaySession) => void | Promise<void>>();
+    private readonly subscriptions = new Map<string, (session: GatewaySession) => void | boolean | Promise<void | boolean>>();
     private readonly unsubscribeEvents: () => void;
     private readonly onServiceEvent = (change: ServiceEvent) => this.dispatch(change);
 
@@ -20,7 +21,8 @@ export class GatewayDispatcher {
         new UserGatewayHandler(context),
         new TodoGatewayHandler(),
         new DevicesGatewayHandler(context),
-        new NotificationGatewayHandler()
+        new NotificationGatewayHandler(),
+        new PresenceGatewayHandler()
     ]) {
         this.context = context;
         this.handlers = handlers;
@@ -80,7 +82,10 @@ export class GatewayDispatcher {
         }
 
         session.subscribe(topic);
-        await subscribe(session);
+        if (await subscribe(session) === false) {
+            session.unsubscribe(topic);
+            return false;
+        }
 
         return true;
     }
@@ -140,10 +145,11 @@ export class GatewayDispatcher {
             }
 
             for (const handler of handlers) {
-                // Keep identity/permission updates and revocations working during maintenance.
                 if (this.context.canUseApplication?.(session) === false
                     && !(handler instanceof UserGatewayHandler && change.userId === session.userId)
-                    && change.type !== 'SESSION_REVOKED') continue;
+                    && change.type !== 'SESSION_REVOKED') {
+                    continue;
+                }
                 handler.onChange(session, change);
             }
         }
