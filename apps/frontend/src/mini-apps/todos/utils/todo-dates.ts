@@ -6,7 +6,12 @@ export const localDateKey = (date: Date): string => {
     return value.isValid() ? value.format('YYYY-MM-DD') : 'unknown';
 };
 
-export interface TodoDateGroup { key: string; date: Date; todos: Todo[] }
+export interface TodoDateGroup {
+    key: string;
+    date: Date;
+    todos: Todo[];
+}
+
 export type TodoDateSection = 'overdue' | 'today' | 'tomorrow' | 'past' | 'upcoming' | 'undated';
 
 export const groupTodosByDate = (todos: Todo[]) => {

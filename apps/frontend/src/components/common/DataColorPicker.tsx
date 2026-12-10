@@ -2,11 +2,17 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuCheck, LuPalette } from 'react-icons/lu'
 
-interface HSV { h: number; s: number; v: number }
+interface HSV {
+    h: number;
+    s: number;
+    v: number;
+}
+
 interface Props {
     id: string; label: string; value: string; onChange: (value: string) => void; disabled?: boolean;
     suggestions?: { label: string; colors: string[] }[];
 }
+
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 
 function fromHex(hex: string): HSV {

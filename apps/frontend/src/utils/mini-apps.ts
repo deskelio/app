@@ -9,7 +9,9 @@ export interface AppManifest {
     requiredFlags?: number;
 }
 
-interface AppUser { flags: number }
+interface AppUser {
+    flags: number;
+}
 
 export const canAccessApp = (app: Pick<AppManifest, 'requiredFlags'>, user: AppUser | null): boolean =>
     !!user && !hasFlag(user.flags, UserFlags.DISABLED) && hasFlag(user.flags, app.requiredFlags ?? 0);

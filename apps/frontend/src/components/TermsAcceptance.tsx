@@ -6,7 +6,10 @@ import LoadingState from './LoadingState'
 
 const TermsContent = lazy(() => import('./TermsContent'));
 
-interface Props { checked: boolean; onChange: (checked: boolean) => void }
+interface Props {
+    checked: boolean;
+    onChange: (checked: boolean) => void;
+}
 
 const TermsAcceptance = ({ checked, onChange }: Props) => {
     const { t } = useTranslation();

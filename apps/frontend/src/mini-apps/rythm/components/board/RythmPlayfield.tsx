@@ -14,7 +14,10 @@ interface Bounds {
     height: number;
 }
 
-export interface RythmPlayfieldControls { update: (bounds: Bounds, remaining: number, timer: number) => void }
+export interface RythmPlayfieldControls {
+    update: (bounds: Bounds, remaining: number, timer: number) => void;
+}
+
 const corners = [
     'left-0 top-0 border-l-2 border-t-2',
     'right-0 top-0 border-r-2 border-t-2',

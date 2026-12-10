@@ -9,7 +9,12 @@ import FormActionsSection from '@/components/forms/FormActionsSection'
 import { AdminAPI } from '../api/AdminAPI'
 import { cn } from '@/utils/cn'
 
-interface FormProps { site: MaintenanceState; pending: boolean; save: (patch: MaintenanceUpdate) => Promise<void> }
+interface FormProps {
+    site: MaintenanceState;
+    pending: boolean;
+    save: (patch: MaintenanceUpdate) => Promise<void>;
+}
+
 const panelClass = 'min-w-0 space-y-4 border border-theme-border/20 bg-theme-surface/25 p-4';
 
 function MaintenanceForm({ site, pending, save }: FormProps) {

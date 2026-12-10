@@ -1,7 +1,12 @@
 import { getHomeWidgetKind, getHomeWidgetLimit, homeGridLimit, isHomeWidget, type HomeWidgetId, type HomeGridField, type HomeGridLayout, type HomeTileId, type HomeTileSlot } from '@deskelio/shared'
 
 export const gridGap = 8;
-export interface HomeWidgetDimensions { widgetWidth?: number; widgetHeight?: number }
+
+export interface HomeWidgetDimensions {
+    widgetWidth?: number;
+    widgetHeight?: number;
+}
+
 export interface HomeGridSize { columns: number; rows: number;
     widgets?: Partial<Record<HomeWidgetId, HomeWidgetDimensions>> }
 export type HomeCell = Pick<HomeTileSlot, 'page' | 'row' | 'column'>;
@@ -56,7 +61,9 @@ const fits = (slot: HomeTileSlot, grid: HomeGridSize) => {
         slot.column + width <= grid.columns && slot.row + height <= grid.rows;
 };
 
-export interface PlacementBudget { remaining: number }
+export interface PlacementBudget {
+    remaining: number;
+}
 
 export const moveHomeTile = (layout: HomeGridLayout, id: HomeTileId, target: HomeCell, grid: HomeGridSize,
     budget: PlacementBudget = { remaining: 10_000 }): HomeGridLayout | null => {

@@ -10,7 +10,10 @@ import { useUnsavedChangesGuard } from '@/contexts/UnsavedChangesContext'
 import { AppNavigationProvider, useAppNavigation } from '@/contexts/AppNavigationContext'
 import Button from '@/components/common/Button'
 
-export interface HomeEditingOutlet { homeEditing: boolean; setHomeEditing: (editing: boolean) => void }
+export interface HomeEditingOutlet {
+    homeEditing: boolean;
+    setHomeEditing: (editing: boolean) => void;
+}
 
 const AuthWorkspace = () => {
     const location = useLocation();

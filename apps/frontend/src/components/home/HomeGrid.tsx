@@ -11,7 +11,10 @@ import type { HomeGridSize } from '@/utils/layout'
 import type { HomeContentProps, HomeSettingsSection } from '@/components/HomeContent'
 import { widgetDragType, type WidgetAddition } from '@/utils/widgets'
 
-export interface HomeGridHandle { addWidget: (kind: HomeWidgetKind) => void; clearCatalogPreview: () => void }
+export interface HomeGridHandle {
+    addWidget: (kind: HomeWidgetKind) => void;
+    clearCatalogPreview: () => void;
+}
 
 export type HomeGridProps = HomeContentProps & {
     field: HomeGridField;

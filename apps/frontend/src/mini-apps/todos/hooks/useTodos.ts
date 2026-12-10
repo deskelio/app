@@ -6,7 +6,13 @@ import { getApiErrorCode } from '@/utils/api-error'
 import type { Todo } from '@deskelio/shared'
 
 const emptyPage = (): TodoPage => ({ data: [], meta: { page: 1, limit: 50, total: 0, totalPages: 1 } });
-interface Result { userId: string; key: string; value: TodoPage; loadedPages: number; error: string | null }
+interface Result {
+    userId: string;
+    key: string;
+    value: TodoPage;
+    loadedPages: number;
+    error: string | null;
+}
 
 export const useTodos = () => {
     const userId = useGateway((state) => state.user?.id);

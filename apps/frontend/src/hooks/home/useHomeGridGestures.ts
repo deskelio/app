@@ -1,7 +1,13 @@
 import { useEffect, useEffectEvent, useRef, type PointerEvent, type RefObject } from 'react'
 import { holdDuration, type HomeScrollRef, type TileGesture } from './shared'
 
-interface BackgroundPress { pointer: number; x: number; y: number; held: boolean; timer: ReturnType<typeof setTimeout> }
+interface BackgroundPress {
+    pointer: number;
+    x: number;
+    y: number;
+    held: boolean;
+    timer: ReturnType<typeof setTimeout>;
+}
 
 export function useHomeGridGestures({ scroll, gesture, resizing, suppressClickUntil: suppressClickUntilRef, customizing, blocked, catalogOpen,
     floating, setCustomizing, exitCustomization, endResize, finishDrag }: {

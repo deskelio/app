@@ -9,7 +9,12 @@ import ProfileImage from '@/components/profile/ProfileImage'
 import { getWallpaperUrl } from '@/utils/wallpaper'
 import ProfileImageMenu from './ProfileImageMenu'
 
-interface ImageDraft { file: File | null; crop?: ImageCrop; onChoose: () => void; onRemove: () => void }
+interface ImageDraft {
+    file: File | null;
+    crop?: ImageCrop;
+    onChoose: () => void;
+    onRemove: () => void;
+}
 
 function EditableProfileImage({ kind, user, draft, verified, pending }: {
     kind: 'avatar' | 'banner'; user: Profile; draft: ImageDraft; verified: boolean; pending: boolean;

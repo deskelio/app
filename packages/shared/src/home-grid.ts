@@ -15,7 +15,16 @@ export type HomeWidgetKind = BuiltinWidgetKind | `${MiniAppId}.${string}`;
 export type HomeWidgetId = HomeWidgetKind | `${HomeWidgetKind}:${string}`;
 export type HomeTileId = HomeAppPath | HomeWidgetId;
 export type HomeGridField = (typeof homeGridFields)[number];
-export interface HomeTileSlot { id: HomeTileId; page: number; row: number; column: number; widgetWidth?: number; widgetHeight?: number }
+
+export interface HomeTileSlot {
+    id: HomeTileId;
+    page: number;
+    row: number;
+    column: number;
+    widgetWidth?: number;
+    widgetHeight?: number;
+}
+
 export type HomeGridLayout = HomeTileSlot[];
 
 export function getHomeWidgetKind(id: unknown): HomeWidgetKind | null {

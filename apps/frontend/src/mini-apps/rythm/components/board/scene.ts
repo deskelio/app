@@ -45,10 +45,16 @@ const createBoardCamera = (aspect = 1) => {
     const camera = new PerspectiveCamera(fieldOfView(aspect), aspect, 0.1, 60);
     camera.position.z = focal;
     camera.updateMatrixWorld();
+    
     return camera;
 };
 
-interface ScenePalette { page: string; border: string; muted: string; text: string }
+interface ScenePalette {
+    page: string;
+    border: string;
+    muted: string;
+    text: string;
+}
 
 const world = (x: number, y: number, z = 0) => new Vector3(x - 0.5, 0.5 - y, z);
 const laneCenter = (cell: number) => {

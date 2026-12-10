@@ -1,4 +1,8 @@
-export interface Point { x: number; y: number }
+export interface Point {
+    x: number;
+    y: number;
+}
+
 export const margin = 0.223835;
 export const cursorScale = 1.2075;
 export const focal = 2.5;

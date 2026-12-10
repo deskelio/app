@@ -5,9 +5,24 @@ import { hasFlag, UserFlags, getHomeWidgetKind, getHomeWidgetCountLimit, type Ho
 import i18n from '@/i18n'
 import { getAppDefinition, canAccessApp } from './mini-apps'
 
-export interface WidgetAddition { widget: HomeWidget; field: HomeGridField; layout: HomeGridLayout }
-export interface WidgetDropPoint { x: number; y: number }
-export interface WidgetViewProps { widget: HomeWidget; compact: boolean; editing: boolean; preview?: boolean }
+export interface WidgetAddition {
+    widget: HomeWidget;
+    field: HomeGridField;
+    layout: HomeGridLayout;
+}
+
+export interface WidgetDropPoint {
+    x: number;
+    y: number;
+}
+
+export interface WidgetViewProps {
+    widget: HomeWidget;
+    compact: boolean;
+    editing: boolean;
+    preview?: boolean;
+}
+
 export interface WidgetManifest {
     id: string;
     name: { en: string } & Partial<Record<Language, string>>;
@@ -16,6 +31,7 @@ export interface WidgetManifest {
     maxInstances?: 1;
     resizable?: boolean;
 }
+
 export interface WidgetDefinition {
     kind: HomeWidgetKind;
     owner?: string;
@@ -33,6 +49,7 @@ const builtins: WidgetDefinition[] = [
     { kind: 'weather', capabilities: { configurable: true, resizable: true }, Icon: LuCloudSun, name: () => i18n.t('home.weather'), description: () => i18n.t('home.widgetDescriptions.weather'), limit: getHomeWidgetCountLimit('weather') },
     { kind: 'image', capabilities: { configurable: true, resizable: true }, Icon: LuImage, name: () => i18n.t('home.image'), description: () => i18n.t('home.widgetDescriptions.image'), limit: getHomeWidgetCountLimit('image') }
 ];
+
 const manifests = import.meta.glob<WidgetManifest>('../mini-apps/*/widgets/*/manifest.ts', { eager: true, import: 'default' });
 const entries = import.meta.glob<{ default: ComponentType<WidgetViewProps> }>('../mini-apps/*/widgets/*/entry.tsx');
 const extensions: WidgetDefinition[] = Object.entries(manifests).map(([file, manifest]) => {
@@ -45,6 +62,7 @@ const extensions: WidgetDefinition[] = Object.entries(manifests).map(([file, man
     return { kind, owner, capabilities: { configurable: false, resizable: manifest.resizable ?? true }, Icon: manifest.Icon, name: () => localized(manifest.name),
         description: () => localized(manifest.description), limit: getHomeWidgetCountLimit(kind), Component: lazy(entry) };
 });
+
 export const widgetDefinitions = [...builtins, ...extensions];
 if (new Set(widgetDefinitions.map(({ kind }) => kind)).size !== widgetDefinitions.length) {
     throw new Error('Duplicate widget kind');

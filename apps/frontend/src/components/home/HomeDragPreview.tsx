@@ -2,7 +2,11 @@ import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useReducedMotion, type MotionValue } from 'motion/react'
 import type { HomeTileId } from '@deskelio/shared'
 
-export interface Floating { id: HomeTileId; bounds: DOMRect; preview: HTMLElement }
+export interface Floating {
+    id: HomeTileId;
+    bounds: DOMRect;
+    preview: HTMLElement;
+}
 
 interface Props {
     floating: Floating | null;

@@ -2,7 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { homeWallpaperFields, type HomeWallpaperField, type UserPreferences } from '@deskelio/shared'
 import { getWallpaperUrl } from '@/utils/wallpaper'
 
-interface ImageDraft { id: string | null; file: File | null; preview: string | null }
+interface ImageDraft {
+    id: string | null;
+    file: File | null;
+    preview: string | null;
+}
+
 type Images = Record<HomeWallpaperField, ImageDraft>;
 const fromPreferences = (preferences: Readonly<UserPreferences>) => Object.fromEntries(
     homeWallpaperFields.map((field) => [field, { id: preferences[field], file: null, preview: null }])
@@ -22,25 +27,30 @@ export const useWallpaperDraft = (preferences: Readonly<UserPreferences>) => {
             urls.current.delete(url);
         }
     };
+
     const select = (field: HomeWallpaperField, file: File) => {
         release(images[field].preview);
         const preview = URL.createObjectURL(file);
         urls.current.add(preview);
         setImages((previous) => ({ ...previous, [field]: { ...previous[field], file, preview } }));
     };
+
     const remove = (field: HomeWallpaperField) => {
         release(images[field].preview);
         setImages((previous) => ({ ...previous, [field]: { id: null, file: null, preview: null } }));
     };
+
     const cancel = (field: HomeWallpaperField) => {
         release(images[field].preview);
         setImages((previous) => ({ ...previous, [field]: { ...previous[field], file: null, preview: null } }));
     };
+
     const reset = (next: Readonly<UserPreferences>) => {
         for (const url of urls.current) URL.revokeObjectURL(url);
         urls.current.clear();
         setImages(fromPreferences(next));
     };
+    
     return {
         images, select, remove, cancel, reset,
         source: (field: HomeWallpaperField) => images[field].preview ?? getWallpaperUrl(images[field].id),

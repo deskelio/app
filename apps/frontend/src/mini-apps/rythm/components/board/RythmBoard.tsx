@@ -6,7 +6,10 @@ import { boardCell, boardPointFromViewport, cellCenter } from './board-math'
 import type { createBoard } from './scene'
 import RythmPlayfield, { type RythmPlayfieldControls } from './RythmPlayfield'
 
-export interface RythmBoardControls { lockPointer: () => void; releasePointer: () => void }
+export interface RythmBoardControls {
+    lockPointer: () => void;
+    releasePointer: () => void;
+}
 
 interface Props {
     ref?: React.Ref<RythmBoardControls>;

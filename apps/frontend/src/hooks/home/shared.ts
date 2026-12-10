@@ -2,8 +2,16 @@ import type { RefObject } from 'react'
 import type { HomeGridLayout, HomeTileId } from '@deskelio/shared'
 import type { HomeCell, HomeGridSize } from '@/utils/layout'
 
-export interface Placement { target: HomeCell; next: HomeGridLayout }
-export interface HomeCellBounds { bounds: DOMRect; scale: number }
+export interface Placement {
+    target: HomeCell;
+    next: HomeGridLayout;
+}
+
+export interface HomeCellBounds {
+    bounds: DOMRect;
+    scale: number;
+}
+
 export type HomeScrollRef = RefObject<HTMLDivElement | null>;
 
 export interface TileGesture {
