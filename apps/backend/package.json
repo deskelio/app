@@ -7,7 +7,7 @@
 	"type": "module",
 	"scripts": {
 		"dev": "tsx watch src/app.ts",
-		"build": "node --input-type=module -e \"import { rmSync } from 'node:fs'; rmSync('build', { recursive: true, force: true });\" && tsc -p tsconfig.json && tsc-alias -p tsconfig.json --resolve-full-paths --resolve-full-extension .js",
+		"build": "tsc --noEmit -p tsconfig.json && tsup",
 		"start": "node build/app.js",
 		"db:migrate:prod": "typeorm migration:run -d build/db.js",
 		"db:migrate": "tsx ./node_modules/typeorm/cli.js migration:run -d src/db.ts",
@@ -16,8 +16,7 @@
 		"db:restart": "docker compose restart db",
 		"db:logs": "docker compose logs -f db",
 		"db:remove": "docker compose down",
-		"test": "vitest run",
-		"test:watch": "vitest"
+		"test": "vitest run"
 	},
 	"dependencies": {
 		"@deskelio/shared": "workspace:*",
@@ -41,6 +40,7 @@
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
+		"@swc/core": "^1.16.30",
 		"@types/bcrypt": "^6.0.0",
 		"@types/cookie-parser": "^1.4.10",
 		"@types/cors": "^2.8.19",
@@ -52,6 +52,7 @@
 		"@types/proxy-addr": "^2.0.3",
 		"@types/ws": "^8.18.2",
 		"tsc-alias": "^1.9.12",
+		"tsup": "^9.0.0",
 		"tsx": "^4.23.15",
 		"typescript": "^7.0.2",
 		"vitest": "^5.1.2"

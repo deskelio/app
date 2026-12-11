@@ -1,27 +1,25 @@
-import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router'
 import LoadingState from './components/LoadingState'
 import GuestLayout from './layouts/GuestLayout'
-
 import SessionLayout from './layouts/SessionLayout'
 import UnsavedChangesGuard from './components/UnsavedChangesGuard'
-
 import { ErrorScreen } from './components/ErrorBoundary'
 
-const AuthLayout = lazy(() => import('./layouts/AuthLayout'));
-const AuthPage = lazy(() => import('./pages/AuthPage'));
-const AccountTokenPage = lazy(() => import('./pages/AccountTokenPage'));
-const HomePage = lazy(() => import('./pages/HomePage'));
-const AppLoader = lazy(() => import('./components/AppLoader'));
+const loadAuthPage = async () => ({ Component: (await import('./pages/AuthPage')).default });
+const loadAccountPage = (key: string) => async () => {
+    const { default: AccountTokenPage } = await import('./pages/AccountTokenPage');
+    return { Component: () => <AccountTokenPage key={key} /> };
+};
 
 const router = createBrowserRouter([
     {
         element: <UnsavedChangesGuard><SessionLayout /></UnsavedChangesGuard>,
         errorElement: <ErrorScreen />,
+        HydrateFallback: LoadingState,
         children: [
-            { path: '/account/forgot', element: <Suspense fallback={<LoadingState />}><AccountTokenPage key='forgot' /></Suspense> },
-            { path: '/account/reset', element: <Suspense fallback={<LoadingState />}><AccountTokenPage key='reset' /></Suspense> },
-            { path: '/account/verify', element: <Suspense fallback={<LoadingState />}><AccountTokenPage key='verify' /></Suspense> },
+            { path: '/account/forgot', lazy: loadAccountPage('forgot') },
+            { path: '/account/reset', lazy: loadAccountPage('reset') },
+            { path: '/account/verify', lazy: loadAccountPage('verify') },
             {
                 path: '/auth',
                 element: <GuestLayout />,
@@ -32,25 +30,25 @@ const router = createBrowserRouter([
                     },
                     {
                         path: 'login',
-                        element: <Suspense fallback={<LoadingState />}><AuthPage /></Suspense>
+                        lazy: loadAuthPage
                     },
                     {
                         path: 'register',
-                        element: <Suspense fallback={<LoadingState />}><AuthPage /></Suspense>
+                        lazy: loadAuthPage
                     }
                 ]
             },
             {
                 path: '/',
-                element: <Suspense fallback={<LoadingState />}><AuthLayout /></Suspense>,
+                lazy: async () => ({ Component: (await import('./layouts/AuthLayout')).default }),
                 children: [
                     {
                         path: '/',
-                        element: <Suspense fallback={<LoadingState />}><HomePage /></Suspense>
+                        lazy: async () => ({ Component: (await import('./pages/HomePage')).default })
                     },
                     {
                         path: 'apps/:appId/*',
-                        element: <Suspense fallback={<LoadingState />}><AppLoader /></Suspense>
+                        lazy: async () => ({ Component: (await import('./components/AppLoader')).default })
                     }
                 ]
             },

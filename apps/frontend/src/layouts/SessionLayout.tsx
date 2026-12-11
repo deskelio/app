@@ -83,7 +83,9 @@ const SessionLayout = () => {
     if (site.maintenance.enabled && !isAdmin && !isAuthRoute) {
         return (
             <SiteShell>
-                <Suspense fallback={<LoadingState />}><MaintenancePage /></Suspense>
+                <Suspense fallback={<LoadingState />}>
+                    <MaintenancePage />
+                </Suspense>
             </SiteShell>
         );
     }
@@ -94,7 +96,9 @@ const SessionLayout = () => {
                 {!isAuthRoute && (
                     <Navigate to='/auth/login' replace />
                 )}
-                <Suspense fallback={<LoadingState />}><AuthPage /></Suspense>
+                <Suspense fallback={<LoadingState />}>
+                    <AuthPage />
+                </Suspense>
             </SiteShell>
         );
     }

@@ -34,7 +34,23 @@ export default defineConfig({
             '@': path.resolve(import.meta.dirname, './src')
         }
     },
+    preview: {
+        proxy: {
+            '/api': { target: 'http://127.0.0.1:3000' },
+            '/public/images/': { target: 'http://127.0.0.1:3000' },
+            '/': {
+                target: 'http://127.0.0.1:3000',
+                ws: true,
+                bypass(req) {
+                    if (req.headers.upgrade?.toLowerCase() !== 'websocket') {
+                        return req.url;
+                    }
+                },
+            },
+        },
+    },
     build: {
+        reportCompressedSize: false,
         rolldownOptions: {
             output: {
                 codeSplitting: {
