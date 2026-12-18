@@ -4,7 +4,7 @@ import { hasFlag, UserFlags } from '@deskelio/shared'
 import { LuShieldAlert, LuShieldCheck } from 'react-icons/lu'
 import { useAuth } from '@/contexts/AuthContext'
 import { AuthAPI } from '@/api/AuthAPI'
-import Button from '@/components/common/Button'
+import { Button } from '@deskelio/ui'
 import { translateError } from '@/i18n'
 import { getApiErrorCode } from '@/utils/api-error'
 

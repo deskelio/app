@@ -1,8 +1,8 @@
 import { motion, useReducedMotion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 import { LuImage, LuLayoutGrid, LuX } from 'react-icons/lu'
-import Button from '@/components/common/Button'
-import BuildVersion from '@/components/common/BuildVersion'
+import { Button } from '@deskelio/ui'
+import BuildVersion from '@/components/BuildVersion'
 import { cn } from '@/utils/cn'
 import type { HomeSettingsSection } from '@/components/HomeContent'
 

@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import Button from '@/components/common/Button'
-import TextInput from '@/components/common/TextInput'
+import { Button, TextInput } from '@deskelio/ui'
 import { cn } from '@/utils/cn'
 import dayjs from '@/utils/date'
 

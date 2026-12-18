@@ -5,18 +5,16 @@ import { useTranslation } from 'react-i18next'
 import { usernameMinLength, usernameMaxLength, usernamePattern } from '@deskelio/shared'
 
 import { isLanguage, setGuestLanguage, translateError } from '@/i18n'
-import LanguageSelect from '@/components/common/LanguageSelect'
+import LanguageSelect from '@/components/LanguageSelect'
 import TermsAcceptance from '@/components/TermsAcceptance'
-import PasswordInput from '@/components/common/PasswordInput'
-import ProgressBar from '@/components/common/ProgresBar'
-import Button from '@/components/common/Button'
-import BuildVersion from '@/components/common/BuildVersion'
-import TextInput from '@/components/common/TextInput'
-import ScrambleText from '@/components/ScrambleText'
+import PasswordInput from '@/components/PasswordInput'
+import { Button, ProgressBar, ScrambleText, TextInput } from '@deskelio/ui'
+import BuildVersion from '@/components/BuildVersion'
 import { Modal } from '@/components/Modal'
 import { getApiErrorCode } from '@/utils/api-error'
 import { AuthAPI } from '@/api/AuthAPI'
 import { useGateway } from '@/hooks/useGateway'
+import { cn } from '@/utils/cn'
 
 interface AuthFormState {
     username: string;
@@ -27,13 +25,19 @@ interface AuthFormState {
 
 export default function AuthPage() {
     const { pathname } = useLocation();
-    const [acceptedTerms, setAcceptedTerms] = useState(false);
     const { t, i18n } = useTranslation();
+
+    const [acceptedTerms, setAcceptedTerms] = useState(false);
+
     const status = useGateway((state) => state.status);
     const unavailable = useGateway((state) => state.unavailable);
     const transition = useGateway((state) => state.transition);
     const retryAt = useGateway((state) => state.retryAt);
     const closeCode = useGateway((state) => state.closeCode);
+
+    const [isPasswordHidden, setIsPasswordHidden] = useState(false);
+    const [passwordValue, setPasswordValue] = useState('');
+    const [confirmationValue, setConfirmationValue] = useState('');
     const [now, setNow] = useState(Date.now);
 
     useEffect(() => {
@@ -88,6 +92,21 @@ export default function AuthPage() {
     }, { username: '', email: '', password: '', error: null });
 
     const error = state.error;
+    const passwordsMatch = passwordValue === confirmationValue;
+
+    const passwordStrength = passwordValue.length === 0 ? 0 : (passwordValue.length >= 8 ? 1 : 0)
+        + (/[a-z]/.test(passwordValue) && /[A-Z]/.test(passwordValue) ? 1 : 0)
+        + (/\d/.test(passwordValue) ? 1 : 0)
+        + (/[^a-zA-Z0-9]/.test(passwordValue) ? 1 : 0);
+
+    const strengthLevel = passwordValue.length === 0 ? 0 : passwordStrength <= 1 ? 1 : passwordStrength <= 2 ? 2 : passwordStrength <= 3 ? 3 : 4;
+    const strengthLabel = ([
+        'auth.passwordStrengthWeak',
+        'auth.passwordStrengthFair',
+        'auth.passwordStrengthGood',
+        'auth.passwordStrengthStrong'
+    ] as const)[strengthLevel - 1];
+
     const showProgress = isLoading || (status === 'connecting' && !unavailable);
 
     return (
@@ -99,6 +118,7 @@ export default function AuthPage() {
                 <Modal.Header className='items-center justify-between'>
                     <span className='text-2xs uppercase tracking-[0.2em] text-theme-muted'>
                         <ScrambleText
+                            duration={850}
                             text={t(
                                 unavailable
                                     ? 'auth.reconnectProtocol'
@@ -106,22 +126,21 @@ export default function AuthPage() {
                                         ? 'auth.logoutProtocol'
                                         : isLogin
                                             ? 'auth.loginProtocol'
-                                            : 'auth.registerProtocol',
+                                            : 'auth.registerProtocol'
                             )}
-                            duration={850}
                         />
                     </span>
 
                     <span className='flex text-2xs items-center gap-2 uppercase tracking-widest text-theme-accent'>
                         <ScrambleText
+                            duration={1250}
                             text={t(
                                 unavailable
                                     ? 'auth.offline'
                                     : showProgress
                                         ? 'common.loading'
-                                        : 'auth.online',
+                                        : 'auth.online'
                             )}
-                            duration={1250}
                         />
                         <span className='h-1.5 w-1.5 animate-blink bg-theme-accent' />
                         <span>//</span>
@@ -155,7 +174,11 @@ export default function AuthPage() {
                             </div>
                         ) : (
                             <>
-                                <form action={submitAction} className='space-y-5'>
+                                <form action={submitAction} className='space-y-5' onSubmit={(event) => {
+                                    if (!isLogin && !passwordsMatch) {
+                                        event.preventDefault();
+                                    }
+                                }}>
                                     <TextInput
                                         label={t('common.username')}
                                         id='username'
@@ -173,8 +196,8 @@ export default function AuthPage() {
                                                 event.currentTarget.value = event.currentTarget.value.toLowerCase();
                                             }
                                         }}
-                                        defaultValue={state.username}
                                         required
+                                        defaultValue={state.username}
                                         error={error ? translateError(error) : null}
                                         showLabelError={false}
                                     />
@@ -187,7 +210,7 @@ export default function AuthPage() {
                                             type='email'
                                             autoComplete='email'
                                             autoCapitalize='none'
-                                            placeholder='email'
+                                            placeholder='e-mail'
                                             spellCheck={false}
                                             maxLength={254}
                                             defaultValue={state.email}
@@ -199,14 +222,39 @@ export default function AuthPage() {
                                         label={t('common.password')}
                                         id='password'
                                         name='password'
-                                        placeholder='***'
+                                        placeholder={t('common.password').toLowerCase()}
                                         autoComplete={isLogin ? 'current-password webauthn' : 'new-password webauthn'}
-                                        defaultValue={state.password}
+                                        value={passwordValue}
+                                        onChange={(event) => setPasswordValue(event.currentTarget.value)}
                                         minLength={isLogin || import.meta.env.DEV ? undefined : 8}
                                         maxLength={1024}
                                         required
+                                        overrideVisible={isPasswordHidden}
+                                        onToggleVisibility={() => {
+                                            setIsPasswordHidden((v) => !v);
+                                        }}
                                         error={error ? translateError(error) : null}
                                     />
+
+                                    {!isLogin && passwordValue.length > 0 && (
+                                        <div aria-live='polite' className='space-y-1'>
+                                            <div className='h-1.5 w-full bg-theme-border/30'>
+                                                <div
+                                                    className={cn(
+                                                        `h-full transition-all`,
+                                                        {
+                                                            'bg-red-500': strengthLevel <= 1,
+                                                            'bg-orange-400': strengthLevel === 2,
+                                                            'bg-yellow-500': strengthLevel === 3,
+                                                            'bg-green-500': strengthLevel >= 4
+                                                        }
+                                                    )}
+                                                    style={{ width: `${strengthLevel * 25}%` }}
+                                                />
+                                            </div>
+                                            <p className='text-xs text-theme-muted'>{t(strengthLabel)}</p>
+                                        </div>
+                                    )}
 
                                     {!isLogin && (
                                         <>
@@ -217,7 +265,13 @@ export default function AuthPage() {
                                                 minLength={import.meta.env.DEV ? undefined : 8}
                                                 maxLength={1024}
                                                 required
+                                                canShow={false}
+                                                overrideVisible={isPasswordHidden}
+                                                value={confirmationValue}
+                                                onChange={(event) => setConfirmationValue(event.currentTarget.value)}
+                                                error={confirmationValue && !passwordsMatch ? t('auth.passwordsDoNotMatch') : null}
                                             />
+
                                             <TermsAcceptance
                                                 checked={acceptedTerms}
                                                 onChange={setAcceptedTerms}
@@ -227,6 +281,7 @@ export default function AuthPage() {
 
                                     <Button
                                         type='submit'
+                                        disabled={!isLogin && (!passwordsMatch || !passwordValue || !confirmationValue)}
                                         className='mt-3 h-12 border border-theme-highlight/50 bg-theme-border/15 text-xs uppercase tracking-[0.2em] text-theme-text shadow-none hover:border-theme-highlight hover:bg-theme-border/30'
                                     >
                                         <ScrambleText
@@ -267,12 +322,13 @@ export default function AuthPage() {
                 </Modal.Content>
 
                 {(!showProgress || unavailable) && (
-                    <Modal.Footer className='flex-col gap-4'>
+                    <Modal.Footer className='flex items-center justify-between gap-4'>
+                        <BuildVersion />
                         <LanguageSelect
                             value={isLanguage(i18n.resolvedLanguage) ? i18n.resolvedLanguage : 'fr'}
+                            showLabel={false}
                             onChange={setGuestLanguage}
                         />
-                        <BuildVersion />
                     </Modal.Footer>
                 )}
             </Modal>

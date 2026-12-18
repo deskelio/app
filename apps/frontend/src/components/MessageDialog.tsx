@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from 'react'
 import { Modal } from '@/components/Modal'
-import Button from '@/components/common/Button'
+import { Button } from '@deskelio/ui'
 
 const MessageDialog = ({
     title,

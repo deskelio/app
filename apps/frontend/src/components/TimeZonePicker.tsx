@@ -1,7 +1,7 @@
 import { useId, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isTimeZone } from '@deskelio/shared'
-import TextInput from '@/components/common/TextInput'
+import { TextInput } from '@deskelio/ui'
 
 export default function TimeZonePicker({ value, onChange, disabled }: {
     value?: string;

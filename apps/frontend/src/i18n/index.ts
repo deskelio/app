@@ -5,7 +5,7 @@ import en from './langs/en.json'
 import { translationBackend } from './backend'
 
 export const isLanguage = (value: unknown): value is Language => {
-    return supportedLanguages.some((language) => language === value);
+    return supportedLanguages.some((lang) => lang === value);
 };
 
 export const getGuestLanguage = (): Language => {
@@ -15,7 +15,8 @@ export const getGuestLanguage = (): Language => {
         if (isLanguage(stored)) {
             return stored;
         }
-    } catch {
+    } catch (err) {
+        console.log(err);
     }
 
     if (typeof navigator !== 'undefined') {
@@ -26,16 +27,18 @@ export const getGuestLanguage = (): Language => {
             }
         }
     }
+
     return 'en';
 };
 
-export const setGuestLanguage = (language: Language) => {
+export const setGuestLanguage = (lang: Language) => {
     try {
-        localStorage.setItem('language', language);
-    } catch {
+        localStorage.setItem('language', lang);
+    } catch (err) {
+        console.log(err);
     }
 
-    i18n.changeLanguage(language);
+    i18n.changeLanguage(lang);
 };
 
 export const i18nReady = i18n.use(translationBackend).use(initReactI18next).init({
@@ -46,12 +49,8 @@ export const i18nReady = i18n.use(translationBackend).use(initReactI18next).init
     lng: getGuestLanguage(),
     fallbackLng: 'en',
     supportedLngs: [...supportedLanguages],
-    interpolation: {
-        escapeValue: false,
-    },
-    react: {
-        useSuspense: false,
-    },
+    interpolation: { escapeValue: false },
+    react: { useSuspense: false },
 });
 
 const updateDocumentLanguage = (language: string) => {

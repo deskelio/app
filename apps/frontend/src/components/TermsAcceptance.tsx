@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import Checkbox from '@/components/common/Checkbox'
+import { Checkbox } from '@deskelio/ui'
 import Dialog from '@/components/Dialog'
 import LoadingState from './LoadingState'
 

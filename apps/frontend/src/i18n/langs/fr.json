@@ -108,6 +108,11 @@
     "loginLink": "[CONNEXION]",
     "systemVersion": "// Système v.26",
     "confirmPassword": "Confirmer le mot de passe",
+    "passwordsDoNotMatch": "Les mots de passe ne correspondent pas.",
+    "passwordStrengthWeak": "Faible",
+    "passwordStrengthFair": "Moyen",
+    "passwordStrengthGood": "Bon",
+    "passwordStrengthStrong": "Fort",
     "acceptTerms": "J’accepte les",
     "terms": "Conditions d’utilisation"
   },

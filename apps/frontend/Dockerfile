@@ -11,13 +11,17 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/backend/package.json ./apps/backend/package.json
 COPY apps/frontend/package.json ./apps/frontend/package.json
 COPY packages/shared/package.json ./packages/shared/package.json
+COPY packages/ui/package.json ./packages/ui/package.json
+COPY packages/sdk/package.json ./packages/sdk/package.json
 
 RUN pnpm install --frozen-lockfile
 
 COPY packages/shared ./packages/shared
+COPY packages/ui ./packages/ui
+COPY packages/sdk ./packages/sdk
 COPY apps/frontend ./apps/frontend
 
-RUN pnpm --filter @deskelio/shared build && VITE_API_URL=/api pnpm --filter @deskelio/frontend build
+RUN pnpm --filter "@deskelio/frontend^..." build && VITE_API_URL=/api pnpm --filter @deskelio/frontend build
 
 FROM nginx:stable-alpine AS runtime
 

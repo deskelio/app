@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express'
+import type { MarketplaceChange } from '@deskelio/shared'
 import { UserService } from '../services/user.service'
 import { UserPreferencesService } from '../services/user-preferences.service'
 import type { UpdateUserInput } from '../validators/user.schema'
@@ -22,6 +23,10 @@ export class UserController {
         return res.status(200).json({
             data: await UserPreferencesService.update(req.params.userId, req.body, req.files)
         });
+    }
+
+    static async updateMarketplace(req: Request<{ userId: string }, {}, MarketplaceChange>, res: Response) {
+        return res.status(200).json({ data: await UserService.updateMarketplace(req.params.userId, req.body) });
     }
 
     static async remove(req: Request<{ userId: string }>, res: Response) {

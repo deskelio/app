@@ -30,6 +30,7 @@ export default defineConfig({
         })
     ],
     resolve: {
+        dedupe: ['react', 'react-dom', 'i18next', 'react-i18next'],
         alias: {
             '@': path.resolve(import.meta.dirname, './src')
         }

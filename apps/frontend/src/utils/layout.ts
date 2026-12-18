@@ -1,4 +1,4 @@
-import { getHomeWidgetKind, getHomeWidgetLimit, homeGridLimit, isHomeWidget, type HomeWidgetId, type HomeGridField, type HomeGridLayout, type HomeTileId, type HomeTileSlot } from '@deskelio/shared'
+import { getHomeWidgetKind, getHomeWidgetLimit, homeAppPaths, homeGridLimit, homeWidgetsLimit, isHomeWidget, type HomeWidgetId, type HomeGridField, type HomeGridLayout, type HomeTileId, type HomeTileSlot } from '@deskelio/shared'
 
 export const gridGap = 8;
 
@@ -16,7 +16,7 @@ export const getHomeGridField = (width: number): HomeGridField => {
 };
 
 export const getHomeGridSize = (width: number, height: number, field: HomeGridField): HomeGridSize => {
-    const maxColumns = field === 'homeDesktopGrid' ? homeGridLimit : field === 'homeTabletGrid' ? 8 : 4;
+    const maxColumns = field === 'homeDesktopGrid' ? homeAppPaths.length + homeWidgetsLimit : field === 'homeTabletGrid' ? 8 : 4;
     return {
         columns: Math.max(1, Math.min(maxColumns, Math.floor((width + gridGap) / (88 + gridGap)))),
         rows: Math.max(1, Math.min(homeGridLimit, Math.floor((height + gridGap) / (100 + gridGap))))

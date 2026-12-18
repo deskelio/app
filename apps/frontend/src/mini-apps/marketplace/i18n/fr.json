@@ -1,0 +1,24 @@
+{
+    "marketplace": {
+        "title": "Marketplace",
+        "installed": "Installées",
+        "open": "Ouvrir",
+        "remove": "Désinstaller",
+        "install": "Installer",
+        "loading": "Chargement…",
+        "empty": "Aucune nouvelle mini-app disponible.",
+        "catalogError": "Impossible de charger la marketplace.",
+        "retry": "Réessayer",
+        "installError": "Impossible de modifier l’installation.",
+        "launchError": "Impossible d’ouvrir cette mini-app.",
+        "localTitle": "Test local",
+        "localHelp": "Choisis un dossier ou un .tgz avec mini-app.json et marketplace.html à la racine. Le test reste dans ce navigateur.",
+        "localImport": "Importer un package local",
+        "localError": "Impossible d’enregistrer ce test. Vérifie que le dossier ou le package contient un manifeste compatible et marketplace.html.",
+        "localRemove": "Retirer le test",
+        "localImportFolder": "Importer un dossier",
+        "localReload": "Recharger la mini-app",
+        "localReloadError": "Impossible de relire le dossier. Vérifie ses fichiers et autorise la lecture si le navigateur le demande.",
+        "backToCatalog": "Retour à la Marketplace"
+    }
+}

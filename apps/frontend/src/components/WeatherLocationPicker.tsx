@@ -2,8 +2,7 @@ import { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuSearch, LuMapPin } from 'react-icons/lu'
 import type { WeatherLocation } from '@deskelio/shared'
-import TextInput from '@/components/common/TextInput'
-import Button from '@/components/common/Button'
+import { Button, TextInput } from '@deskelio/ui'
 import { searchWeatherLocations } from '@/utils/weather'
 
 interface WeatherLocationPicker {

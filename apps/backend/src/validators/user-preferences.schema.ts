@@ -3,7 +3,13 @@ import {
     themeColors,
     transitionSpeeds,
     supportedLanguages,
-    homeAppPaths,
+    homeAppsLimit,
+    isHomeAppPath,
+    isMarketplaceApp,
+    isMiniAppId,
+    marketplaceAppsLimit,
+    type MarketplaceApp,
+    type HomeAppPath,
     isHomeTileId,
     isHomeWidget,
     getHomeWidgetKind,
@@ -66,10 +72,17 @@ export const updateUserPreferencesSchema = z.strictObject({
     homeTabletGrid: gridSchema,
     homeMobileGrid: gridSchema,
     appOrder: z
-        .array(z.enum(homeAppPaths))
-        .max(homeAppPaths.length)
+        .array(z.custom<HomeAppPath>(isHomeAppPath))
+        .max(homeAppsLimit)
         .refine((paths) => new Set(paths).size === paths.length)
         .optional()
 }).refine((data) => Object.keys(data).length > 0, { error: 'ONE_FIELD_REQUIRED' });
 
 export type UpdateUserPreferencesInput = z.infer<typeof updateUserPreferencesSchema>;
+
+export const updateMarketplaceSchema = z.union([
+    z.strictObject({
+        install: z.array(z.custom<MarketplaceApp>(isMarketplaceApp)).min(1).max(marketplaceAppsLimit)
+    }),
+    z.strictObject({ remove: z.custom<string>(isMiniAppId) })
+]);

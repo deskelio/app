@@ -4,13 +4,19 @@ import { Gateway } from '@/utils/gateway'
 import { useGateway } from './useGateway'
 
 export function useAdminPresence() {
-    const enabled = useGateway((state) => state.status === 'ready' && !!state.user &&
-        hasFlag(state.user.flags, UserFlags.ADMIN) && !hasFlag(state.user.flags, UserFlags.DISABLED));
+    const enabled = useGateway((state) => {
+        return state.status === 'ready'
+            && !!state.user
+            && hasFlag(state.user.flags, UserFlags.ADMIN)
+            && !hasFlag(state.user.flags, UserFlags.DISABLED);
+    });
+
     const presence = useGateway((state) => state.presence);
 
     useEffect(() => {
-        if (!enabled) return;
-        return Gateway.subscribeTopic('admin-presence');
+        if (enabled) {
+            return Gateway.subscribeTopic('admin-presence');
+        }
     }, [enabled]);
 
     return enabled ? presence : null;

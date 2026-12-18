@@ -1,4 +1,5 @@
-import { homeAppPaths, homeWidgetsLimit, getHomeWidgetCountLimit, getHomeWidgetKind, normalizeHomeGrid, type HomeAppPath, type HomeGridLayout, type HomeWidgetId } from './home-grid.js'
+import { homeAppPaths, homeAppsLimit, isHomeAppPath, homeWidgetsLimit, getHomeWidgetCountLimit, getHomeWidgetKind, normalizeHomeGrid, type HomeAppPath, type HomeGridLayout, type HomeWidgetId } from './home-grid.js'
+import { normalizeMarketplaceApps, type MarketplaceApp } from './marketplace.js'
 
 export const themeColors = ['green', 'blue', 'purple', 'amber', 'white', 'black'] as const;
 export type ThemeColor = (typeof themeColors)[number];
@@ -51,6 +52,7 @@ export interface UserPreferences {
     homeWallpaperBlur: number;
     homeWidgets: HomeWidget[];
     appOrder: HomeAppPath[];
+    installedMiniApps: MarketplaceApp[];
     homeDesktopGrid: HomeGridLayout | null;
     homeTabletGrid: HomeGridLayout | null;
     homeMobileGrid: HomeGridLayout | null;
@@ -65,6 +67,7 @@ export const defaultUserPreferences: Readonly<UserPreferences> = {
     homeWallpaperBlur: 0,
     homeWidgets: [{ id: 'clock' }],
     appOrder: [...homeAppPaths],
+    installedMiniApps: [],
     homeDesktopGrid: null,
     homeTabletGrid: null,
     homeMobileGrid: null
@@ -156,7 +159,8 @@ export const normalizeUserPreferences = (preferences?: Partial<UserPreferences> 
         ...defaultUserPreferences,
         ...current,
         transitionDuration: normalizeTransitionDuration(preferences?.transitionDuration),
-        appOrder: [...new Set(order.filter((path): path is HomeAppPath => homeAppPaths.some((known) => known === path)))],
+        appOrder: [...new Set(order.filter(isHomeAppPath))].slice(0, homeAppsLimit),
+        installedMiniApps: normalizeMarketplaceApps(preferences?.installedMiniApps),
         homeDesktopGrid: normalizeHomeGrid(preferences?.homeDesktopGrid),
         homeTabletGrid: normalizeHomeGrid(preferences?.homeTabletGrid),
         homeWidgets,

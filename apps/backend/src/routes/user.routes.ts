@@ -15,7 +15,7 @@ import { UserController } from '../controllers/user.controller'
 
 import { UserPolicy } from '../policies/user.policy'
 
-import { updateUserPreferencesSchema } from '../validators/user-preferences.schema'
+import { updateMarketplaceSchema, updateUserPreferencesSchema } from '../validators/user-preferences.schema'
 import { updateUserSchema } from '../validators/user.schema'
 
 import todoRoutes from './todo.routes'
@@ -37,6 +37,11 @@ router.patch('/:userId/preferences', [
     parsePreferencesUpload,
     validateBody(updateUserPreferencesSchema)
 ], UserController.updatePreferences);
+
+router.patch('/:userId/marketplace', [
+    authorizeUser(UserPolicy.updatePreferences),
+    validateBody(updateMarketplaceSchema)
+], UserController.updateMarketplace);
 
 router.patch('/:userId/profile', [
     authorizeUser(UserPolicy.updatePreferences),

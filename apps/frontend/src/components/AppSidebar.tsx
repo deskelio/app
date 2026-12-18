@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { motion, useReducedMotion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 import { LuX } from 'react-icons/lu'
-import Button from '@/components/common/Button'
+import { Button } from '@deskelio/ui'
 import { useAppNavigation } from '@/contexts/AppNavigationContext'
 import { cn } from '@/utils/cn'
 

@@ -1,4 +1,5 @@
-import { createBrowserRouter, Navigate } from 'react-router'
+import { createBrowserRouter, Navigate, redirect } from 'react-router'
+import { isMiniAppId } from '@deskelio/shared'
 import LoadingState from './components/LoadingState'
 import GuestLayout from './layouts/GuestLayout'
 import SessionLayout from './layouts/SessionLayout'
@@ -49,6 +50,10 @@ const router = createBrowserRouter([
                     {
                         path: 'apps/:appId/*',
                         lazy: async () => ({ Component: (await import('./components/AppLoader')).default })
+                    },
+                    {
+                        path: 'marketplace/:appId?',
+                        loader: ({ params }) => redirect(isMiniAppId(params.appId) ? '/apps/' + params.appId : '/apps/marketplace')
                     }
                 ]
             },

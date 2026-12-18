@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { LuRotateCcw } from 'react-icons/lu'
 import type { ImageCrop } from '@deskelio/shared'
 import Dialog from '@/components/Dialog'
-import Button from '@/components/common/Button'
+import { Button } from '@deskelio/ui'
 import ProfileImage from '@/components/profile/ProfileImage'
 import { clampCropPosition, getImageCrop } from '@/utils/image-crop'
 

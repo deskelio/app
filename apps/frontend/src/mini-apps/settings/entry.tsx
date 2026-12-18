@@ -1,3 +1,4 @@
+import { lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import SettingsPage from './pages/SettingsPage'
 import AccountPage from './pages/AccountPage'
@@ -5,6 +6,8 @@ import AppearancePage from './pages/AppearancePage'
 import LanguagePage from './pages/LanguagePage'
 import DevicesPage from './pages/DevicesPage'
 import ProfilePage from './pages/ProfilePage'
+
+const DeveloperPage = import.meta.env.DEV ? lazy(() => import('./pages/DeveloperPage')) : null;
 
 const SettingsApp = () => {
     return (
@@ -16,6 +19,7 @@ const SettingsApp = () => {
                 <Route path='appearance' element={<AppearancePage />} />
                 <Route path='language' element={<LanguagePage />} />
                 <Route path='devices' element={<DevicesPage />} />
+                {DeveloperPage && <Route path='developer' element={<DeveloperPage />} />}
                 <Route path='*' element={<Navigate to='/apps/settings/account' replace />} />
             </Route>
         </Routes>

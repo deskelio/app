@@ -2,9 +2,13 @@ import { api } from '@/utils/axios'
 import { Gateway as gateway } from '@/utils/gateway'
 import type { ApiResponse } from '@/types/api'
 import type { User } from '@/types/user'
-import { homeWallpaperFields, widgetImageFields, type HomeWallpaperField, type UserPreferences, type ImageCrop } from '@deskelio/shared'
+import { homeWallpaperFields, widgetImageFields, type HomeWallpaperField, type UserPreferences, type ImageCrop, type MarketplaceApp, type MarketplaceChange } from '@deskelio/shared'
 
 export class UserAPI {
+    static updateMarketplace(userId: string, change: MarketplaceChange) {
+        return api.patch<ApiResponse<MarketplaceApp[]>>('/users/' + encodeURIComponent(userId) + '/marketplace', change);
+    }
+
     static async deleteAccount() {
         const result = await api.delete('/users/@me');
 

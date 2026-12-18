@@ -6,14 +6,15 @@ import { useGateway } from '@/hooks/useGateway'
 import { AuthAPI } from '@/api/AuthAPI'
 import { translateError } from '@/i18n'
 import { getApiErrorCode } from '@/utils/api-error'
-import ScrambleText from '@/components/ScrambleText'
-import Button from '@/components/common/Button'
+import { Button, ScrambleText } from '@deskelio/ui'
 
 export default function MaintenancePage() {
     const { t } = useTranslation('site', { useSuspense: true });
+
     const site = useGateway((state) => state.maintenanceState);
     const { user, logout } = useAuth();
     const navigate = useNavigate();
+
     const [pending, setPending] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -23,6 +24,7 @@ export default function MaintenancePage() {
 
         try {
             await AuthAPI.logout();
+
             logout();
             navigate('/auth/login');
         } catch (failure) {
@@ -36,11 +38,19 @@ export default function MaintenancePage() {
         <main className='flex h-full items-center justify-center overflow-y-auto p-5 font-mono text-theme-text'>
             <section className='relative w-full max-w-xl overflow-hidden border border-theme-border/40 bg-theme-panel/90 p-8 shadow-2xl sm:p-12'>
                 <div className='pointer-events-none absolute inset-x-0 top-0 h-px bg-theme-accent' />
-                <ScrambleText as='h1' text={t('maintenanceTitle')} className='text-2xl font-bold tracking-tight sm:text-3xl' />
+
+                <ScrambleText
+                    as='h1'
+                    text={t('maintenanceTitle')}
+                    className='text-2xl font-bold tracking-tight sm:text-3xl'
+                />
+
                 <p className='mt-3 text-sm text-theme-muted'>{t('maintenanceSubtitle')}</p>
+
                 <p role='status' className='mt-8 whitespace-pre-wrap border-l-2 border-theme-accent/60 pl-4 text-sm leading-relaxed'>
                     {site.maintenance.message || t('maintenanceDefault')}
                 </p>
+
                 <p className='mt-8 text-xs leading-relaxed text-theme-muted'>{t('automaticReturn')}</p>
                 <div className='mt-8 border-t border-theme-border/30 pt-6'>
                     {user ? (

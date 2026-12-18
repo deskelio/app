@@ -5,7 +5,7 @@ import { getHomeWidgetKind, getHomeWidgetLimit, type HomeGridLayout } from '@des
 import { moveHomeTile, resizeHomeWidget, tileSize } from '@/utils/layout'
 import { cn } from '@/utils/cn'
 import { getWidgetDefinition } from '@/utils/widgets'
-import Button from '@/components/common/Button'
+import { Button } from '@deskelio/ui'
 import HomeWidgets from '@/components/HomeWidgets'
 import HomeAppTile from './HomeAppTile'
 import type { HomeGridProps } from './HomeGrid'

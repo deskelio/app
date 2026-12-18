@@ -5,7 +5,7 @@ import { SessionRepository } from '../repositories/session.repository'
 import { eventBus } from '../bus'
 import type { CreateUserInput, UpdateUserInput } from '../validators/user.schema'
 import { HttpConflictError, HttpNotFoundError, HttpForbiddenError } from '../utils/http-errors'
-import { normalizeUserPreferences, requiresVerifiedImages, hasFlag, homeWallpaperFields } from '@deskelio/shared'
+import { normalizeUserPreferences, requiresVerifiedImages, hasFlag, homeWallpaperFields, marketplaceAppsLimit, normalizeMarketplaceApps, type MarketplaceChange, type UserPreferences } from '@deskelio/shared'
 import type { UpdateUserPreferencesInput } from '../validators/user-preferences.schema'
 import type { AdminUpdateUserInput, SearchUsersInput } from '../validators/admin.schema'
 import { PresenceService } from './presence.service'
@@ -153,7 +153,7 @@ export class UserService {
         }
     }
 
-    static async updatePreferences(id: string, preferences: UpdateUserPreferencesInput) {
+    static async updatePreferences(id: string, update: UpdateUserPreferencesInput | ((current: UserPreferences) => Partial<UserPreferences>)) {
         return AppDataSource.transaction(async (manager) => {
             const users = new UserRepository(manager);
             const user = await users.findByIdForUpdate(id);
@@ -161,16 +161,35 @@ export class UserService {
                 throw new HttpNotFoundError('USER_NOT_FOUND');
             }
 
-            if (!hasFlag(user.flags, UserFlags.VERIFIED) && requiresVerifiedImages(normalizeUserPreferences(user.preferences), preferences)) {
+            const previous = normalizeUserPreferences(user.preferences);
+            const preferences = typeof update === 'function' ? update(previous) : update;
+            if (!hasFlag(user.flags, UserFlags.VERIFIED) && requiresVerifiedImages(previous, preferences)) {
                 throw new HttpForbiddenError('EMAIL_VERIFICATION_REQUIRED');
             }
             const merged = await users.mergePreferences(id, preferences);
 
             return {
-                previous: normalizeUserPreferences(user.preferences),
+                previous,
                 preferences: normalizeUserPreferences(merged)
             };
         });
+    }
+
+    static async updateMarketplace(id: string, change: MarketplaceChange) {
+        const { preferences } = await this.updatePreferences(id, ({ installedMiniApps }) => {
+            if ('remove' in change) {
+                return { installedMiniApps: installedMiniApps.filter((app) => app.id !== change.remove) };
+            }
+
+            const newApps = normalizeMarketplaceApps(change.install)
+                .filter((app) => !installedMiniApps.some(({ id: installedId }) => installedId === app.id));
+            if (installedMiniApps.length + newApps.length > marketplaceAppsLimit) {
+                throw new HttpConflictError('MINI_APP_LIMIT_REACHED');
+            }
+            return { installedMiniApps: [...installedMiniApps, ...newApps] };
+        });
+        eventBus.publish({ type: 'USER_CHANGED', userId: id });
+        return preferences.installedMiniApps;
     }
 
     static isImageReferenced(imageId: string) {

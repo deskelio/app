@@ -1,0 +1,6 @@
+[submodule "packages/sdk"]
+	path = packages/sdk
+	url = https://github.com/deskelio/sdk.git
+[submodule "packages/ui"]
+	path = packages/ui
+	url = https://github.com/deskelio/ui.git

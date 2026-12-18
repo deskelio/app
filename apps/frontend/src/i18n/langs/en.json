@@ -108,6 +108,11 @@
     "loginLink": "[LOGIN]",
     "systemVersion": "// System v.26",
     "confirmPassword": "Confirm password",
+    "passwordsDoNotMatch": "Passwords do not match.",
+    "passwordStrengthWeak": "Weak",
+    "passwordStrengthFair": "Fair",
+    "passwordStrengthGood": "Good",
+    "passwordStrengthStrong": "Strong",
     "acceptTerms": "I accept the",
     "terms": "Terms of use"
   },

@@ -1,16 +1,20 @@
-export const homeAppPaths = ['/apps/admin', '/apps/todos', '/apps/settings', '/apps/rythm', '/apps/notifications'] as const;
+export const homeAppPaths = ['/apps/admin', '/apps/todos', '/apps/settings', '/apps/marketplace', '/apps/notifications'] as const;
+export const localMiniAppId = 'local-preview';
 export const homeWidgetKinds = ['clock', 'weather', 'image'] as const;
 export const homeGridFields = ['homeDesktopGrid', 'homeTabletGrid', 'homeMobileGrid'] as const;
 export const homeWidgetsLimit = 9;
-export const homeGridLimit = homeAppPaths.length + homeWidgetsLimit;
+export const marketplaceAppsLimit = 32;
+export const homeAppsLimit = homeAppPaths.length + marketplaceAppsLimit;
+export const homeGridLimit = homeAppsLimit + homeWidgetsLimit;
 export const homeWidgetKindLimits = { clock: 2, weather: 2, image: 3 } as const;
 export const homeWidgetMaxWidth = 8;
 export const homeWidgetMaxHeight = 5;
 export const widgetImageFields = ['widgetImage0', 'widgetImage1', 'widgetImage2', 'widgetImage3'] as const;
 
-export type HomeAppPath = (typeof homeAppPaths)[number];
+type BuiltinAppPath = (typeof homeAppPaths)[number];
+export type HomeAppPath = `/apps/${string}`;
 export type BuiltinWidgetKind = (typeof homeWidgetKinds)[number];
-export type MiniAppId = HomeAppPath extends `/apps/${infer Id}` ? Id : never;
+export type MiniAppId = BuiltinAppPath extends `/apps/${infer Id}` ? Id : never;
 export type HomeWidgetKind = BuiltinWidgetKind | `${MiniAppId}.${string}`;
 export type HomeWidgetId = HomeWidgetKind | `${HomeWidgetKind}:${string}`;
 export type HomeTileId = HomeAppPath | HomeWidgetId;
@@ -65,7 +69,11 @@ export function areHomeWidgetsWithinLimits(widgets: ReadonlyArray<{ id: HomeWidg
 }
 
 export const isHomeWidget = (id: unknown): id is HomeWidgetId => getHomeWidgetKind(id) !== null;
-export const isHomeTileId = (id: unknown): id is HomeTileId => isHomeWidget(id) || homeAppPaths.some((path) => path === id);
+export const isMiniAppId = (id: unknown): id is string =>
+    typeof id === 'string' && id.length <= 64 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id);
+export const isHomeAppPath = (path: unknown): path is HomeAppPath =>
+    typeof path === 'string' && path.startsWith('/apps/') && isMiniAppId(path.slice(6));
+export const isHomeTileId = (id: unknown): id is HomeTileId => isHomeAppPath(id) || isHomeWidget(id);
 
 export function getHomeWidgetLimit(id: HomeWidgetId) {
     const kind = getHomeWidgetKind(id);

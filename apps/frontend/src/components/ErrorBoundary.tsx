@@ -1,6 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import Button from './common/Button'
+import { Button } from '@deskelio/ui'
 
 export const ErrorScreen = () => {
     const { t } = useTranslation();

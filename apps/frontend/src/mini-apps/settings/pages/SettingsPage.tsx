@@ -6,10 +6,11 @@ import {
     LuLogOut,
     LuMonitor,
     LuPalette,
+    LuTerminal,
     LuUser,
 } from 'react-icons/lu'
 import { AuthAPI } from '@/api/AuthAPI'
-import Button from '@/components/common/Button'
+import { Button } from '@deskelio/ui'
 import { useAuth } from '@/contexts/AuthContext'
 import { useMiniApp } from '@/contexts/MiniAppContext'
 import { cn } from '@/utils/cn'
@@ -30,6 +31,7 @@ const CategoriesSection = ({ onNavigate }: { onNavigate: () => void }) => {
         { path: 'appearance', label: t('settings.appearance'), Icon: LuPalette },
         { path: 'language', label: t('translation:common.language'), Icon: LuLanguages },
         { path: 'devices', label: t('devices.title'), Icon: LuMonitor },
+        ...(import.meta.env.DEV ? [{ path: 'developer', label: t('developer.title'), Icon: LuTerminal }] : []),
     ] as const;
 
     return (

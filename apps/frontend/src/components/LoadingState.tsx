@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import ProgressBar from './common/ProgresBar'
+import { ProgressBar } from '@deskelio/ui'
 
 export default function LoadingState() {
     const { t } = useTranslation();

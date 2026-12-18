@@ -24,10 +24,10 @@ const subscribeAll = (listener: Listener) => {
         try {
             const result = listener(event);
             if (result) {
-                void Promise.resolve(result).catch((error) => reportListenerError(event, error));
+                Promise.resolve(result).catch((error) => reportListenerError(event, error));
             }
-        } catch (error) {
-            reportListenerError(event, error);
+        } catch (err) {
+            reportListenerError(event, err);
         }
     };
 

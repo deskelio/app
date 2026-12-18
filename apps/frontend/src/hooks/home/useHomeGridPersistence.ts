@@ -1,8 +1,10 @@
 import { useRef, useState, type Dispatch, type SetStateAction } from 'react'
-import { isHomeWidget, type HomeGridField, type HomeGridLayout, type HomeTileId, type UserPreferences } from '@deskelio/shared'
+import { homeGridLimit, isHomeWidget, localMiniAppId, type HomeGridField, type HomeGridLayout, type HomeTileId, type UserPreferences } from '@deskelio/shared'
 import { UserAPI } from '@/api/UserAPI'
 import { translateError } from '@/i18n'
 import { getApiErrorCode } from '@/utils/api-error'
+
+const legacyPreviewPath = `/apps/${localMiniAppId}`;
 
 export function useHomeGridPersistence({ settings, field, ids, setDraft }: {
     settings: UserPreferences;
@@ -47,10 +49,11 @@ export function useHomeGridPersistence({ settings, field, ids, setDraft }: {
         }
     };
 
-    const withHiddenTiles = (next: HomeGridLayout): HomeGridLayout => [
-        ...next,
-        ...(saved ?? []).filter(({ id }) => !ids.includes(id) && !isHomeWidget(id)),
-    ];
+    const withHiddenTiles = (next: HomeGridLayout): HomeGridLayout => {
+        const accountTiles = next.filter(({ id }) => id !== legacyPreviewPath);
+        const hiddenTiles = (saved ?? []).filter(({ id }) => id !== legacyPreviewPath && !ids.includes(id) && !isHomeWidget(id));
+        return [...accountTiles, ...hiddenTiles.slice(0, homeGridLimit - accountTiles.length)];
+    };
     const save = (next: HomeGridLayout) => persist({ [field]: withHiddenTiles(next) }, next);
 
     return { saving, pending, error, setError, savedFeedback, setSavedFeedback, saved, persist, save, withHiddenTiles };

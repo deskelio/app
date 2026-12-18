@@ -1,7 +1,7 @@
 import { Navigate, Outlet } from 'react-router'
 import { useAuth } from '@/contexts/AuthContext'
 
-const GuestLayout = () => {
+export default function GuestLayout() {
     const { user } = useAuth();
 
     if (user) {
@@ -10,5 +10,3 @@ const GuestLayout = () => {
 
     return <Outlet />;
 };
-
-export default GuestLayout;

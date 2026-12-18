@@ -42,6 +42,7 @@ export default function HomePage() {
         }
 
         if (!openingFromClick.current) return;
+        
         openingFromClick.current = false;
         navigate(miniAppState.path);
     };
@@ -141,7 +142,7 @@ export default function HomePage() {
                         </motion.div>
                     )}
                 </AnimatePresence>,
-                document.body,
+                document.body
             )}
         </section>
     );

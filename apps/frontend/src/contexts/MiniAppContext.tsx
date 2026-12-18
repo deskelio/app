@@ -1,6 +1,8 @@
 import { createContext, useContext } from 'react'
 import type { IconType } from 'react-icons'
 import type { HomeAppPath } from '@deskelio/shared'
+import type { MarketplaceApp } from '@/utils/marketplace'
+import type { LocalMiniApp } from '@/utils/local-mini-app'
 
 export interface MiniApp {
     name: string;
@@ -20,6 +22,13 @@ export interface MiniAppState extends MiniApp {
 
 export interface MiniAppContextType {
     apps: MiniApp[];
+    installedApps: MarketplaceApp[];
+    localPreview: LocalMiniApp | null;
+    localPreviewLoading: boolean;
+    setLocalPreview: (app: LocalMiniApp | null) => Promise<void>;
+    developerMode: boolean;
+    setDeveloperMode: (enabled: boolean) => void;
+    updateInstalledApp: (app: MarketplaceApp, remove: boolean) => Promise<void>;
     miniAppState: MiniAppState | null;
     openMiniApp: (app: Omit<MiniAppState, 'isOpen' | 'origin'> & { origin?: MiniAppOrigin }) => void;
     updateMiniAppOrigin: (origin: MiniAppOrigin) => void;

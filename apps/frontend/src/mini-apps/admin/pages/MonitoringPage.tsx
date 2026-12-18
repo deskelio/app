@@ -5,7 +5,7 @@ import type { MonitoringMetrics } from '@deskelio/shared'
 import { AdminAPI } from '../api/AdminAPI'
 import { getApiErrorCode } from '@/utils/api-error'
 import { translateError } from '@/i18n'
-import ProgressBar from '@/components/common/ProgresBar'
+import { ProgressBar } from '@deskelio/ui'
 
 const bytes = (value: number) => {
     const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB'];

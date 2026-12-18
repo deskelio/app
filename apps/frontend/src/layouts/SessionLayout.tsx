@@ -7,7 +7,7 @@ import { Gateway as gateway } from '@/utils/gateway'
 import { useGateway } from '@/hooks/useGateway'
 import { useMiniApp } from '@/contexts/MiniAppContext'
 import { hasFlag, UserFlags } from '@deskelio/shared'
-import SiteShell from '@/components/SiteShell'
+import NotificationLayout from '@/layouts/NotificationLayout'
 import LoadingState from '@/components/LoadingState'
 
 const MessageDialog = lazy(() => import('@/components/MessageDialog'));
@@ -36,9 +36,7 @@ const SessionLayout = () => {
     }, []);
 
     useLayoutEffect(() => {
-        if (!connected) return;
-
-        if (i18n.resolvedLanguage !== language) {
+        if (connected && i18n.resolvedLanguage !== language) {
             i18n.changeLanguage(language);
         }
     }, [language, connected]);
@@ -73,33 +71,33 @@ const SessionLayout = () => {
 
     if (pathname.startsWith('/account/')) {
         return (
-            <SiteShell>
+            <NotificationLayout>
                 <Outlet />
-            </SiteShell>
+            </NotificationLayout>
         );
     }
 
     const isAdmin = !!user && !hasFlag(user.flags, UserFlags.DISABLED) && hasFlag(user.flags, UserFlags.ADMIN);
     if (site.maintenance.enabled && !isAdmin && !isAuthRoute) {
         return (
-            <SiteShell>
+            <NotificationLayout>
                 <Suspense fallback={<LoadingState />}>
                     <MaintenancePage />
                 </Suspense>
-            </SiteShell>
+            </NotificationLayout>
         );
     }
 
     if (!connected) {
         return (
-            <SiteShell>
+            <NotificationLayout>
                 {!isAuthRoute && (
                     <Navigate to='/auth/login' replace />
                 )}
                 <Suspense fallback={<LoadingState />}>
                     <AuthPage />
                 </Suspense>
-            </SiteShell>
+            </NotificationLayout>
         );
     }
 
@@ -121,9 +119,9 @@ const SessionLayout = () => {
     }
 
     return (
-        <SiteShell>
+        <NotificationLayout>
             <Outlet />
-        </SiteShell>
+        </NotificationLayout>
     );
 };
 

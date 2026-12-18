@@ -13,7 +13,9 @@
 		"test:watch": "vitest"
 	},
 	"dependencies": {
+		"@deskelio/sdk": "workspace:^",
 		"@deskelio/shared": "workspace:*",
+		"@deskelio/ui": "workspace:^",
 		"@tailwindcss/vite": "^4.3.3",
 		"axios": "^1.21.0",
 		"clsx": "^2.1.1",

@@ -4,11 +4,10 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { motion, useReducedMotion } from 'motion/react'
 import { useMiniApp } from '@/contexts/MiniAppContext'
 import { Modal } from '@/components/Modal'
-import ScrambleText from '@/components/ScrambleText'
+import { Button, ScrambleText } from '@deskelio/ui'
 import { useAuth } from '@/contexts/AuthContext'
 import { useUnsavedChangesGuard } from '@/contexts/UnsavedChangesContext'
 import { AppNavigationProvider, useAppNavigation } from '@/contexts/AppNavigationContext'
-import Button from '@/components/common/Button'
 
 export interface HomeEditingOutlet {
     homeEditing: boolean;
@@ -28,7 +27,12 @@ const AuthWorkspace = () => {
 
     const reduceMotion = useReducedMotion();
     const { user } = useAuth();
-    const { menu, open: navigationOpen, toggle: toggleNavigation } = useAppNavigation();
+    
+    const {
+        menu,
+        open: navigationOpen,
+        toggle: toggleNavigation
+    } = useAppNavigation();
 
     const [isExpanded, setIsExpanded] = useState(false);
     const [showContent, setShowContent] = useState(false);
@@ -118,7 +122,7 @@ const AuthWorkspace = () => {
                                             </button>
                                             <span className='text-2xs uppercase tracking-[0.2em] text-theme-muted'>
                                                 <ScrambleText
-                                                    text={isHome ? user.username : (apps.find((app) => app.path === miniAppState?.path)?.name ?? '??')}
+                                                    text={apps.find((app) => app.path === miniAppState?.path)?.name ?? '??'}
                                                     duration={850}
                                                 />
                                             </span>

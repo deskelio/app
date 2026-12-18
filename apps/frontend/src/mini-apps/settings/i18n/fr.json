@@ -113,5 +113,11 @@
     "confirmRevoke": "Confirmer la révocation",
     "revoked": "Session révoquée.",
     "empty": "Aucune session active."
+  },
+  "developer": {
+    "title": "Développeur",
+    "enable": "Activer le mode développeur",
+    "help": "Affiche les tests locaux de mini-apps dans ce navigateur. Ce réglage reste local.",
+    "saveError": "Impossible d’enregistrer ce réglage dans le navigateur."
   }
 }

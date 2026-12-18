@@ -1,11 +1,10 @@
-import { lazy, type ComponentType } from 'react'
+import { lazy } from 'react'
+import type { MiniAppEntryLoader, MiniAppManifest } from '@deskelio/sdk'
 import { hasFlag, UserFlags, type Language, type HomeAppPath } from '@deskelio/shared'
 import i18n from '@/i18n'
-import type { IconType } from 'react-icons'
 
-export interface AppManifest {
+export interface AppManifest extends Pick<MiniAppManifest, 'Icon'> {
     name: { en: string } & Partial<Record<Language, string>>;
-    Icon: IconType;
     requiredFlags?: number;
 }
 
@@ -20,7 +19,7 @@ const manifests = import.meta.glob<AppManifest>('../mini-apps/*/manifest.ts', {
     eager: true,
     import: 'default',
 });
-const entries = import.meta.glob<{ default: ComponentType }>('../mini-apps/*/entry.tsx');
+const entries = import.meta.glob<Awaited<ReturnType<MiniAppEntryLoader>>>('../mini-apps/*/entry.tsx');
 const loadTranslations = (id: string) => new Promise<void>((resolve, reject) => {
     i18n.loadNamespaces(id, (error) => {
         if (error) {
@@ -35,7 +34,6 @@ const loadTranslations = (id: string) => new Promise<void>((resolve, reject) => 
 export const appDefinitions = Object.entries(manifests).map(([file, manifest]) => {
     const id = file.split('/')[2];
     const load = entries[`../mini-apps/${id}/entry.tsx`];
-
     if (!load) {
         throw new Error(`Missing entry.tsx for app: ${id}`);
     }

@@ -15,10 +15,12 @@ try {
 
     const port = config.PORT;
     const server = createServer();
+    
     server.once('close', () => {
         MaintenanceService.dispose();
         stopCrons();
     });
+
     new Gateway(server);
 
     server.on('error', (error) => {

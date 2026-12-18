@@ -113,5 +113,11 @@
     "confirmRevoke": "Confirm revocation",
     "revoked": "Session revoked.",
     "empty": "No active sessions."
+  },
+  "developer": {
+    "title": "Developer",
+    "enable": "Enable developer mode",
+    "help": "Shows local mini-app previews in this browser. Your account is not affected.",
+    "saveError": "The browser could not save this setting."
   }
 }

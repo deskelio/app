@@ -10,23 +10,25 @@ const apps = import.meta.glob<LocaleModule>('../mini-apps/*/i18n/*.json');
 
 export const translationBackend: BackendModule = {
     type: 'backend',
-    init() {},
-    read(language, namespace, callback) {
-        const load = namespace === 'translation' ? common[`./langs/${language}.json`]
-            : namespace === 'site' ? site[`./site/${language}.json`]
-                : apps[`../mini-apps/${namespace}/i18n/${language}.json`];
-        if (!load) {
-            if (language === 'en') {
-                callback(new Error(`Missing English translations for namespace: ${namespace}`), false);
-            }
-            else {
-                callback(null, {});
-            }
+    init() { },
+    async read(lang, namespace, callback) {
+        const load = namespace === 'translation'
+            ? common[`./langs/${lang}.json`]
+            : namespace === 'site'
+                ? site[`./site/${lang}.json`]
+                : apps[`../mini-apps/${namespace}/i18n/${lang}.json`];
+        let resources: Record<string, unknown> | undefined;
+        try {
+            resources = (await load?.())?.default;
+        } catch (error) {
+            callback(error instanceof Error ? error : new Error(String(error)), false);
             return;
         }
-        load().then(
-            ({ default: resources }) => callback(null, resources),
-            (error: unknown) => callback(error instanceof Error ? error : new Error(String(error)), false),
-        );
+
+        if (!resources && lang === 'en') {
+            callback(new Error(`Missing English translations for namespace: ${namespace}`), false);
+            return;
+        }
+        callback(null, resources ?? {});
     },
 };
