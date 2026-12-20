@@ -1,0 +1,22 @@
+{
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "maintenance": "Maintenance",
+    "enableMaintenance": "Enable maintenance mode",
+    "maintenanceHelp": "Visitors and members will see the maintenance page. Administrators keep access to the site and these controls.",
+    "maintenanceMessage": "Maintenance message",
+    "maintenanceDefault": "We are working on Deskelio. Please come back shortly.",
+    "maintenanceTitle": "Maintenance in progress",
+    "maintenanceSubtitle": "Your workspace will be back soon.",
+    "automaticReturn": "This page will update automatically when maintenance ends.",
+    "adminLogin": "Administrator sign-in",
+    "logout": "Sign out / switch account",
+    "level": "Appearance",
+    "info": "Information",
+    "warning": "Warning",
+    "expiresAt": "Expires at (optional, local time)",
+    "remove": "Remove notification",
+    "saved": "Site status updated.",
+    "error": "Unable to update site status. Please try again.",
+    "invalidExpiry": "Choose an expiration date in the future."
+}

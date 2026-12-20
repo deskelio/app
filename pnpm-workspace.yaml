@@ -1,0 +1,13 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+allowBuilds:
+  '@swc/core': true
+  '@scarf/scarf': true
+  argon2: true
+  bcrypt: true
+  esbuild: true
+
+overrides:
+  'cross-spawn@^7.0.0': '7.1.1'
+  'node-vibrant@4.0.4>@vibrant/image-node': '-'

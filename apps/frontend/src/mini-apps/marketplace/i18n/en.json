@@ -1,0 +1,24 @@
+{
+    "marketplace": {
+        "title": "Marketplace",
+        "installed": "Installed",
+        "open": "Open",
+        "remove": "Uninstall",
+        "install": "Install",
+        "loading": "Loading…",
+        "empty": "No new mini-apps available.",
+        "catalogError": "The marketplace could not load.",
+        "retry": "Try again",
+        "installError": "The installation could not be changed.",
+        "launchError": "This mini-app could not be opened.",
+        "localTitle": "Local preview",
+        "localHelp": "Choose a folder or a .tgz with mini-app.json and marketplace.html at its root. The preview stays in this browser.",
+        "localImport": "Import a local package",
+        "localError": "The browser could not save this preview. Check that the folder or package contains a compatible manifest and marketplace.html.",
+        "localRemove": "Remove preview",
+        "localImportFolder": "Import a folder",
+        "localReload": "Reload mini-app",
+        "localReloadError": "Could not read the folder. Check its files and allow read access when prompted.",
+        "backToCatalog": "Back to Marketplace"
+    }
+}

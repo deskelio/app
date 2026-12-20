@@ -1,0 +1,20 @@
+{
+	"name": "deskelio",
+	"version": "0.0.0",
+	"description": "Deskelio personal web OS monorepo",
+	"private": true,
+	"scripts": {
+		"dev": "turbo run dev",
+		"build": "turbo run build",
+		"test": "turbo run test",
+		"db:up": "pnpm --filter @deskelio/backend db:up",
+		"db:down": "pnpm --filter @deskelio/backend db:down",
+		"db:restart": "pnpm --filter @deskelio/backend db:restart",
+		"db:logs": "pnpm --filter @deskelio/backend db:logs",
+		"db:remove": "pnpm --filter @deskelio/backend db:remove"
+	},
+	"devDependencies": {
+		"turbo": "^2.11.14"
+	},
+	"packageManager": "pnpm@12.15.0"
+}

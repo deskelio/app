@@ -1,0 +1,10 @@
+{
+  "title": "Notifications",
+  "all": "Toutes",
+  "unread": "Non lues",
+  "readAll": "Tout marquer comme lu",
+  "empty": "Aucune notification.",
+  "expired": "Expirée",
+  "loadMore": "Charger la suite",
+  "retry": "Réessayer"
+}

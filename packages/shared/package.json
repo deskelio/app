@@ -1,0 +1,24 @@
+{
+    "name": "@deskelio/shared",
+    "version": "0.0.0",
+    "description": "Shared types, preferences and gateway protocol for Deskelio",
+    "private": true,
+    "type": "module",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        }
+    },
+    "files": [
+        "dist"
+    ],
+    "scripts": {
+        "build": "tsup && tsc",
+        "dev": "tsup --watch --onSuccess tsc"
+    },
+    "devDependencies": {
+        "tsup": "^9.0.0",
+        "typescript": "~7.0.2"
+    }
+}

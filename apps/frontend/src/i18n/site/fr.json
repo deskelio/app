@@ -1,0 +1,22 @@
+{
+    "enabled": "Activée",
+    "disabled": "Désactivée",
+    "maintenance": "Maintenance",
+    "enableMaintenance": "Activer le mode maintenance",
+    "maintenanceHelp": "Les visiteurs et les membres verront la page de maintenance. Les administrateurs conservent l’accès au site et à ces réglages.",
+    "maintenanceMessage": "Message de maintenance",
+    "maintenanceDefault": "Nous intervenons sur Deskelio. Merci de revenir dans quelques instants.",
+    "maintenanceTitle": "Maintenance en cours",
+    "maintenanceSubtitle": "Votre espace sera bientôt de retour.",
+    "automaticReturn": "Cette page se mettra à jour automatiquement à la fin de la maintenance.",
+    "adminLogin": "Connexion administrateur",
+    "logout": "Se déconnecter / changer de compte",
+    "level": "Apparence",
+    "info": "Information",
+    "warning": "Avertissement",
+    "expiresAt": "Expiration (facultative, heure locale)",
+    "remove": "Retirer la notification",
+    "saved": "État du site mis à jour.",
+    "error": "Impossible de mettre à jour l’état du site. Réessayez.",
+    "invalidExpiry": "Choisissez une date d’expiration dans le futur."
+}

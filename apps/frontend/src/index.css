@@ -1,0 +1,13 @@
+@import "tailwindcss";
+@import "@deskelio/ui/theme.css";
+@source "../node_modules/@deskelio/ui/dist";
+
+@layer base {
+    body {
+        @apply font-mono bg-theme-page min-h-svh w-full flex justify-center;
+    }
+
+    #root {
+        @apply w-full flex flex-col;
+    }
+}

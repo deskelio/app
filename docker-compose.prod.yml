@@ -1,0 +1,34 @@
+services:
+    frontend:
+        image: deskelio-frontend:${COMMIT_SHA:?Set COMMIT_SHA for production}
+        build:
+            target: runtime
+        restart: unless-stopped
+        ports:
+            - "127.0.0.1:8080:8080"
+        depends_on:
+            backend:
+                condition: service_healthy
+
+    backend:
+        image: deskelio-backend:${COMMIT_SHA:?Set COMMIT_SHA for production}
+        build:
+            target: runtime
+        restart: unless-stopped
+        init: true
+        env_file:
+            - ./apps/backend/.env.prod
+        environment:
+            NODE_ENV: production
+            PORT: "3000"
+            DB_AUTO_SYNC: "false"
+        ports:
+            - "127.0.0.1:3000:3000"
+        extra_hosts:
+            - "host.docker.internal:host-gateway"
+        volumes:
+            - type: bind
+              source: /var/lib/deskelio/uploads
+              target: /app/uploads
+              bind:
+                  create_host_path: false
