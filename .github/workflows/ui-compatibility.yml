@@ -1,0 +1,47 @@
+name: Build app with UI update
+run-name: Build app with UI commit ${{ inputs.ui_sha }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      ui_sha:
+        description: Commit from Deskelio/ui main
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch public submodules
+        run: git submodule update --init --recursive
+      - name: Check out the UI update
+        env:
+          UI_SHA: ${{ inputs.ui_sha }}
+        run: |
+          if [[ ! "$UI_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Expected a full UI commit SHA" >&2
+            exit 1
+          fi
+          git -C packages/ui fetch --no-tags https://github.com/deskelio/ui.git main
+          if ! git -C packages/ui merge-base --is-ancestor "$UI_SHA" FETCH_HEAD; then
+            echo "UI commit is not on Deskelio/ui main" >&2
+            exit 1
+          fi
+          git -C packages/ui checkout --detach "$UI_SHA"
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v6.1.1
+      - name: Install with the updated UI dependencies
+        run: pnpm install --no-frozen-lockfile
+      - name: Build Deskelio frontend
+        run: pnpm --filter '@deskelio/frontend...' build
